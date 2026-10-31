@@ -1,4 +1,4 @@
-import { ENV } from "@/configs/env";
+import { ENV } from "@/infrastructure/platform/configs/env";
 import { EmptyRelations } from "drizzle-orm";
 import { PgAsyncTransaction } from "drizzle-orm/pg-core";
 import { drizzle, PostgresJsQueryResultHKT } from "drizzle-orm/postgres-js";

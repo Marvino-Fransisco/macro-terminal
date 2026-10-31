@@ -1,13 +1,13 @@
 import { Elysia } from "elysia";
-import { ENV } from "@/configs/env";
+import { ENV } from "@/infrastructure/platform/configs/env";
 import { createSupabaseConnection } from "@/infrastructure/outbound/database/connections/supabase.connection";
 import { createMacroRepository } from "@/infrastructure/outbound/database/repositories/macro/macro-repository.drizzle";
 import { createGetMacro } from "@/modules/macro/application/use-cases/get-macro";
-import { createMacroRoutes } from "@/infrastructure/inbound/http/macro.routes";
+import { createHttpRouter } from "@/infrastructure/inbound/http/http.router";
 
 async function main() {
   const db = await createSupabaseConnection();
-  const app = new Elysia().use(createMacroRoutes(createGetMacro(createMacroRepository(db))));
+  const app = new Elysia().use(createHttpRouter({ prefix: ENV.API_PREFIX, macro: createGetMacro(createMacroRepository(db)) }));
 
   try {
     app.listen(ENV.PORT);

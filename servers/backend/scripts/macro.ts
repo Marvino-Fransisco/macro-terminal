@@ -1,5 +1,5 @@
 import { writeFile } from "node:fs/promises";
-import { ENV } from "@/configs/env";
+import { ENV } from "@/infrastructure/platform/configs/env";
 import { createSupabaseConnection } from "@/infrastructure/outbound/database/connections/supabase.connection";
 import { countriesTable } from "@/infrastructure/outbound/database/schemas/country.schema";
 import { indicatorsTable } from "@/infrastructure/outbound/database/schemas/indicator.schema";

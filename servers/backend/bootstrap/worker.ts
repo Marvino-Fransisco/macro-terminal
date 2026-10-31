@@ -1,4 +1,4 @@
-import { ENV } from "@/configs/env";
+import { ENV } from "@/infrastructure/platform/configs/env";
 import { createSupabaseConnection } from "@/infrastructure/outbound/database/connections/supabase.connection";
 import { createMacroRepository } from "@/infrastructure/outbound/database/repositories/macro/macro-repository.drizzle";
 import { createFredProvider } from "@/infrastructure/outbound/macro-providers/fred/fred.provider";

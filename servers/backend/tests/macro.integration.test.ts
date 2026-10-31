@@ -21,9 +21,10 @@ import { createFeatureCode, createIndicatorCode, createPeriodDate, createPoint, 
 import type { MacroRepository } from "@/modules/macro/ports/macro-repository.port";
 import { createIngestSeries } from "@/modules/macro/application/use-cases/ingest-series";
 import { createGetMacro } from "@/modules/macro/application/use-cases/get-macro";
-import { createMacroRoutes } from "@/infrastructure/inbound/http/macro.routes";
+import { createHttpRouter } from "@/infrastructure/inbound/http/http.router";
 import { createComputeFeatures } from "@/modules/macro/application/use-cases/compute-features";
 
+const API_PREFIX = "/api/v1";
 const url = process.env.TEST_DATABASE_URL;
 let client: ReturnType<typeof postgres>;
 let db: Database;
@@ -80,8 +81,8 @@ integration("routes fail closed, validate input and preserve transform warmup ou
     const points = Array.from({ length: 13 }, (_, i) => createPoint(new Date(Date.UTC(2020, i, 1)).toISOString().slice(0, 10), i === 12 ? 110 : 100));
     const run = await repository.startRun(series.id);
     await repository.completeRun({ runId: run, series: series, points: points, now: new Date("2022-01-01"), nextPollAt: new Date("2022-02-01") });
-    const app = createMacroRoutes(createGetMacro(repository));
-    const request = (path: string) => app.handle(new Request(`http://localhost/macro${path}`));
+    const app = createHttpRouter({ prefix: API_PREFIX, macro: createGetMacro(repository) });
+    const request = (path: string) => app.handle(new Request(`http://localhost${API_PREFIX}/macro${path}`));
     expect((await request("/series/TST/TEST_INDEX")).status).toBe(404);
     await getConnection(db).update(seriesTable).set({ redistributable: true }).where(eq(seriesTable.id, series.id));
     const response = await request("/series/TST/TEST_INDEX?from=2021-01-01&feature=yoy");
