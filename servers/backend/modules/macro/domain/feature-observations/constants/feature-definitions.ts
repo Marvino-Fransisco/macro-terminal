@@ -1,10 +1,29 @@
 import type { Frequency } from "../../shared/enumerations/frequency";
 import type { Point } from "../../shared/value-objects/point";
-import { IMPULSE_LAG, PERCENT, SAHM_THRESHOLD } from "./feature-parameters";
+import {
+  DOLLAR_INDEX_WEIGHTS,
+  GROWTH_TREND,
+  IMPULSE_LAG,
+  INFLATION_DIVIDE,
+  MONTHLY,
+  PERCENT,
+  SAHM_THRESHOLD,
+} from "./feature-parameters";
 import type { FeatureDefinition } from "../value-objects/feature-definition";
-import { combine, payrollsChange, regime, sahm, spread, taylorRate } from "../value-objects/composites";
-import { difference, yoy } from "../value-objects/growth";
+import {
+  combine,
+  dollarIndex,
+  payrollsChange,
+  regime,
+  sahm,
+  spread,
+  taylorRate,
+  taylorRateFromUnemployment,
+} from "../value-objects/composites";
+import { difference, growth, yoy } from "../value-objects/growth";
 
+const BREAKEVEN_10Y = "BREAKEVEN_10Y";
+const TAYLOR_UNEMPLOYMENT_RATE = "TAYLOR_UNEMPLOYMENT_RATE";
 const AVG_HOURLY_EARNINGS = "AVG_HOURLY_EARNINGS";
 const CPI_CORE = "CPI_CORE";
 const CPI_HEADLINE = "CPI_HEADLINE";
@@ -28,10 +47,11 @@ const sameFrequency =
   (frequency: Frequency) =>
   (...codes: readonly string[]): Readonly<Record<string, Frequency>> =>
     Object.fromEntries(codes.map((code) => [code, frequency]));
-const MONTHLY: Frequency = "monthly";
 const monthly = sameFrequency(MONTHLY);
-const quarterly = sameFrequency("quarterly");
+const QUARTERLY: Frequency = "quarterly";
+const quarterly = sameFrequency(QUARTERLY);
 const monthlyYoy = (points: Point[]) => yoy(points, MONTHLY);
+const quarterlyGrowth = (points: Point[]) => growth(points, QUARTERLY, 1, true);
 const impulse = (points: Point[]) => difference(points, MONTHLY, IMPULSE_LAG);
 
 export const FEATURE_DEFINITIONS: readonly FeatureDefinition[] = [
@@ -114,6 +134,56 @@ export const FEATURE_DEFINITIONS: readonly FeatureDefinition[] = [
     inputs: [CPI_CORE],
     frequencies: monthly(CPI_CORE),
     compute: (i) => impulse(monthlyYoy(i.CPI_CORE!)),
+  },
+  {
+    code: "INFLATION_HEADLINE_GAP",
+    inputs: [CPI_HEADLINE, CPI_CORE],
+    frequencies: monthly(CPI_HEADLINE, CPI_CORE),
+    compute: (i) => spread(monthlyYoy(i.CPI_HEADLINE!), monthlyYoy(i.CPI_CORE!)),
+  },
+  {
+    code: "INFLATION_MARKET_GAP",
+    inputs: [BREAKEVEN_10Y, CPI_HEADLINE],
+    frequencies: monthly(CPI_HEADLINE),
+    compute: (i) => spread(i.BREAKEVEN_10Y!, monthlyYoy(i.CPI_HEADLINE!)),
+  },
+  {
+    code: "MISERY_INDEX",
+    inputs: [CPI_HEADLINE, UNEMPLOYMENT_RATE],
+    frequencies: monthly(CPI_HEADLINE, UNEMPLOYMENT_RATE),
+    compute: (i) => combine([monthlyYoy(i.CPI_HEADLINE!), i.UNEMPLOYMENT_RATE!], ([prices, jobs]) => prices! + jobs!),
+  },
+  {
+    code: TAYLOR_UNEMPLOYMENT_RATE,
+    inputs: [PCE_PRICE_CORE, UNEMPLOYMENT_RATE],
+    frequencies: monthly(PCE_PRICE_CORE, UNEMPLOYMENT_RATE),
+    compute: (i) =>
+      combine([monthlyYoy(i.PCE_PRICE_CORE!), i.UNEMPLOYMENT_RATE!], ([inflation, unemployment]) =>
+        taylorRateFromUnemployment(inflation!, unemployment!),
+      ),
+  },
+  {
+    code: "TAYLOR_POLICY_SHORTFALL",
+    inputs: [TAYLOR_UNEMPLOYMENT_RATE, POLICY_RATE],
+    compute: (i) => spread(i.TAYLOR_UNEMPLOYMENT_RATE!, i.POLICY_RATE!),
+  },
+  {
+    code: "GROWTH_INFLATION_REGIME",
+    inputs: [GDP_REAL, PCE_PRICE_CORE],
+    frequencies: { ...quarterly(GDP_REAL), ...monthly(PCE_PRICE_CORE) },
+    compute: (i) =>
+      combine([quarterlyGrowth(i.GDP_REAL!), monthlyYoy(i.PCE_PRICE_CORE!)], ([pace, inflation]) =>
+        regime(pace! - GROWTH_TREND, inflation! - INFLATION_DIVIDE),
+      ),
+  },
+  {
+    code: "DOLLAR_INDEX_DXY",
+    inputs: Object.keys(DOLLAR_INDEX_WEIGHTS),
+    compute: (i) =>
+      combine(
+        Object.keys(DOLLAR_INDEX_WEIGHTS).map((code) => i[code]!),
+        dollarIndex,
+      ),
   },
   {
     code: "REGIME",

@@ -98,4 +98,6 @@ export function computeCountryFeatures(
   return result;
 }
 
+export const isDerivedFeature = (code: string) => code.includes(":") || isCompositeFeature(code);
+
 export const isCompositeFeature = (code: string) => FEATURE_DEFINITIONS.some((definition) => definition.code === code);

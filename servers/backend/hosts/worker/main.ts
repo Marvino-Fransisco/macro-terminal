@@ -27,7 +27,13 @@ async function mainAsync() {
   STOP_SIGNALS.forEach((signal) => process.once(signal, stop));
   try {
     while (!stopping) {
-      await tick();
+      let ingested = await tick();
+      while (ingested > 0 && !stopping) {
+        ingested = await tick();
+      }
+      if (stopping) {
+        break;
+      }
       await features();
       const now = clock.now().getTime();
       if (now - lastAlertCheck >= ALERT_INTERVAL_MS) {

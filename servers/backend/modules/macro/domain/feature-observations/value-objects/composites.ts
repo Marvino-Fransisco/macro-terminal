@@ -1,6 +1,13 @@
 import {
+  ALLOWED_MISSING_MONTHS,
+  DOLLAR_INDEX_BASE,
+  DOLLAR_INDEX_WEIGHTS,
   INFLATION_TARGET,
+  MONTHLY,
   NEUTRAL_RATE,
+  NEUTRAL_REAL_RATE,
+  NORMAL_UNEMPLOYMENT,
+  OKUN_FACTOR,
   PAYROLLS_WINDOW,
   REGIMES,
   SAHM_AVERAGE_LAGS,
@@ -10,7 +17,7 @@ import {
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
 import { FeatureError } from "../errors/feature.error";
 import type { Point } from "../../shared/value-objects/point";
-import { asOf, lagged, sortedPoints } from "./alignment";
+import { asOf, lagDate, lagged, periodKey, sortedPoints } from "./alignment";
 import { mean, movingAverage } from "./rolling";
 
 export function combine(inputs: readonly Point[][], compute: (values: number[]) => number | undefined): Point[] {
@@ -33,23 +40,32 @@ export function spread(left: Point[], right: Point[]): Point[] {
   return combine([left, right], ([a, b]) => a! - b!);
 }
 
-function previousMonths(points: readonly Point[], point: Point, count: number): Point[] | undefined {
-  const previous = Array.from({ length: count }, (_, index) => lagged(points, point, "monthly", index + 1)).filter(
+function previousMonths(
+  points: readonly Point[],
+  point: Point,
+  count: number,
+  allowedMissing = 0,
+): Point[] | undefined {
+  const first = points[0];
+  if (!first || periodKey(first.periodDate, MONTHLY) > periodKey(lagDate(point.periodDate, MONTHLY, count), MONTHLY)) {
+    return undefined;
+  }
+  const previous = Array.from({ length: count }, (_, index) => lagged(points, point, MONTHLY, index + 1)).filter(
     (item) => item !== undefined,
   );
-  return previous.length === count ? previous : undefined;
+  return previous.length >= count - allowedMissing ? previous : undefined;
 }
 
 export function sahm(input: Point[]): Point[] {
   const points = sortedPoints(input);
   const averages = points.flatMap((point) => {
-    const previous = previousMonths(points, point, SAHM_AVERAGE_LAGS);
+    const previous = previousMonths(points, point, SAHM_AVERAGE_LAGS, ALLOWED_MISSING_MONTHS);
     return previous
       ? [{ periodDate: point.periodDate, value: mean([point, ...previous].map((item) => item.value)) }]
       : [];
   });
   return averages.flatMap((point) => {
-    const previous = previousMonths(averages, point, SAHM_LOOKBACK_MONTHS);
+    const previous = previousMonths(averages, point, SAHM_LOOKBACK_MONTHS, ALLOWED_MISSING_MONTHS);
     return previous
       ? [{ periodDate: point.periodDate, value: point.value - Math.min(...previous.map((item) => item.value)) }]
       : [];
@@ -69,6 +85,20 @@ export function payrollsChange(input: Point[]): Point[] {
 
 export function taylorRate(inflation: number, outputGap: number): number {
   return NEUTRAL_RATE + inflation + TAYLOR_WEIGHT * (inflation - INFLATION_TARGET) + TAYLOR_WEIGHT * outputGap;
+}
+
+export function taylorRateFromUnemployment(inflation: number, unemployment: number): number {
+  const outputGap = OKUN_FACTOR * (NORMAL_UNEMPLOYMENT - unemployment);
+  return NEUTRAL_REAL_RATE + inflation + TAYLOR_WEIGHT * (inflation - INFLATION_TARGET) + TAYLOR_WEIGHT * outputGap;
+}
+
+export function dollarIndex(rates: readonly number[]): number | undefined {
+  return rates.every((rate) => rate > 0)
+    ? Object.values(DOLLAR_INDEX_WEIGHTS).reduce(
+        (index, weight, position) => index * rates[position]! ** weight,
+        DOLLAR_INDEX_BASE,
+      )
+    : undefined;
 }
 
 export function regime(growthImpulse: number, inflationImpulse: number): number {

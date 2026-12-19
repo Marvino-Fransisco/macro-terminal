@@ -38,6 +38,15 @@ export function createSeriesRepository(db: Database): SeriesRepository {
       });
     },
 
+    async getActiveByCountryAsync(countryId) {
+      return getConnection(db)
+        .select()
+        .from(seriesTable)
+        .where(and(eq(seriesTable.countryId, countryId), eq(seriesTable.isActive, true)))
+        .orderBy(asc(seriesTable.id))
+        .for(LOCK_FOR_UPDATE);
+    },
+
     async getByReleasesAsync(provider, releaseIds) {
       return getConnection(db)
         .select()

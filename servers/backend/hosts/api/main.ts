@@ -3,6 +3,8 @@ import { ENV } from "@/platform/configuration/configurations/env.options";
 import { createSupabaseConnectionAsync } from "@/platform/persistence/supabase/supabase.connection";
 import { composeMacroModule } from "@/modules/macro/infrastructure/macro.registration";
 import { createProviders } from "../providers";
+import { LOOPBACK_ADDRESS } from "@/platform/http/constants/loopback";
+import { createLocalAccessChecker } from "@/platform/http/local-access-checker";
 import { createDenyAllAccessChecker } from "@/platform/http/deny-all-access-checker";
 import { createSystemClock } from "@/platform/time/system-clock";
 import { createHttpRouter } from "./http.router";
@@ -10,12 +12,11 @@ import { createHttpRouter } from "./http.router";
 async function mainAsync() {
   const db = await createSupabaseConnectionAsync();
   const macro = composeMacroModule(db, createProviders(ENV), createSystemClock());
-  const app = new Elysia().use(
-    createHttpRouter({ prefix: ENV.API_PREFIX, macro, checker: createDenyAllAccessChecker() }),
-  );
+  const checker = ENV.LOCAL_ACCESS ? createLocalAccessChecker() : createDenyAllAccessChecker();
+  const app = new Elysia().use(createHttpRouter({ prefix: ENV.API_PREFIX, macro, checker }));
 
   try {
-    app.listen(ENV.PORT);
+    app.listen(ENV.LOCAL_ACCESS ? { port: ENV.PORT, hostname: LOOPBACK_ADDRESS } : ENV.PORT);
   } catch (error) {
     await db.$client.end();
     throw error;

@@ -4,7 +4,7 @@ import { createSupabaseConnectionAsync } from "@/platform/persistence/supabase/s
 import { createSystemClock } from "@/platform/time/system-clock";
 import { createProviders } from "../providers";
 import { backfillAsync, calendarAsync, coverageAsync } from "./commands/operate";
-import { seedAsync, seedFredAsync, seedWorldBankAsync } from "./commands/seed";
+import { seedAsync, seedBlsAsync, seedFredAsync, seedWorldBankAsync } from "./commands/seed";
 import { validateFredAsync, validateWorldBankAsync } from "./commands/validate";
 import type { CliContext, CliProviders } from "./context";
 
@@ -16,6 +16,7 @@ const OFFLINE: Readonly<Record<string, (providers: CliProviders, args: readonly 
 const DATABASE: Readonly<Record<string, (context: CliContext, args: readonly string[]) => Promise<void>>> = {
   seed: seedAsync,
   "seed-fred": seedFredAsync,
+  "seed-bls": seedBlsAsync,
   "seed-worldbank": seedWorldBankAsync,
   backfill: backfillAsync,
   calendar: calendarAsync,

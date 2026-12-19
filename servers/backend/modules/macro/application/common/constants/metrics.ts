@@ -1,0 +1,47 @@
+import { MetricCode } from "./metric-codes";
+import type { Metric } from "../../../domain/shared/value-objects/metric";
+
+const INDEX = "index";
+const PER_BARREL = "$ per barrel";
+
+export const METRICS: readonly Metric[] = [
+  { code: MetricCode.cpiHeadlineYoy, name: "CPI inflation", unit: "%", decimals: 1 },
+  { code: MetricCode.cpiCoreYoy, name: "Core CPI inflation", unit: "%", decimals: 1 },
+  { code: MetricCode.pcePriceCoreYoy, name: "Core PCE inflation", unit: "%", decimals: 1 },
+  { code: MetricCode.cpiEnergyYoy, name: "Energy prices over a year", unit: "%", decimals: 1 },
+  { code: MetricCode.cpiShelterYoy, name: "Shelter prices over a year", unit: "%", decimals: 1 },
+  { code: MetricCode.unemploymentRate, name: "Unemployment rate", unit: "%", decimals: 1 },
+  { code: MetricCode.gdpRealQoqAnn, name: "Real GDP growth, annualized", unit: "%", decimals: 1 },
+  { code: MetricCode.policyRate, name: "Fed funds rate", unit: "%", decimals: 2 },
+  { code: MetricCode.policyRateTargetUpper, name: "Fed funds target, high end", unit: "%", decimals: 2 },
+  { code: MetricCode.policyRateEcb, name: "ECB deposit rate", unit: "%", decimals: 2 },
+  { code: MetricCode.policyRateJapan, name: "Japan overnight rate", unit: "%", decimals: 2 },
+  { code: MetricCode.yield2y, name: "2-year Treasury yield", unit: "%", decimals: 2 },
+  { code: MetricCode.yield10y, name: "10-year Treasury yield", unit: "%", decimals: 2 },
+  { code: MetricCode.yield30y, name: "30-year Treasury yield", unit: "%", decimals: 2 },
+  { code: MetricCode.yieldReal10y, name: "10-year real yield", unit: "%", decimals: 2 },
+  { code: MetricCode.breakeven10y, name: "10-year breakeven inflation", unit: "%", decimals: 2 },
+  { code: MetricCode.creditSpreadHy, name: "High-yield credit spread", unit: "pts", decimals: 2 },
+  { code: MetricCode.equityVolatility, name: "VIX volatility", unit: INDEX, decimals: 1 },
+  { code: MetricCode.mfgSurveyPhilly, name: "Philly Fed factory index (ISM stand-in)", unit: INDEX, decimals: 1 },
+  { code: MetricCode.dollarIndexDxy, name: "US dollar index (DXY)", unit: INDEX, decimals: 1 },
+  { code: MetricCode.fxEurUsd, name: "EUR/USD", unit: "$ per euro", decimals: 4 },
+  { code: MetricCode.fxUsdJpy, name: "USD/JPY", unit: "yen per $", decimals: 2 },
+  { code: MetricCode.oilBrent, name: "Brent crude oil", unit: PER_BARREL, decimals: 2 },
+  { code: MetricCode.oilWti, name: "WTI crude oil", unit: PER_BARREL, decimals: 2 },
+  { code: MetricCode.sp500Index, name: "S&P 500", unit: INDEX, decimals: 0 },
+  { code: MetricCode.nasdaqComposite, name: "Nasdaq Composite", unit: INDEX, decimals: 0 },
+  { code: MetricCode.bitcoin, name: "Bitcoin", unit: "$", decimals: 0 },
+  { code: MetricCode.ethereum, name: "Ethereum", unit: "$", decimals: 0 },
+  { code: MetricCode.inflationHeadlineGap, name: "Headline minus core CPI", unit: "pts", decimals: 2 },
+  { code: MetricCode.realPolicyRate, name: "Real policy rate", unit: "%", decimals: 2 },
+  { code: MetricCode.taylorUnemploymentRate, name: "Taylor rule rate", unit: "%", decimals: 2 },
+  { code: MetricCode.taylorPolicyShortfall, name: "Taylor rule minus Fed funds", unit: "pts", decimals: 2 },
+  { code: MetricCode.spread10y2y, name: "Yield curve, 10y - 2y", unit: "pts", decimals: 2 },
+  { code: MetricCode.sahmRule, name: "Sahm rule", unit: "pts", decimals: 2 },
+  { code: MetricCode.realWageGrowth, name: "Real wage growth", unit: "pts", decimals: 2 },
+  { code: MetricCode.inflationMarketGap, name: "Market inflation view vs today", unit: "pts", decimals: 2 },
+  { code: MetricCode.payrollsChange3mAvg, name: "Payrolls, 3-month average", unit: "thousand", decimals: 0 },
+  { code: MetricCode.miseryIndex, name: "Misery index", unit: INDEX, decimals: 1 },
+  { code: MetricCode.growthInflationRegime, name: "Regime", unit: "regime", decimals: 0 },
+];

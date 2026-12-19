@@ -10,7 +10,7 @@ import { createPriority } from "../../../domain/series/value-objects/priority";
 import type { MacroDataProviderResolver } from "../../common/contracts/outbound/macro-data-provider-resolver";
 import type { IndicatorCriteria } from "../../common/dtos/query/indicator.criteria";
 import { WORLD_BANK_CATALOG } from "../../../domain/indicators/constants/world-bank-catalog";
-import { FALLBACK_PRIORITY } from "../../../domain/series/constants/priorities";
+import { FALLBACK_PRIORITY } from "../../../domain/shared/constants/priorities";
 import { WORLD_BANK_PROVIDER } from "../../../domain/indicators/constants/catalog-providers";
 
 export function createSeedWorldBankSeriesHandler(

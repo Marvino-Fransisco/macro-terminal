@@ -69,12 +69,14 @@ test("composites align without looking ahead and normalize liquidity", () => {
   expect([regime(1, 1), regime(1, -1), regime(-1, 1), regime(-1, -1)]).toEqual([1, 2, 3, 4]);
 });
 
-test("Sahm needs 12 prior contiguous monthly averages", () => {
+test("Sahm needs 12 prior monthly averages and bridges one missing month", () => {
   const values = [...Array<number>(14).fill(4), 5, 5];
   const result = sahm(monthly(values));
   expect(result[0]!.periodDate).toBe(createPeriodDate("2021-03-01"));
   expect(result.at(-1)!.value).toBeCloseTo(2 / 3);
-  expect(sahm(monthly(values).filter((p) => p.periodDate !== "2020-05-01"))).toEqual([]);
+  const without = (...months: string[]) => monthly(values).filter((p) => !months.includes(p.periodDate));
+  expect(sahm(without("2020-05-01")).at(-1)!.value).toBeCloseTo(2 / 3);
+  expect(sahm(without("2020-05-01", "2020-06-01"))).toEqual([]);
   expect(payrollsChange(monthly([100, 110, 125, 145]))[0]!.value).toBe(15);
 });
 

@@ -9,10 +9,9 @@ import { createSeries, type Series } from "../../../domain/series/series.entity"
 import { createPriority } from "../../../domain/series/value-objects/priority";
 import type { MacroDataProviderResolver } from "../../common/contracts/outbound/macro-data-provider-resolver";
 import type { IndicatorCriteria } from "../../common/dtos/query/indicator.criteria";
-import { US_CATALOG } from "../../../domain/indicators/constants/us-catalog";
-import { PREFERRED_PRIORITY, US_ISO3 } from "../../../domain/series/constants/priorities";
+import { US_ISO3 } from "../../../domain/shared/constants/priorities";
 import { createCountryIso3, type CountryIso3 } from "@/shared-kernel/domain/value-objects/country-iso3";
-import { US_PROVIDER } from "../../../domain/indicators/constants/catalog-providers";
+import type { SeriesSource } from "../../../domain/indicators/value-objects/series-source";
 
 export function createSeedUsSeriesHandler(
   countries: Query<CountryIso3, Country | undefined>,
@@ -20,27 +19,28 @@ export function createSeedUsSeriesHandler(
   repository: SeriesRepository,
   resolve: MacroDataProviderResolver,
   clock: Clock,
+  { provider, priority, entries }: SeriesSource,
 ) {
   return {
     async handleAsync(signal?: AbortSignal): Promise<number> {
-      const source = resolve(US_PROVIDER);
+      const source = resolve(provider);
       const country = await countries.executeAsync(createCountryIso3(US_ISO3), signal);
       const ids = new Map<string, string>(
         (await indicators.executeAsync({}, signal)).map(({ code, id }) => [code, id]),
       );
       const rows: Series[] = [];
-      for (const { code, fredId } of US_CATALOG) {
+      for (const { code, providerSeriesId } of entries) {
         const indicatorId = ids.get(code);
         if (!country || !indicatorId) {
           throw new ErrorException(IndicatorError.notSeeded).with({ indicator: code });
         }
-        const metadata = await source.fetchSeriesMetadataAsync(fredId, signal);
+        const metadata = await source.fetchSeriesMetadataAsync(providerSeriesId, signal);
         const input = {
           indicatorId,
           countryId: country.id,
-          provider: US_PROVIDER,
+          provider,
           providerSeriesId: metadata.id,
-          priority: createPriority(PREFERRED_PRIORITY),
+          priority: createPriority(priority),
           frequency: metadata.frequency,
           unit: metadata.unit,
           seasonalAdjustment: metadata.seasonalAdjustment,

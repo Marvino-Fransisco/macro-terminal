@@ -6,6 +6,11 @@ export const FRED_NOTICE =
 export function providerAttributions(providers: Provider[], derived = false) {
   const notices = {
     fred: { notice: FRED_NOTICE, termsUrl: "https://fred.stlouisfed.org/docs/api/terms_of_use.html" },
+    bls: {
+      notice:
+        "Source: U.S. Bureau of Labor Statistics. BLS.gov cannot vouch for data or analyses derived from its data.",
+      termsUrl: "https://www.bls.gov/developers/termsOfService.htm",
+    },
     worldbank: {
       notice: "Source: The World Bank and its data providers",
       termsUrl: "https://data.worldbank.org/summary-terms-of-use",
@@ -13,7 +18,7 @@ export function providerAttributions(providers: Provider[], derived = false) {
   };
   return [...new Set(providers)].map((provider) => {
     const attribution =
-      provider === "fred" || provider === "worldbank"
+      provider === "fred" || provider === "bls" || provider === "worldbank"
         ? notices[provider]
         : { notice: `Source: ${provider}`, termsUrl: null };
     return {

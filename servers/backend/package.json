@@ -6,6 +6,7 @@
     "test:integration": "bun test tests/macro/integration/macro.test.ts",
     "start": "bun hosts/api/main.ts",
     "worker": "bun hosts/worker/main.ts",
+    "local": "LOCAL_ACCESS=true bun run --parallel start worker",
     "macro": "bun hosts/cli/main.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"

@@ -1,6 +1,12 @@
 import { createSeedReferencesHandler } from "../application/countries/commands/seed-references.handler";
 import { createSeedUsSeriesHandler } from "../application/series/commands/seed-us-series.handler";
 import { createSeedWorldBankSeriesHandler } from "../application/series/commands/seed-world-bank-series.handler";
+import { createRefreshSeriesHandler } from "../application/series/commands/refresh-series.handler";
+import { createGetMetricHistoryHandler } from "../application/common/queries/get-metric-history.handler";
+import { createGetTerminalHandler } from "../application/common/queries/get-terminal.handler";
+import { BLS_SOURCE, FRED_SOURCE } from "../domain/indicators/constants/us-series-sources";
+import type { MacroTerminal } from "../api/public/macro-terminal";
+import { createLatestPointsQuery } from "./postgresql/series/queries/latest-points.query";
 import { createDrizzleUnitOfWork } from "@/platform/persistence/drizzle-unit-of-work";
 import type { MacroCatalog } from "../api/public/macro-catalog";
 import type { CountrySource } from "../application/common/contracts/outbound/country-source";
@@ -47,7 +53,7 @@ export function composeMacroModule(
   db: Database,
   { resolve, countrySource }: { readonly resolve: MacroDataProviderResolver; readonly countrySource: CountrySource },
   clock: Clock,
-): MacroData & MacroJobs & MacroCatalog {
+): MacroData & MacroTerminal & MacroJobs & MacroCatalog {
   const countries = createListCountriesQuery(db);
   const indicators = createListIndicatorsQuery(db);
   const country = createFindCountryQuery(db);
@@ -58,7 +64,8 @@ export function composeMacroModule(
   const calendar = createReleaseCalendarQuery(db);
   const seriesRepository = createSeriesRepository(db);
   const unitOfWork = createDrizzleUnitOfWork(db);
-  const composite = createGetCompositeSeriesHandler(country, countrySeries, createFeatureHistoryQuery(db));
+  const features = createFeatureHistoryQuery(db);
+  const composite = createGetCompositeSeriesHandler(country, countrySeries, features);
 
   return createMacroModule({
     listCountries: createListCountriesHandler(countries, coverage),
@@ -87,7 +94,17 @@ export function composeMacroModule(
       unitOfWork,
       clock,
     ),
-    seedUsSeries: createSeedUsSeriesHandler(country, indicators, seriesRepository, resolve, clock),
+    seedUsSeries: createSeedUsSeriesHandler(country, indicators, seriesRepository, resolve, clock, FRED_SOURCE),
+    seedBlsSeries: createSeedUsSeriesHandler(country, indicators, seriesRepository, resolve, clock, BLS_SOURCE),
+    getTerminal: createGetTerminalHandler(
+      country,
+      countrySeries,
+      createLatestPointsQuery(db),
+      createPendingFeatureJobsQuery(db),
+      clock,
+    ),
+    getMetricHistory: createGetMetricHistoryHandler(country, indicator, features, history),
+    refreshSeries: createRefreshSeriesHandler(country, seriesRepository, unitOfWork, clock),
     seedWorldBankSeries: createSeedWorldBankSeriesHandler(countries, indicators, seriesRepository, resolve, clock),
   });
 }

@@ -7,6 +7,7 @@ A TypeScript modular monolith: Bun, Elysia, Drizzle on PostgreSQL (Supabase), Zo
 | Command | Use |
 | --- | --- |
 | `bun run start` | HTTP API |
+| `bun run local` | API and worker together for the local web app, without sign-in, on 127.0.0.1 only |
 | `bun run worker` | Ingestion, feature and alert workers |
 | `bun run macro <command>` | Seeding, validation, backfill, calendar import and coverage |
 | `bun run typecheck`, `bun run test`, `bun run lint` | Checks before a commit |
@@ -14,6 +15,24 @@ A TypeScript modular monolith: Bun, Elysia, Drizzle on PostgreSQL (Supabase), Zo
 | `bokman explain BKM023` | Why a rule exists and how to fix it |
 
 Database tests run only when `TEST_DATABASE_URL` points to a migrated database; use a throwaway one.
+
+## Local macro terminal
+
+1. Set `DATABASE_URL`, `FRED_API_URL` and `FRED_API_KEY` in `.env`. `BLS_API_KEY` is optional: without it BLS gives the last 10 years and 25 requests a day.
+2. Run `bun run db:migrate`, then once, in this order: `bun run macro seed`, `bun run macro seed-fred`, `bun run macro seed-bls`.
+3. Run `bun run local` here and `npm run dev` in `clients/website`, then open <http://127.0.0.1:3001/macro>.
+
+The worker fetches each series when it is due. The **Fetch data** button asks for every series that was not fetched in the last hour. A series that a provider refuses is tried again later, and the worker prints the reason.
+
+| Route | Gives |
+| --- | --- |
+| `GET /api/v1/macro/terminal/USA` | Signals, ranges, theses and the state of the fetch |
+| `GET /api/v1/macro/terminal/USA/history?code=&from=` | One indicator over time |
+| `POST /api/v1/macro/terminal/USA/refresh` | Fetches again |
+
+`LOCAL_ACCESS=true`, set by `bun run local`, opens these routes to this machine. Never set it on a server. `BLS_API_URL` changes the BLS address.
+
+The ranges, leans and theses are texts in `modules/macro/application/common/constants`; the data decides which one applies now.
 
 ## Layout
 

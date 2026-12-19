@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import type { MacroDataProvider } from "@/modules/macro/application/common/contracts/outbound/macro-data-provider";
+import { BLS_CATALOG } from "@/modules/macro/domain/indicators/constants/bls-catalog";
 import { US_CATALOG } from "@/modules/macro/domain/indicators/constants/us-catalog";
 import { WORLD_BANK_CATALOG } from "@/modules/macro/domain/indicators/constants/world-bank-catalog";
 import { composeMacroModule } from "@/modules/macro/infrastructure/macro.registration";
@@ -64,11 +65,14 @@ test.skipIf(!url)("seeding stores references and series, and can run again", asy
       usName = name;
       await macro.seedReferencesAsync();
       expect(await macro.seedUsSeriesAsync()).toBe(US_CATALOG.length);
+      expect(await macro.seedBlsSeriesAsync()).toBe(BLS_CATALOG.length);
       expect(await macro.seedWorldBankSeriesAsync()).toBe(WORLD_BANK_CATALOG.length);
     }
     const countries = await macro.listCountriesAsync();
     expect(countries.map((country) => String(country.name))).toEqual(["Renamed"]);
-    expect((await macro.getCoverageAsync()).length).toBe(US_CATALOG.length + WORLD_BANK_CATALOG.length);
+    expect((await macro.getCoverageAsync()).length).toBe(
+      US_CATALOG.length + BLS_CATALOG.length + WORLD_BANK_CATALOG.length,
+    );
     throw rollback;
   });
   await expect(work).rejects.toBe(rollback);

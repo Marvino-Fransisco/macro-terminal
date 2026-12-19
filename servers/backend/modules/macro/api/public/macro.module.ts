@@ -14,6 +14,10 @@ import type { createListCountriesHandler } from "../../application/countries/que
 import type { createListIndicatorsHandler } from "../../application/indicators/queries/list-indicators.handler";
 import type { createListPendingFeatureJobsHandler } from "../../application/feature-observations/queries/list-pending-feature-jobs.handler";
 import type { createListProviderFailuresHandler } from "../../application/series/queries/list-provider-failures.handler";
+import type { createGetTerminalHandler } from "../../application/common/queries/get-terminal.handler";
+import type { createGetMetricHistoryHandler } from "../../application/common/queries/get-metric-history.handler";
+import type { createRefreshSeriesHandler } from "../../application/series/commands/refresh-series.handler";
+import type { MacroTerminal } from "./macro-terminal";
 import type { MacroCatalog } from "./macro-catalog";
 import type { MacroData } from "./macro-data";
 import type { MacroJobs } from "./macro-jobs";
@@ -34,8 +38,12 @@ export function createMacroModule(handlers: {
   readonly importReleaseEvents: ReturnType<typeof createImportReleaseEventsHandler>;
   readonly seedReferences: ReturnType<typeof createSeedReferencesHandler>;
   readonly seedUsSeries: ReturnType<typeof createSeedUsSeriesHandler>;
+  readonly seedBlsSeries: ReturnType<typeof createSeedUsSeriesHandler>;
+  readonly getTerminal: ReturnType<typeof createGetTerminalHandler>;
+  readonly getMetricHistory: ReturnType<typeof createGetMetricHistoryHandler>;
+  readonly refreshSeries: ReturnType<typeof createRefreshSeriesHandler>;
   readonly seedWorldBankSeries: ReturnType<typeof createSeedWorldBankSeriesHandler>;
-}): MacroData & MacroJobs & MacroCatalog {
+}): MacroData & MacroTerminal & MacroJobs & MacroCatalog {
   return {
     listCountriesAsync: (signal) => handlers.listCountries.handleAsync(signal),
     listIndicatorsAsync: (category, signal) => handlers.listIndicators.handleAsync(category, signal),
@@ -53,6 +61,10 @@ export function createMacroModule(handlers: {
       handlers.importReleaseEvents.handleAsync(provider, request, signal),
     seedReferencesAsync: (signal) => handlers.seedReferences.handleAsync(signal),
     seedUsSeriesAsync: (signal) => handlers.seedUsSeries.handleAsync(signal),
+    seedBlsSeriesAsync: (signal) => handlers.seedBlsSeries.handleAsync(signal),
+    getTerminalAsync: (country, signal) => handlers.getTerminal.handleAsync(country, signal),
+    getMetricHistoryAsync: (request, signal) => handlers.getMetricHistory.handleAsync(request, signal),
+    refreshSeriesAsync: (country, signal) => handlers.refreshSeries.handleAsync(country, signal),
     seedWorldBankSeriesAsync: (signal) => handlers.seedWorldBankSeries.handleAsync(signal),
   };
 }

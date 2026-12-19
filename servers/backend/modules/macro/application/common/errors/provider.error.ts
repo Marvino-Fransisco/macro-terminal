@@ -19,6 +19,7 @@ export const ProviderError = {
     "Macro.Provider.IncompletePagination",
     "The provider pagination stopped before the reported count.",
   ),
+  requestRefused: defineError("Unavailable", "Macro.Provider.RequestRefused", "The provider refused the request."),
   invalidPeriod: defineError(
     "Unavailable",
     "Macro.Provider.InvalidPeriod",
