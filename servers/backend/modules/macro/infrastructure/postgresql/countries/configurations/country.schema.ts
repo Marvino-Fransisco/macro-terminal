@@ -1,0 +1,19 @@
+import { boolean, char, snakeCase, text, varchar } from "drizzle-orm/pg-core";
+import { NAME_MAX_LENGTH } from "@/shared-kernel/domain/constants/name";
+import type { CountryIso2 } from "@/shared-kernel/domain/value-objects/country-iso2";
+import type { CountryIso3 } from "@/shared-kernel/domain/value-objects/country-iso3";
+import type { Currency } from "@/shared-kernel/domain/value-objects/currency";
+import type { Name } from "@/shared-kernel/domain/value-objects/name";
+import { entity } from "@/platform/persistence/configurations/entity.schema";
+
+export const countriesTable = snakeCase.table("countries", {
+  ...entity,
+  iso3: char({ length: 3 }).$type<CountryIso3>().notNull().unique(),
+  iso2: text().$type<CountryIso2>().notNull(),
+  name: varchar({ length: NAME_MAX_LENGTH }).$type<Name>().notNull(),
+  currency: char({ length: 3 }).$type<Currency>(),
+  region: text().notNull(),
+  isAggregate: boolean().notNull().default(false),
+});
+
+export type SelectCountriesTable = typeof countriesTable.$inferSelect;

@@ -2,8 +2,11 @@ import 'dotenv/config';
 import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
-  out: './infrastructure/outbound/database/migrations',
-  schema: './infrastructure/outbound/database/schemas/*',
+  out: './platform/persistence/migrations',
+  schema: [
+    './modules/*/infrastructure/postgresql/**/*.schema.ts',
+    './modules/*/infrastructure/postgresql/enumerations/*.enum.ts',
+  ],
   dialect: 'postgresql',
   migrations: {
     table: "migration-histories",

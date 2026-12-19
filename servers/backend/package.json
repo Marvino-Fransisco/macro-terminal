@@ -3,9 +3,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "test:integration": "bun test tests/macro.integration.test.ts",
-    "start": "bun bootstrap/api.ts",
-    "worker": "bun bootstrap/worker.ts",
+    "test:integration": "bun test tests/macro/integration/macro.test.ts",
+    "start": "bun hosts/api/main.ts",
+    "worker": "bun hosts/worker/main.ts",
     "macro": "bun scripts/macro.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
