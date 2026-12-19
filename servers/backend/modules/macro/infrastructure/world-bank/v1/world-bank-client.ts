@@ -1,8 +1,8 @@
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
 import type { ProviderHttpClient } from "@/platform/fetching/provider-http-client";
-import { ProviderError } from "../../application/common/errors/provider.error";
-import { WORLD_BANK_PAGE_SIZE } from "./constants/world-bank";
-import { worldBankEnvelopeResponseSchema } from "./v1/dtos/response/world-bank-envelope.response";
+import { ProviderError } from "../../../application/common/errors/provider.error";
+import { WORLD_BANK_PAGE_SIZE } from "../constants/world-bank";
+import { worldBankEnvelopeResponseSchema } from "./dtos/response/world-bank-envelope.response";
 
 export function createWorldBankClient(baseUrl: string, http: ProviderHttpClient) {
   return {

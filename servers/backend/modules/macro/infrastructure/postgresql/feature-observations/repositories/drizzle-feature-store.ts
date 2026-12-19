@@ -23,11 +23,7 @@ export function createDrizzleFeatureStore(db: Database): FeatureStore {
           return;
         }
         const existing = await tx
-          .select({
-            id: featureObservationsTable.id,
-            featureCode: featureObservationsTable.featureCode,
-            periodDate: featureObservationsTable.periodDate,
-          })
+          .select()
           .from(featureObservationsTable)
           .where(eq(featureObservationsTable.countryId, countryId));
         const incoming = new Set(

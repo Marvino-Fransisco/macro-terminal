@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { createProviderHttpClient, parseProviderNumber } from "@/platform/fetching/provider-http-client";
-import { createFredMacroDataProvider } from "@/modules/macro/infrastructure/fred/fred-macro-data-provider";
+import { createFredMacroDataProvider } from "@/modules/macro/infrastructure/fred/v1/fred-macro-data-provider";
 import { createPoint } from "@/modules/macro/domain/shared/value-objects/point";
-import { createWorldBankMacroDataProvider } from "@/modules/macro/infrastructure/world-bank/world-bank-macro-data-provider";
+import { createWorldBankMacroDataProvider } from "@/modules/macro/infrastructure/world-bank/v1/world-bank-macro-data-provider";
 
 const FRED_URL = "https://api.stlouisfed.org/fred";
 const WORLD_BANK_URL = "https://api.worldbank.org/v2";

@@ -1,6 +1,6 @@
 import type { Clock } from "@/shared-kernel/application/contracts/outbound/clock";
-import { CACHE_MS } from "./constants/world-bank";
-import { worldBankObservationResponseSchema, type WorldBankObservationResponse } from "./v1/dtos/response/world-bank-observation.response";
+import { CACHE_MS } from "../constants/world-bank";
+import { worldBankObservationResponseSchema, type WorldBankObservationResponse } from "./dtos/response/world-bank-observation.response";
 import type { createWorldBankClient } from "./world-bank-client";
 
 export function createWorldBankObservationCache(client: ReturnType<typeof createWorldBankClient>, clock: Clock) {

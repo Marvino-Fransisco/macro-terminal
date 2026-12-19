@@ -37,7 +37,7 @@ test.skipIf(!url)("seeding stores references and series, and can run again", asy
   const macro = composeMacroModule(db, { resolve: () => provider, countrySource }, { now: () => new Date("2026-01-01") });
   const rollback = new Error("test rollback");
   const work = createDrizzleUnitOfWork(db).runAsync(async () => {
-    await expect(macro.seedUsSeriesAsync()).rejects.toThrow("Indicator.NotSeeded");
+    await expect(macro.seedUsSeriesAsync()).rejects.toThrow("Macro.Indicator.NotSeeded");
     for (const name of ["United States", "Renamed"]) {
       usName = name;
       await macro.seedReferencesAsync();

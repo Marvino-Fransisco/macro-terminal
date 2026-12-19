@@ -28,6 +28,10 @@ export type SeriesInput = Pick<
 > &
   Partial<Pick<Series, "providerLastUpdatedAt" | "providerReleaseId">>;
 
+export function rescheduleSeries(series: Series, nextPollAt: Date, now: Date): Series {
+  return { ...series, nextPollAt, updatedAt: now };
+}
+
 export function createSeries(id: string, input: SeriesInput, now: Date): Series {
   return {
     providerLastUpdatedAt: null,

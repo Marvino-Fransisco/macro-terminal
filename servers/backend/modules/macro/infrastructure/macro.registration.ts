@@ -53,6 +53,7 @@ export function composeMacroModule(db: Database, { resolve, countrySource }: { r
   const history = createSeriesHistoryQuery(db);
   const calendar = createReleaseCalendarQuery(db);
   const seriesRepository = createSeriesRepository(db);
+  const unitOfWork = createDrizzleUnitOfWork(db);
   const composite = createGetCompositeSeriesHandler(country, countrySeries, createFeatureHistoryQuery(db));
 
   return createMacroModule({
@@ -68,8 +69,8 @@ export function composeMacroModule(db: Database, { resolve, countrySource }: { r
     listPendingFeatureJobs: createListPendingFeatureJobsHandler(createPendingFeatureJobsQuery(db)),
     computeFeatures: createComputeFeaturesHandler(countrySeries, history, createDrizzleFeatureStore(db), clock),
     listProviderFailures: createListProviderFailuresHandler(createProviderFailuresQuery(db)),
-    importReleaseEvents: createImportReleaseEventsHandler(createReleaseEventRepository(db), resolve, clock),
-    seedReferences: createSeedReferencesHandler(countrySource, createCountryRepository(db), createIndicatorRepository(db), createDrizzleUnitOfWork(db), clock),
+    importReleaseEvents: createImportReleaseEventsHandler(createReleaseEventRepository(db), seriesRepository, unitOfWork, resolve, clock),
+    seedReferences: createSeedReferencesHandler(countrySource, createCountryRepository(db), createIndicatorRepository(db), unitOfWork, clock),
     seedUsSeries: createSeedUsSeriesHandler(country, indicators, seriesRepository, resolve, clock),
     seedWorldBankSeries: createSeedWorldBankSeriesHandler(countries, indicators, seriesRepository, resolve, clock),
   });

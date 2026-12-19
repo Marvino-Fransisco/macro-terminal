@@ -53,7 +53,7 @@ integration("register rejects a taken email in any casing and mismatched passwor
   await rolledBack(async () => {
     const accounts = composeIdentityModule(db, { now: () => new Date("2026-01-01") });
     await accounts.registerAsync(request);
-    await expect(accounts.registerAsync({ ...request, username: "other", email: "MARVIN@example.com" })).rejects.toThrow("User.EmailTaken");
-    await expect(accounts.registerAsync({ ...request, confirmPassword: "different-1" })).rejects.toThrow("UserCredential.PasswordMismatch");
+    await expect(accounts.registerAsync({ ...request, username: "other", email: "MARVIN@example.com" })).rejects.toThrow("Identity.User.EmailTaken");
+    await expect(accounts.registerAsync({ ...request, confirmPassword: "different-1" })).rejects.toThrow("Identity.UserCredential.PasswordMismatch");
   });
 });

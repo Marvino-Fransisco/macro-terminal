@@ -1,4 +1,5 @@
 import { INSERT_BATCH_SIZE } from "../../constants/batch-size";
+import { LOCK_FOR_UPDATE } from "../../constants/row-lock";
 import { and, asc, eq, inArray, lte } from "drizzle-orm";
 import type { Database } from "@/platform/persistence/supabase/supabase.connection";
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
@@ -20,7 +21,7 @@ export function createSeriesRepository(db: Database): SeriesRepository {
           .where(and(eq(seriesTable.isActive, true), lte(seriesTable.nextPollAt, now)))
           .orderBy(asc(seriesTable.nextPollAt))
           .limit(limit)
-          .for("update", { skipLocked: true });
+          .for(LOCK_FOR_UPDATE, { skipLocked: true });
         if (due.length === 0) {
           return [];
         }
@@ -29,6 +30,23 @@ export function createSeriesRepository(db: Database): SeriesRepository {
           .set({ nextPollAt: leaseUntil, updatedAt: now })
           .where(inArray(seriesTable.id, due.map((series) => series.id)));
         return due;
+      });
+    },
+
+    async getByReleasesAsync(provider, releaseIds) {
+      return getConnection(db)
+        .select()
+        .from(seriesTable)
+        .where(and(eq(seriesTable.provider, provider), inArray(seriesTable.providerReleaseId, [...releaseIds])))
+        .orderBy(asc(seriesTable.id))
+        .for(LOCK_FOR_UPDATE);
+    },
+
+    async saveAsync(series) {
+      await getConnection(db).transaction(async (tx) => {
+        for (const item of series) {
+          await tx.update(seriesTable).set(item).where(eq(seriesTable.id, item.id));
+        }
       });
     },
 

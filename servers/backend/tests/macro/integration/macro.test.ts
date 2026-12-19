@@ -21,6 +21,8 @@ import { createIndicatorCode } from "@/modules/macro/domain/indicators/value-obj
 import { createPeriodDate } from "@/modules/macro/domain/shared/value-objects/period-date";
 import { createPoint } from "@/modules/macro/domain/shared/value-objects/point";
 import { createPriority } from "@/modules/macro/domain/series/value-objects/priority";
+import { createReleaseEvent, type ReleaseEventInput } from "@/modules/macro/domain/release-events/release-event.entity";
+import type { MacroDataProvider } from "@/modules/macro/application/common/contracts/outbound/macro-data-provider";
 import { createMacroStore, type MacroStore } from "./macro-store";
 import { createDenyAllAccessChecker } from "@/platform/http/deny-all-access-checker";
 import { createHttpRouter } from "@/hosts/api/http.router";
@@ -30,6 +32,11 @@ const url = process.env.TEST_DATABASE_URL;
 let client: ReturnType<typeof postgres>;
 let db: Database;
 const integration = test.skipIf(!url);
+
+const unexpected = async (): Promise<never> => {
+  throw new Error("Not expected in this test");
+};
+const releaseSource = (events: ReleaseEventInput[]): MacroDataProvider => ({ fetchObservationsAsync: unexpected, fetchSeriesMetadataAsync: unexpected, fetchReleaseEventsAsync: async () => events });
 
 beforeAll(() => {
   if (!url) {return;}
@@ -135,7 +142,7 @@ integration("feature jobs persist recomputation, reject stale job results and en
     const feature = { countryId: series.countryId, featureCode: createFeatureCode("SPREAD_10Y_2Y"), periodDate: createPeriodDate("2024-01-01"), value: 1, sourceSeriesIds: [series.id], computedAt: new Date() };
     await repository.features.saveAsync({ now: new Date(), countryId: series.countryId, features: [feature], requestedAt: nextToken });
     const useCases = repository.module();
-    await expect(useCases.getSeriesAsync({ country: "TST", indicator: "SPREAD_10Y_2Y" })).rejects.toThrow("Series.NotFound");
+    await expect(useCases.getSeriesAsync({ country: "TST", indicator: "SPREAD_10Y_2Y" })).rejects.toThrow("Macro.Series.NotFound");
     await getConnection(db).update(seriesTable).set({ redistributable: true }).where(eq(seriesTable.id, series.id));
     expect((await useCases.getSeriesAsync({ country: "TST", indicator: "SPREAD_10Y_2Y" })).observations.length).toBe(1);
     await repository.features.saveAsync({ now: new Date(), countryId: series.countryId, features: [], requestedAt: nextToken });
@@ -164,8 +171,14 @@ integration("release mapping filters calendars, updates overview and accelerates
     const [mapped] = await getConnection(db).update(seriesTable).set({ providerReleaseId: releaseId, nextPollAt: new Date(Date.now() + 30 * 86400_000) }).where(eq(seriesTable.id, series.id)).returning();
     if (!mapped) {throw new Error("Missing mapped series");}
     const event = { provider: "fred" as const, releaseId, releaseName: "Test release", scheduledDate: createPeriodDate(tomorrow), publishedAt: null };
-    await repository.releases.addAsync([event], new Date());
-    await repository.releases.addAsync([event], new Date());
+    const macro = repository.module(() => releaseSource([event]));
+    expect(await macro.importReleaseEventsAsync("fred", { from: today, to: tomorrow })).toBe(1);
+    const accelerated = (await repository.series.getByIdAsync(series.id))!;
+    expect(accelerated).toEqual({ ...mapped, nextPollAt: new Date(tomorrow), updatedAt: accelerated.updatedAt });
+    await getConnection(db).update(seriesTable).set({ nextPollAt: mapped.nextPollAt }).where(eq(seriesTable.id, series.id));
+    await macro.importReleaseEventsAsync("fred", { from: today, to: tomorrow });
+    expect((await repository.series.getByIdAsync(series.id))!.nextPollAt).toEqual(mapped.nextPollAt);
+    await getConnection(db).update(seriesTable).set({ nextPollAt: accelerated.nextPollAt }).where(eq(seriesTable.id, series.id));
     expect((await repository.series.getByIdAsync(series.id))!.nextPollAt.toISOString().slice(0, 10)).toBe(tomorrow);
     expect((await repository.calendar.executeAsync({ from: createPeriodDate(today), to: createPeriodDate(tomorrow) })).filter((r) => r.releaseId === releaseId).length).toBe(1);
     expect((await repository.calendar.executeAsync({ from: createPeriodDate(today), to: createPeriodDate(tomorrow), countryId: series.countryId })).length).toBe(0);
@@ -221,7 +234,7 @@ integration("all macro entities persist shared metadata without changing revisio
     const indicator = (await repository.indicators.executeAsync({})).find((row) => row.code === "TEST_INDEX")!;
     const storedSeries = (await repository.series.getByIdAsync(series.id))!;
     const observation = (await repository.vintages.executeAsync(series.id))[0]!;
-    await repository.releases.addAsync([{ provider: "fred", releaseId: "metadata-test", releaseName: "Metadata", scheduledDate: createPeriodDate("2024-04-01"), publishedAt: null }], new Date());
+    await repository.releases.addAsync([createReleaseEvent(crypto.randomUUID(), { provider: "fred", releaseId: "metadata-test", releaseName: "Metadata", scheduledDate: createPeriodDate("2024-04-01"), publishedAt: null }, new Date())]);
     const release = (await repository.calendar.executeAsync({ from: createPeriodDate("2024-04-01"), to: createPeriodDate("2024-04-01") })).find((row) => row.releaseId === "metadata-test")!;
     const job = (await repository.pendingJobs.executeAsync(1000)).find((row) => row.countryId === series.countryId)!;
     await repository.features.saveAsync({ now: new Date(), countryId: series.countryId, features: [{ countryId: series.countryId, featureCode: createFeatureCode("TEST_FEATURE"), periodDate: createPeriodDate("2024-01-01"), value: 1, sourceSeriesIds: [series.id], computedAt: now }], requestedAt: job.requestedAt });

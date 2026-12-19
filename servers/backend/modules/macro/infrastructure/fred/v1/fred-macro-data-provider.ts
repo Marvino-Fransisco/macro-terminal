@@ -1,16 +1,16 @@
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
 import { createProviderHttpClient, parseProviderNumber, type ProviderHttpClient } from "@/platform/fetching/provider-http-client";
-import type { MacroDataProvider } from "../../application/common/contracts/outbound/macro-data-provider";
-import { ProviderError } from "../../application/common/errors/provider.error";
-import { createPeriodDate } from "../../domain/shared/value-objects/period-date";
-import { createPoint } from "../../domain/shared/value-objects/point";
-import { OBSERVATIONS_PAGE_SIZE, RELEASES_PAGE_SIZE } from "./constants/fred";
+import type { MacroDataProvider } from "../../../application/common/contracts/outbound/macro-data-provider";
+import { ProviderError } from "../../../application/common/errors/provider.error";
+import { createPeriodDate } from "../../../domain/shared/value-objects/period-date";
+import { createPoint } from "../../../domain/shared/value-objects/point";
+import { OBSERVATIONS_PAGE_SIZE, RELEASES_PAGE_SIZE } from "../constants/fred";
 import { createFredClient } from "./fred-client";
-import { fredObservationsResponseSchema } from "./v1/dtos/response/fred-observations.response";
-import { fredReleaseDatesResponseSchema } from "./v1/dtos/response/fred-release-dates.response";
-import { fredSeriesReleaseResponseSchema } from "./v1/dtos/response/fred-series-release.response";
-import { fredSeriesResponseSchema } from "./v1/dtos/response/fred-series.response";
-import { toProviderSeriesMetadata } from "./v1/mappers/fred-series.mapper";
+import { fredObservationsResponseSchema } from "./dtos/response/fred-observations.response";
+import { fredReleaseDatesResponseSchema } from "./dtos/response/fred-release-dates.response";
+import { fredSeriesReleaseResponseSchema } from "./dtos/response/fred-series-release.response";
+import { fredSeriesResponseSchema } from "./dtos/response/fred-series.response";
+import { toProviderSeriesMetadata } from "./mappers/fred-series.mapper";
 
 export function createFredMacroDataProvider(apiKey: string, baseUrl: string, http: ProviderHttpClient = createProviderHttpClient()): MacroDataProvider {
   const client = createFredClient(apiKey, baseUrl, http);

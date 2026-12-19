@@ -1,6 +1,6 @@
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
 import type { ProviderHttpClient } from "@/platform/fetching/provider-http-client";
-import { ProviderError } from "../../application/common/errors/provider.error";
+import { ProviderError } from "../../../application/common/errors/provider.error";
 
 export function createFredClient(apiKey: string, baseUrl: string, http: ProviderHttpClient) {
   if (!apiKey.trim()) {
