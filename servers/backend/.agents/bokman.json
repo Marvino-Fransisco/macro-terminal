@@ -78,12 +78,12 @@
     ".agents/skills/bokman-rules/rules/BKM074.md": "a5c2a5439a0b4c3d6acbf48b5709b4ca3f368c7b4d2eafbc1c9350009152514f",
     ".agents/skills/bokman-rules/rules/BKM075.md": "4ba4bb929b3010aef180152135202dd1c3d26b4d299b7df68ab40a1098749222",
     ".agents/skills/bokman-rules/rules/BKM076.md": "f580f83ddf5488a593fb23d611be530c343c3b57959850753b5e5af369961cf0",
-    ".agents/skills/create-infrastructure/SKILL.md": "819e3ccf9965ebbf5d2bc94e65bf61653c00aeee2e2f2a83c4fbbb99955e72ab",
+    ".agents/skills/create-infrastructure/SKILL.md": "bbc5401e57befddc34424f6adb8eb06baaaed8e1f2f7b31db89b4bc3be319182",
     ".agents/skills/create-migration/SKILL.md": "b0565219ed562e8f75e7b6de7279f686e31ab195a8f358b42081f8b5f28f4ff9",
     ".agents/skills/create-module/SKILL.md": "55ef15e31baeec9014fd55f7291834e94b56981bdefa4e029c903f9ef5c8eb58",
     ".agents/skills/layer-responsibilities/SKILL.md": "16b976b625e81b5dca214a14853738cd371b5af317f1f8edd5e668d8a00f23d3",
-    ".agents/skills/legacy-refactor/SKILL.md": "92755a589384ec72ca688671161ef8e18419d62fa8fe92faf2a34b58bece8afe",
-    ".agents/skills/scaffold/SKILL.md": "78637c37f29b5d9d6a9b102abe2e5171716138310771fc53935c70f5f2e434ea",
+    ".agents/skills/legacy-refactor/SKILL.md": "17ac3fc87b30d119c95ec54eb905d8213b6b46a8f7e18880b2c246a52744887e",
+    ".agents/skills/scaffold/SKILL.md": "29ddfc6171260dc9bc773107047c9e92c7ee990ecf67355ed65419ba636a2481",
     ".agents/skills/testing/SKILL.md": "4d04917a6e12a3d92eeddfa7f8ffbf6b4913d1538aba21e2163869c1d9e798d9",
     ".agents/skills/verify-config/SKILL.md": "3bf05469994e590eacae9ab758c1a663932610655b27c52b0eaf90a431e7c8a8"
   }
