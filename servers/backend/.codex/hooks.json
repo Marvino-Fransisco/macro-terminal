@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$(git rev-parse --show-toplevel)/servers/backend/\" && node node_modules/bokman/dist/cli.js check --hook",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/servers/backend/node_modules/bokman/dist/cli.js\" guard",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

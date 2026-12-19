@@ -86,5 +86,8 @@
     ".agents/skills/scaffold/SKILL.md": "29ddfc6171260dc9bc773107047c9e92c7ee990ecf67355ed65419ba636a2481",
     ".agents/skills/testing/SKILL.md": "4d04917a6e12a3d92eeddfa7f8ffbf6b4913d1538aba21e2163869c1d9e798d9",
     ".agents/skills/verify-config/SKILL.md": "3bf05469994e590eacae9ab758c1a663932610655b27c52b0eaf90a431e7c8a8"
-  }
+  },
+  "created": [
+    ".pi-lens.json"
+  ]
 }
