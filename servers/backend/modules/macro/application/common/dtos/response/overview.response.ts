@@ -6,4 +6,4 @@ export type OverviewResponse = {
   country: CountryIso3;
   indicators: OverviewIndicatorResponse[];
   attributions: AttributionResponse[];
-}
+};

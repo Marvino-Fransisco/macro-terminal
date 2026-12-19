@@ -10,4 +10,4 @@ export type ProviderSeriesMetadataModel = {
   notes: string;
   lastUpdated: Date | null;
   releaseId: string | null;
-}
+};

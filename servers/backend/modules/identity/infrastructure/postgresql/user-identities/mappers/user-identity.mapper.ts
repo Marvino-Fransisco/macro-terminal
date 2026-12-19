@@ -10,5 +10,5 @@ export function toUserIdentity(row: SelectUserIdentitiesTable): UserIdentity {
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     deletedAt: row.deletedAt,
-  }
+  };
 }

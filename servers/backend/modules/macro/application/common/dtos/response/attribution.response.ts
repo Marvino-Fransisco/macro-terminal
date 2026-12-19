@@ -5,4 +5,4 @@ export type AttributionResponse = {
   notice: string;
   termsUrl: string | null;
   changes: string;
-}
+};

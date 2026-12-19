@@ -45,7 +45,9 @@ export function yoy(input: readonly Point[], frequency: Frequency): Point[] {
   }
   const points = sortedPoints(input);
   return points.flatMap((point) => {
-    const yearAgo = new Date(Date.parse(point.periodDate) - DAYS_PER_YEAR * DAY_MS).toISOString().slice(0, ISO_DATE_LENGTH);
+    const yearAgo = new Date(Date.parse(point.periodDate) - DAYS_PER_YEAR * DAY_MS)
+      .toISOString()
+      .slice(0, ISO_DATE_LENGTH);
     return percentChange(point, asOf(points, yearAgo));
   });
 }

@@ -17,10 +17,7 @@ import { seriesTable } from "../../series/configurations/series.schema";
 export function createDrizzleIngestionLog(db: Database): IngestionLog {
   return {
     async startAsync(seriesId) {
-      const [run] = await getConnection(db)
-        .insert(ingestionRunsTable)
-        .values({ seriesId })
-        .returning();
+      const [run] = await getConnection(db).insert(ingestionRunsTable).values({ seriesId }).returning();
       if (!run) {
         throw new ErrorException(SeriesError.runNotCreated);
       }
@@ -36,7 +33,9 @@ export function createDrizzleIngestionLog(db: Database): IngestionLog {
           .where(eq(observationsTable.seriesId, series.id))
           .orderBy(observationsTable.periodDate, desc(observationsTable.realtimeStart));
         const realtimeStart = toPeriodDate(now);
-        const changed = createRevisions(series.id, latest, points, realtimeStart).map((revision) => createObservation(crypto.randomUUID(), revision, now));
+        const changed = createRevisions(series.id, latest, points, realtimeStart).map((revision) =>
+          createObservation(crypto.randomUUID(), revision, now),
+        );
         for (let start = 0; start < changed.length; start += INSERT_BATCH_SIZE) {
           await tx.insert(observationsTable).values(changed.slice(start, start + INSERT_BATCH_SIZE));
         }
@@ -54,7 +53,11 @@ export function createDrizzleIngestionLog(db: Database): IngestionLog {
           .limit(1);
         await tx
           .update(seriesTable)
-          .set({ lastPolledAt: now, nextPollAt: pollAfterRelease(nextPollAt, release?.scheduledDate, now), updatedAt: now })
+          .set({
+            lastPolledAt: now,
+            nextPollAt: pollAfterRelease(nextPollAt, release?.scheduledDate, now),
+            updatedAt: now,
+          })
           .where(eq(seriesTable.id, series.id));
         await tx
           .update(ingestionRunsTable)
@@ -81,10 +84,7 @@ export function createDrizzleIngestionLog(db: Database): IngestionLog {
           .update(ingestionRunsTable)
           .set({ status: "failed", finishedAt: now, error })
           .where(eq(ingestionRunsTable.id, runId));
-        await tx
-          .update(seriesTable)
-          .set({ nextPollAt, updatedAt: now })
-          .where(eq(seriesTable.id, seriesId));
+        await tx.update(seriesTable).set({ nextPollAt, updatedAt: now }).where(eq(seriesTable.id, seriesId));
       });
     },
   };

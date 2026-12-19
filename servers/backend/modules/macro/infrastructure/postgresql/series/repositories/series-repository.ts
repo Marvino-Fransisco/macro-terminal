@@ -28,7 +28,12 @@ export function createSeriesRepository(db: Database): SeriesRepository {
         await tx
           .update(seriesTable)
           .set({ nextPollAt: leaseUntil, updatedAt: now })
-          .where(inArray(seriesTable.id, due.map((series) => series.id)));
+          .where(
+            inArray(
+              seriesTable.id,
+              due.map((series) => series.id),
+            ),
+          );
         return due;
       });
     },
@@ -53,7 +58,10 @@ export function createSeriesRepository(db: Database): SeriesRepository {
     async addAsync(series) {
       await getConnection(db).transaction(async (tx) => {
         for (let start = 0; start < series.length; start += INSERT_BATCH_SIZE) {
-          await tx.insert(seriesTable).values(series.slice(start, start + INSERT_BATCH_SIZE)).onConflictDoNothing();
+          await tx
+            .insert(seriesTable)
+            .values(series.slice(start, start + INSERT_BATCH_SIZE))
+            .onConflictDoNothing();
         }
       });
     },

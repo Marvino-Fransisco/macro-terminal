@@ -5,4 +5,4 @@ export type GetSeriesRequest = {
   to?: string;
   asOf?: string;
   feature?: string;
-}
+};

@@ -13,4 +13,4 @@ export type GetSeriesResponse = {
   sources?: GetSeriesSourceResponse[];
   observations: Point[];
   attributions: AttributionResponse[];
-}
+};

@@ -7,11 +7,32 @@ import { createPeriodDate } from "@/modules/macro/domain/shared/value-objects/pe
 
 const now = new Date("2026-01-10T12:00:00Z");
 const series = {
-  ...createSeries("s", { indicatorId: "i", countryId: "c", provider: "fred", providerSeriesId: "GDP", priority: createPriority(1), frequency: "monthly", unit: "Index", seasonalAdjustment: "sa", methodology: "", providerReleaseId: "r" }, now),
+  ...createSeries(
+    "s",
+    {
+      indicatorId: "i",
+      countryId: "c",
+      provider: "fred",
+      providerSeriesId: "GDP",
+      priority: createPriority(1),
+      frequency: "monthly",
+      unit: "Index",
+      seasonalAdjustment: "sa",
+      methodology: "",
+      providerReleaseId: "r",
+    },
+    now,
+  ),
   nextPollAt: new Date("2026-02-01T00:00:00Z"),
 };
-const release = (date: string, releaseId = "r") => createReleaseEvent(date, { provider: "fred", releaseId, releaseName: "Release", scheduledDate: createPeriodDate(date), publishedAt: null }, now);
-const nextPolls = (...releases: ReturnType<typeof release>[]) => acceleratePolling(releases, [series], now).map((item) => item.nextPollAt.toISOString());
+const release = (date: string, releaseId = "r") =>
+  createReleaseEvent(
+    date,
+    { provider: "fred", releaseId, releaseName: "Release", scheduledDate: createPeriodDate(date), publishedAt: null },
+    now,
+  );
+const nextPolls = (...releases: ReturnType<typeof release>[]) =>
+  acceleratePolling(releases, [series], now).map((item) => item.nextPollAt.toISOString());
 
 describe("accelerate polling", () => {
   test("polls at the earliest upcoming release", () => {

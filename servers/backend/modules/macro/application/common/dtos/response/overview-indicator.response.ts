@@ -9,4 +9,4 @@ export type OverviewIndicatorResponse = Pick<Series, "provider" | "frequency" | 
   previous: Point | null;
   change: number | null;
   nextRelease: ReleaseEvent | null;
-}
+};

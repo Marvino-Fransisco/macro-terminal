@@ -8,7 +8,7 @@ export type ReleaseEvent = BaseEntity & {
   readonly releaseName: string;
   readonly scheduledDate: PeriodDate;
   readonly publishedAt: Date | null;
-}
+};
 
 export type ReleaseEventInput = Omit<ReleaseEvent, keyof BaseEntity>;
 

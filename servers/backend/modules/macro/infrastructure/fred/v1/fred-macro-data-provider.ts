@@ -1,5 +1,9 @@
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
-import { createProviderHttpClient, parseProviderNumber, type ProviderHttpClient } from "@/platform/fetching/provider-http-client";
+import {
+  createProviderHttpClient,
+  parseProviderNumber,
+  type ProviderHttpClient,
+} from "@/platform/fetching/provider-http-client";
 import type { MacroDataProvider } from "../../../application/common/contracts/outbound/macro-data-provider";
 import { ProviderError } from "../../../application/common/errors/provider.error";
 import { createPeriodDate } from "../../../domain/shared/value-objects/period-date";
@@ -12,7 +16,11 @@ import { fredSeriesReleaseResponseSchema } from "./dtos/response/fred-series-rel
 import { fredSeriesResponseSchema } from "./dtos/response/fred-series.response";
 import { toProviderSeriesMetadata } from "./mappers/fred-series.mapper";
 
-export function createFredMacroDataProvider(apiKey: string, baseUrl: string, http: ProviderHttpClient = createProviderHttpClient()): MacroDataProvider {
+export function createFredMacroDataProvider(
+  apiKey: string,
+  baseUrl: string,
+  http: ProviderHttpClient = createProviderHttpClient(),
+): MacroDataProvider {
   const client = createFredClient(apiKey, baseUrl, http);
 
   return {

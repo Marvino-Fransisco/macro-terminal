@@ -6,7 +6,12 @@ export function acceleratePolling(releases: readonly ReleaseEvent[], series: rea
   const today = toPeriodDate(now);
   return series.flatMap((item) => {
     const upcoming = releases
-      .filter((release) => release.provider === item.provider && release.releaseId === item.providerReleaseId && release.scheduledDate >= today)
+      .filter(
+        (release) =>
+          release.provider === item.provider &&
+          release.releaseId === item.providerReleaseId &&
+          release.scheduledDate >= today,
+      )
       .map((release) => Math.max(now.getTime(), Date.parse(release.scheduledDate)));
     const earliest = new Date(Math.min(...upcoming));
     return upcoming.length === 0 || item.nextPollAt < earliest ? [] : [rescheduleSeries(item, earliest, now)];

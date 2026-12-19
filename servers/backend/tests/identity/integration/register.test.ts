@@ -10,7 +10,14 @@ import type { Database } from "@/platform/persistence/supabase/supabase.connecti
 
 const url = process.env.TEST_DATABASE_URL;
 const integration = test.skipIf(!url);
-const request = { username: "marvin", email: "Marvin@Example.com", password: "secret-123", confirmPassword: "secret-123", locale: "en-US", timeZone: "Asia/Jakarta" };
+const request = {
+  username: "marvin",
+  email: "Marvin@Example.com",
+  password: "secret-123",
+  confirmPassword: "secret-123",
+  locale: "en-US",
+  timeZone: "Asia/Jakarta",
+};
 let client: ReturnType<typeof postgres>;
 let db: Database;
 
@@ -43,7 +50,10 @@ integration("register stores the user with a hashed password", async () => {
     const accounts = composeIdentityModule(db, { now: () => new Date("2026-01-01") });
     const { userId } = await accounts.registerAsync(request);
     const [user] = await getConnection(db).select().from(usersTable).where(eq(usersTable.id, userId));
-    const [credential] = await getConnection(db).select().from(userCredentialsTable).where(eq(userCredentialsTable.userId, userId));
+    const [credential] = await getConnection(db)
+      .select()
+      .from(userCredentialsTable)
+      .where(eq(userCredentialsTable.userId, userId));
     expect(user!.email).toBe("marvin@example.com");
     expect(credential!.passwordHash).toStartWith("$argon2");
   });
@@ -53,7 +63,11 @@ integration("register rejects a taken email in any casing and mismatched passwor
   await rolledBack(async () => {
     const accounts = composeIdentityModule(db, { now: () => new Date("2026-01-01") });
     await accounts.registerAsync(request);
-    await expect(accounts.registerAsync({ ...request, username: "other", email: "MARVIN@example.com" })).rejects.toThrow("Identity.User.EmailTaken");
-    await expect(accounts.registerAsync({ ...request, confirmPassword: "different-1" })).rejects.toThrow("Identity.UserCredential.PasswordMismatch");
+    await expect(
+      accounts.registerAsync({ ...request, username: "other", email: "MARVIN@example.com" }),
+    ).rejects.toThrow("Identity.User.EmailTaken");
+    await expect(accounts.registerAsync({ ...request, confirmPassword: "different-1" })).rejects.toThrow(
+      "Identity.UserCredential.PasswordMismatch",
+    );
   });
 });

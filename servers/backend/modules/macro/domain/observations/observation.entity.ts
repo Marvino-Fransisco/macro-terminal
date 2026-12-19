@@ -4,10 +4,11 @@ import type { BaseEntity } from "@/shared-kernel/domain/entities/base-entity";
 import type { PeriodDate } from "../shared/value-objects/period-date";
 import { toPoint, type Point } from "../shared/value-objects/point";
 
-export type Observation = BaseEntity & Point & {
-  readonly seriesId: string;
-  readonly realtimeStart: PeriodDate;
-}
+export type Observation = BaseEntity &
+  Point & {
+    readonly seriesId: string;
+    readonly realtimeStart: PeriodDate;
+  };
 
 export type ObservationInput = Omit<Observation, keyof BaseEntity>;
 

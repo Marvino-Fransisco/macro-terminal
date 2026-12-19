@@ -12,7 +12,7 @@ export function createPassword(value: string): Password {
   const hasNumber = /\d/.test(value);
   const hasSymbol = /[^A-Za-z0-9]/.test(value);
 
-  if(!isLengthValid || !hasLetter || !hasNumber || !hasSymbol) {
+  if (!isLengthValid || !hasLetter || !hasNumber || !hasSymbol) {
     throw new ErrorException(PasswordError.invalid);
   }
 

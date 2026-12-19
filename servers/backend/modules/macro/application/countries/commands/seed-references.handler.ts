@@ -8,14 +8,26 @@ import { createIndicator } from "../../../domain/indicators/indicator.entity";
 import type { CountrySource } from "../../common/contracts/outbound/country-source";
 import type { SeedReferencesResponse } from "../../common/dtos/response/seed-references.response";
 
-export function createSeedReferencesHandler(source: CountrySource, countries: CountryRepository, indicators: IndicatorRepository, unitOfWork: UnitOfWork, clock: Clock) {
+export function createSeedReferencesHandler(
+  source: CountrySource,
+  countries: CountryRepository,
+  indicators: IndicatorRepository,
+  unitOfWork: UnitOfWork,
+  clock: Clock,
+) {
   return {
     async handleAsync(signal?: AbortSignal): Promise<SeedReferencesResponse> {
       const found = await source.fetchCountriesAsync(signal);
       const now = clock.now();
       await unitOfWork.runAsync(async () => {
-        await countries.saveAsync(found.map((country) => createCountry(crypto.randomUUID(), country, now)), signal);
-        await indicators.addAsync(INDICATORS.map((indicator) => createIndicator(crypto.randomUUID(), indicator, now)), signal);
+        await countries.saveAsync(
+          found.map((country) => createCountry(crypto.randomUUID(), country, now)),
+          signal,
+        );
+        await indicators.addAsync(
+          INDICATORS.map((indicator) => createIndicator(crypto.randomUUID(), indicator, now)),
+          signal,
+        );
       }, signal);
       return { countries: found.length, indicators: INDICATORS.length };
     },

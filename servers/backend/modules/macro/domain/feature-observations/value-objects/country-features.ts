@@ -1,7 +1,15 @@
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
 import type { Frequency } from "../../shared/enumerations/frequency";
 import type { Point } from "../../shared/value-objects/point";
-import { COMMON_FEATURES, GDP_POTENTIAL, GDP_REAL, MONTHLY_FEATURES, NET_LIQUIDITY, OUTPUT_GAP, QUARTERLY_FEATURES } from "../constants/feature-names";
+import {
+  COMMON_FEATURES,
+  GDP_POTENTIAL,
+  GDP_REAL,
+  MONTHLY_FEATURES,
+  NET_LIQUIDITY,
+  OUTPUT_GAP,
+  QUARTERLY_FEATURES,
+} from "../constants/feature-names";
 import { FeatureError } from "../errors/feature.error";
 import type { FeatureObservationInput } from "../feature-observation.entity";
 import { usdBillions } from "./composites";
@@ -16,7 +24,12 @@ export type FeatureHistory = {
   readonly observations: readonly Point[];
 };
 
-type Input = { readonly points: Point[]; readonly sources: readonly string[]; readonly frequency?: Frequency; readonly unit?: string };
+type Input = {
+  readonly points: Point[];
+  readonly sources: readonly string[];
+  readonly frequency?: Frequency;
+  readonly unit?: string;
+};
 
 function featureNames(frequency: Frequency): readonly string[] {
   if (frequency === "monthly") {
@@ -39,15 +52,32 @@ function computeDefinition(definition: FeatureDefinition, inputs: ReadonlyMap<st
   }
   const used = definition.inputs.map((code) => ({ code, input: inputs.get(code)! }));
   const points = Object.fromEntries(
-    used.map(({ code, input }) => [code, definition.code === NET_LIQUIDITY ? usdBillions(input.points, input.unit ?? "") : input.points]),
+    used.map(({ code, input }) => [
+      code,
+      definition.code === NET_LIQUIDITY ? usdBillions(input.points, input.unit ?? "") : input.points,
+    ]),
   );
-  return { points: definition.compute(points), sources: [...new Set(used.flatMap(({ input }) => input.sources))].sort() };
+  return {
+    points: definition.compute(points),
+    sources: [...new Set(used.flatMap(({ input }) => input.sources))].sort(),
+  };
 }
 
-export function computeCountryFeatures(countryId: string, histories: readonly FeatureHistory[], now: Date): FeatureObservationInput[] {
+export function computeCountryFeatures(
+  countryId: string,
+  histories: readonly FeatureHistory[],
+  now: Date,
+): FeatureObservationInput[] {
   const inputs = new Map<string, Input>();
   const toFeatures = (code: string, { points, sources }: Input): FeatureObservationInput[] =>
-    points.map(({ periodDate, value }) => ({ periodDate, value, countryId, featureCode: createFeatureCode(code), sourceSeriesIds: [...sources], computedAt: now }));
+    points.map(({ periodDate, value }) => ({
+      periodDate,
+      value,
+      countryId,
+      featureCode: createFeatureCode(code),
+      sourceSeriesIds: [...sources],
+      computedAt: now,
+    }));
   const result = histories.flatMap(({ series, indicator, observations }) => {
     const sources = [series.id];
     inputs.set(indicator.code, { points: [...observations], sources, frequency: series.frequency, unit: series.unit });

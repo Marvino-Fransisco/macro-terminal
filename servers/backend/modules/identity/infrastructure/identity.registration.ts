@@ -11,5 +11,13 @@ import { createUserRepository } from "./postgresql/users/repositories/user-repos
 
 export function composeIdentityModule(db: Database, clock: Clock): IdentityAccounts {
   const createNewUser = createCreateNewUserHandler(createUserRepository(db), clock);
-  return createIdentityModule(createRegisterHandler(createDrizzleUnitOfWork(db), createNewUser, argon2PasswordHasher, createUserCredentialRepository(db), clock));
+  return createIdentityModule(
+    createRegisterHandler(
+      createDrizzleUnitOfWork(db),
+      createNewUser,
+      argon2PasswordHasher,
+      createUserCredentialRepository(db),
+      clock,
+    ),
+  );
 }

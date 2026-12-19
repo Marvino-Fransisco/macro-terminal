@@ -4,4 +4,4 @@ export type CalendarCriteria = {
   from: PeriodDate;
   to: PeriodDate;
   countryId?: string;
-}
+};

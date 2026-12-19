@@ -24,12 +24,19 @@ export function createCompareSeriesHandler(
       const code = createIndicatorCode(request.indicator);
       const codes = createComparedCountries(request.countries);
       const indicator = await indicators.executeAsync(code, signal);
-      const found = (await Promise.all(codes.map((iso3) => countries.executeAsync(iso3, signal)))).filter((country) => country !== undefined);
+      const found = (await Promise.all(codes.map((iso3) => countries.executeAsync(iso3, signal)))).filter(
+        (country) => country !== undefined,
+      );
       if (!indicator || found.length < codes.length) {
         throw new ErrorException(SeriesError.notComparable);
       }
       const loaded = await Promise.all(
-        found.map((country) => histories.executeAsync({ countryId: country.id, indicatorId: indicator.id, publicOnly: true, ...range }, signal)),
+        found.map((country) =>
+          histories.executeAsync(
+            { countryId: country.id, indicatorId: indicator.id, publicOnly: true, ...range },
+            signal,
+          ),
+        ),
       );
       const available = loaded.filter((history) => history !== undefined);
       if (available.length < codes.length) {

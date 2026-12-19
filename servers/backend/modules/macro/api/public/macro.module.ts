@@ -49,7 +49,8 @@ export function createMacroModule(handlers: {
     listPendingFeatureJobsAsync: (limit, signal) => handlers.listPendingFeatureJobs.handleAsync(limit, signal),
     computeFeaturesAsync: (request, signal) => handlers.computeFeatures.handleAsync(request, signal),
     listProviderFailuresAsync: (signal) => handlers.listProviderFailures.handleAsync(signal),
-    importReleaseEventsAsync: (provider, request, signal) => handlers.importReleaseEvents.handleAsync(provider, request, signal),
+    importReleaseEventsAsync: (provider, request, signal) =>
+      handlers.importReleaseEvents.handleAsync(provider, request, signal),
     seedReferencesAsync: (signal) => handlers.seedReferences.handleAsync(signal),
     seedUsSeriesAsync: (signal) => handlers.seedUsSeries.handleAsync(signal),
     seedWorldBankSeriesAsync: (signal) => handlers.seedWorldBankSeries.handleAsync(signal),

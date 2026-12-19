@@ -24,7 +24,9 @@ export function createSeedWorldBankSeriesHandler(
     async handleAsync(signal?: AbortSignal): Promise<number> {
       const source = resolve(WORLD_BANK_PROVIDER);
       const known = await countries.executeAsync(undefined, signal);
-      const ids = new Map<string, string>((await indicators.executeAsync({}, signal)).map(({ code, id }) => [code, id]));
+      const ids = new Map<string, string>(
+        (await indicators.executeAsync({}, signal)).map(({ code, id }) => [code, id]),
+      );
       const rows: Series[] = [];
       for (const [code, worldBankId, , unit] of WORLD_BANK_CATALOG) {
         const indicatorId = ids.get(code);
@@ -32,10 +34,22 @@ export function createSeedWorldBankSeriesHandler(
           throw new ErrorException(IndicatorError.notSeeded).with({ indicator: code });
         }
         const { notes, frequency, seasonalAdjustment } = await source.fetchSeriesMetadataAsync(worldBankId, signal);
-        const shared = { indicatorId, provider: WORLD_BANK_PROVIDER, priority: createPriority(FALLBACK_PRIORITY), frequency, unit, seasonalAdjustment, methodology: notes };
+        const shared = {
+          indicatorId,
+          provider: WORLD_BANK_PROVIDER,
+          priority: createPriority(FALLBACK_PRIORITY),
+          frequency,
+          unit,
+          seasonalAdjustment,
+          methodology: notes,
+        };
         rows.push(
           ...known.map((country) =>
-            createSeries(crypto.randomUUID(), { ...shared, countryId: country.id, providerSeriesId: `${country.iso3}:${worldBankId}` }, clock.now()),
+            createSeries(
+              crypto.randomUUID(),
+              { ...shared, countryId: country.id, providerSeriesId: `${country.iso3}:${worldBankId}` },
+              clock.now(),
+            ),
           ),
         );
       }

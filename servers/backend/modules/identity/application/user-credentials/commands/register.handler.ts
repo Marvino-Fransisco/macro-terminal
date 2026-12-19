@@ -18,14 +18,20 @@ export function createRegisterHandler(
   clock: Clock,
 ) {
   return {
-    async handleAsync({ password, confirmPassword, ...account }: RegisterRequest, signal?: AbortSignal): Promise<RegisterResponse> {
+    async handleAsync(
+      { password, confirmPassword, ...account }: RegisterRequest,
+      signal?: AbortSignal,
+    ): Promise<RegisterResponse> {
       if (password !== confirmPassword) {
         throw new ErrorException(UserCredentialError.passwordMismatch);
       }
       const passwordHash = await passwordHasher.hashAsync(createPassword(password), signal);
       return unitOfWork.runAsync(async () => {
         const { userId } = await createNewUser.handleAsync(account, signal);
-        await credentials.addAsync(createUserCredential(crypto.randomUUID(), { userId, passwordHash }, clock.now()), signal);
+        await credentials.addAsync(
+          createUserCredential(crypto.randomUUID(), { userId, passwordHash }, clock.now()),
+          signal,
+        );
         return { userId, token: "" };
       }, signal);
     },

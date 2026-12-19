@@ -10,7 +10,9 @@ import { createHttpRouter } from "./http.router";
 async function mainAsync() {
   const db = await createSupabaseConnectionAsync();
   const macro = composeMacroModule(db, createProviders(ENV), createSystemClock());
-  const app = new Elysia().use(createHttpRouter({ prefix: ENV.API_PREFIX, macro, checker: createDenyAllAccessChecker() }));
+  const app = new Elysia().use(
+    createHttpRouter({ prefix: ENV.API_PREFIX, macro, checker: createDenyAllAccessChecker() }),
+  );
 
   try {
     app.listen(ENV.PORT);
@@ -28,7 +30,10 @@ async function mainAsync() {
 
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.once(signal, () => {
-      stopAsync().catch((error: unknown) => { console.error("API shutdown failed", error); process.exitCode = 1; });
+      stopAsync().catch((error: unknown) => {
+        console.error("API shutdown failed", error);
+        process.exitCode = 1;
+      });
     });
   }
 }

@@ -12,10 +12,7 @@ export function createVintagesQuery(db: Database): Query<string, Observation[]> 
         .select()
         .from(observationsTable)
         .where(eq(observationsTable.seriesId, seriesId))
-        .orderBy(
-          observationsTable.periodDate,
-          asc(observationsTable.realtimeStart),
-        );
+        .orderBy(observationsTable.periodDate, asc(observationsTable.realtimeStart));
     },
   };
 }

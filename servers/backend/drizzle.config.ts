@@ -1,13 +1,13 @@
-import 'dotenv/config';
-import { defineConfig } from 'drizzle-kit';
+import "dotenv/config";
+import { defineConfig } from "drizzle-kit";
 
 export default defineConfig({
-  out: './platform/persistence/migrations',
+  out: "./platform/persistence/migrations",
   schema: [
-    './modules/*/infrastructure/postgresql/**/*.schema.ts',
-    './modules/*/infrastructure/postgresql/enumerations/*.enum.ts',
+    "./modules/*/infrastructure/postgresql/**/*.schema.ts",
+    "./modules/*/infrastructure/postgresql/enumerations/*.enum.ts",
   ],
-  dialect: 'postgresql',
+  dialect: "postgresql",
   migrations: {
     table: "migration-histories",
     schema: "public",

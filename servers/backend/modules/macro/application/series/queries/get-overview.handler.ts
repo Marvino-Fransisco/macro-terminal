@@ -33,7 +33,11 @@ export function createGetOverviewHandler(
       const now = clock.now();
       const visible = await countrySeries.executeAsync({ countryId: country.id, publicOnly: true }, signal);
       const releases = await calendar.executeAsync(
-        { from: toPeriodDate(now), to: toPeriodDate(new Date(now.getTime() + RELEASE_HORIZON_DAYS * DAY_MS)), countryId: country.id },
+        {
+          from: toPeriodDate(now),
+          to: toPeriodDate(new Date(now.getTime() + RELEASE_HORIZON_DAYS * DAY_MS)),
+          countryId: country.id,
+        },
         signal,
       );
       const rows: OverviewIndicatorResponse[] = [];
@@ -43,7 +47,14 @@ export function createGetOverviewHandler(
           rows.push(toOverviewIndicatorResponse(history, releases));
         }
       }
-      return { country: iso3, indicators: rows, attributions: providerAttributions(rows.map((row) => row.provider), true) };
+      return {
+        country: iso3,
+        indicators: rows,
+        attributions: providerAttributions(
+          rows.map((row) => row.provider),
+          true,
+        ),
+      };
     },
   };
 }

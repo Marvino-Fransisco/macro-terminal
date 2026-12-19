@@ -9,4 +9,4 @@ export type CoverageRowModel = {
   frequency: Series["frequency"];
   latestPeriod: string | null;
   periods: number;
-}
+};

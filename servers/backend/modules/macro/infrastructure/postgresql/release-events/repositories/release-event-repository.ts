@@ -11,13 +11,22 @@ export function createReleaseEventRepository(db: Database): ReleaseEventReposito
       return getConnection(db)
         .select()
         .from(releaseEventsTable)
-        .where(and(eq(releaseEventsTable.provider, provider), gte(releaseEventsTable.scheduledDate, from), lte(releaseEventsTable.scheduledDate, to)));
+        .where(
+          and(
+            eq(releaseEventsTable.provider, provider),
+            gte(releaseEventsTable.scheduledDate, from),
+            lte(releaseEventsTable.scheduledDate, to),
+          ),
+        );
     },
 
     async addAsync(events) {
       await getConnection(db).transaction(async (tx) => {
         for (let start = 0; start < events.length; start += INSERT_BATCH_SIZE) {
-          await tx.insert(releaseEventsTable).values(events.slice(start, start + INSERT_BATCH_SIZE)).onConflictDoNothing();
+          await tx
+            .insert(releaseEventsTable)
+            .values(events.slice(start, start + INSERT_BATCH_SIZE))
+            .onConflictDoNothing();
         }
       });
     },

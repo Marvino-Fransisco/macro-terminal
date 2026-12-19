@@ -18,27 +18,14 @@ export function createSeriesCoverageQuery(db: Database): Query<CoverageCriteria,
           indicatorCode: indicatorsTable.code,
           provider: seriesTable.provider,
           frequency: seriesTable.frequency,
-          latestPeriod: sql<
-            string | null
-          >`max(${observationsTable.periodDate})::text`,
+          latestPeriod: sql<string | null>`max(${observationsTable.periodDate})::text`,
           periods: sql<number>`count(distinct ${observationsTable.periodDate})::int`,
         })
         .from(seriesTable)
         .innerJoin(countriesTable, eq(countriesTable.id, seriesTable.countryId))
-        .innerJoin(
-          indicatorsTable,
-          eq(indicatorsTable.id, seriesTable.indicatorId),
-        )
-        .leftJoin(
-          observationsTable,
-          eq(observationsTable.seriesId, seriesTable.id),
-        )
-        .where(
-          and(
-            eq(seriesTable.isActive, true),
-            publicOnly ? eq(seriesTable.redistributable, true) : undefined,
-          ),
-        )
+        .innerJoin(indicatorsTable, eq(indicatorsTable.id, seriesTable.indicatorId))
+        .leftJoin(observationsTable, eq(observationsTable.seriesId, seriesTable.id))
+        .where(and(eq(seriesTable.isActive, true), publicOnly ? eq(seriesTable.redistributable, true) : undefined))
         .groupBy(seriesTable.id, countriesTable.id, indicatorsTable.id);
     },
   };

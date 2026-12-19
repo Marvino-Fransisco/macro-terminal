@@ -17,7 +17,9 @@ export function createComparedCountries(codes: readonly string[]): CountryIso3[]
 export function requireComparable(series: readonly ComparableSeries[]): void {
   const [reference, ...others] = series;
   const matches = (other: ComparableSeries) =>
-    other.frequency === reference?.frequency && other.unit === reference.unit && other.seasonalAdjustment === reference.seasonalAdjustment;
+    other.frequency === reference?.frequency &&
+    other.unit === reference.unit &&
+    other.seasonalAdjustment === reference.seasonalAdjustment;
   if (!others.every(matches)) {
     throw new ErrorException(SeriesError.mismatchedComparison);
   }

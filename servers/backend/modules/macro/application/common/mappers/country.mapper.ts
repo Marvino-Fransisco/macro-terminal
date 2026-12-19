@@ -5,7 +5,10 @@ import type { CountryCoverageResponse } from "../dtos/response/country-coverage.
 import type { CoverageRowResponse } from "../dtos/response/coverage-row.response";
 import type { CoverageRowModel } from "../dtos/result/coverage-row.model";
 
-export function toCountryCoverageResponse(country: Country, coverage: readonly CoverageRowModel[]): CountryCoverageResponse {
+export function toCountryCoverageResponse(
+  country: Country,
+  coverage: readonly CoverageRowModel[],
+): CountryCoverageResponse {
   const rows = coverage.filter((row) => row.countryIso3 === country.iso3 && row.periods > 0);
   return {
     ...country,

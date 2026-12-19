@@ -5,4 +5,4 @@ export type RegisterRequest = {
   confirmPassword: string;
   locale: string;
   timeZone: string;
-}
+};

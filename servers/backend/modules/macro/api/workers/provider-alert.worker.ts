@@ -11,7 +11,10 @@ export function createProviderAlertWorker(
     const failures = await jobs.listProviderFailuresAsync();
     const next = new Map<string, string>();
     for (const provider of new Set(failures.map((failure) => failure.provider))) {
-      const failedSeriesIds = failures.filter((failure) => failure.provider === provider).map((failure) => failure.seriesId).sort();
+      const failedSeriesIds = failures
+        .filter((failure) => failure.provider === provider)
+        .map((failure) => failure.seriesId)
+        .sort();
       const signature = failedSeriesIds.join();
       if (active.get(provider) !== signature) {
         alert({ provider, failedSeriesIds });

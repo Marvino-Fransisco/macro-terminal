@@ -6,5 +6,10 @@ import type { Env } from "@/platform/configuration/configurations/env.options";
 export function createProviders(env: Env) {
   const worldbank = createWorldBankMacroDataProvider(env.WORLD_BANK_API_URL);
   const fred = env.FRED_API_KEY ? createFredMacroDataProvider(env.FRED_API_KEY, env.FRED_API_URL) : undefined;
-  return { worldbank, fred, countrySource: worldbank, resolve: createConfiguredMacroDataProviderResolver({ worldbank, ...(fred ? { fred } : {}) }) };
+  return {
+    worldbank,
+    fred,
+    countrySource: worldbank,
+    resolve: createConfiguredMacroDataProviderResolver({ worldbank, ...(fred ? { fred } : {}) }),
+  };
 }

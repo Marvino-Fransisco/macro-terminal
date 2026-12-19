@@ -6,4 +6,4 @@ export type FeatureCriteria = {
   code: FeatureCode;
   from?: PeriodDate;
   to?: PeriodDate;
-}
+};

@@ -15,5 +15,5 @@ export async function createSupabaseConnectionAsync() {
 }
 
 export type Database = Awaited<ReturnType<typeof createSupabaseConnectionAsync>>;
-export type Transaction = PgAsyncTransaction<PostgresJsQueryResultHKT,EmptyRelations>;
+export type Transaction = PgAsyncTransaction<PostgresJsQueryResultHKT, EmptyRelations>;
 export type DatabaseContext = Database | Transaction;

@@ -20,7 +20,9 @@ test("cross-sectional features use latest common period and descending midranks"
 });
 
 test("missing common periods do not silently align different years", () => {
-  expect(crossCountryFeatures({ USA: [createPoint("2024-01-01", 1)], DEU: [createPoint("2023-01-01", 2)] })).toBeUndefined();
+  expect(
+    crossCountryFeatures({ USA: [createPoint("2024-01-01", 1)], DEU: [createPoint("2023-01-01", 2)] }),
+  ).toBeUndefined();
 });
 
 test("staleness is frequency-aware and missing data is stale", () => {

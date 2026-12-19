@@ -8,5 +8,5 @@ export const argon2PasswordHasher: PasswordHasher = {
 
   async verifyAsync(password, hashedPassword): Promise<boolean> {
     return await argon2.verify(hashedPassword, password);
-  }
-}
+  },
+};

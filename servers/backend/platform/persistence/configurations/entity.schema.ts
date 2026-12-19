@@ -5,4 +5,4 @@ export const entity = {
   createdAt: timestamp().defaultNow().notNull(),
   updatedAt: timestamp().defaultNow().notNull(),
   deletedAt: timestamp(),
-}
+};

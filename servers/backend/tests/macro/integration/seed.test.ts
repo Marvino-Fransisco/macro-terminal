@@ -28,13 +28,35 @@ afterAll(async () => {
 test.skipIf(!url)("seeding stores references and series, and can run again", async () => {
   const provider: MacroDataProvider = {
     fetchObservationsAsync: async () => [],
-    fetchSeriesMetadataAsync: async (id) => ({ id, title: id, unit: "Index", frequency: "monthly", seasonalAdjustment: "sa", notes: "", lastUpdated: null, releaseId: null }),
+    fetchSeriesMetadataAsync: async (id) => ({
+      id,
+      title: id,
+      unit: "Index",
+      frequency: "monthly",
+      seasonalAdjustment: "sa",
+      notes: "",
+      lastUpdated: null,
+      releaseId: null,
+    }),
   };
   let usName = "United States";
   const countrySource = {
-    fetchCountriesAsync: async () => [{ iso3: createCountryIso3("USA"), iso2: createCountryIso2("US"), name: createName(usName), currency: null, region: "North America", isAggregate: false }],
+    fetchCountriesAsync: async () => [
+      {
+        iso3: createCountryIso3("USA"),
+        iso2: createCountryIso2("US"),
+        name: createName(usName),
+        currency: null,
+        region: "North America",
+        isAggregate: false,
+      },
+    ],
   };
-  const macro = composeMacroModule(db, { resolve: () => provider, countrySource }, { now: () => new Date("2026-01-01") });
+  const macro = composeMacroModule(
+    db,
+    { resolve: () => provider, countrySource },
+    { now: () => new Date("2026-01-01") },
+  );
   const rollback = new Error("test rollback");
   const work = createDrizzleUnitOfWork(db).runAsync(async () => {
     await expect(macro.seedUsSeriesAsync()).rejects.toThrow("Macro.Indicator.NotSeeded");

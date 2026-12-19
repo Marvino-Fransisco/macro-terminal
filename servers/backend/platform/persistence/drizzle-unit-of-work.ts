@@ -9,9 +9,9 @@ export function createDrizzleUnitOfWork(db: Database): UnitOfWork {
     async runAsync<T>(work: () => Promise<T>): Promise<T> {
       return getConnection(db).transaction(async (tx) => {
         return als.run(tx, () => work());
-      })
-    }
-  }
+      });
+    },
+  };
 }
 
 export function getConnection(db: Database): DatabaseContext {

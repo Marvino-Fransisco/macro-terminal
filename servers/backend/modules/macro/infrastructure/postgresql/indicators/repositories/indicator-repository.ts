@@ -6,7 +6,10 @@ import { indicatorsTable } from "../configurations/indicator.schema";
 export function createIndicatorRepository(db: Database): IndicatorRepository {
   return {
     async addAsync(indicators) {
-      await getConnection(db).insert(indicatorsTable).values([...indicators]).onConflictDoNothing();
+      await getConnection(db)
+        .insert(indicatorsTable)
+        .values([...indicators])
+        .onConflictDoNothing();
     },
   };
 }

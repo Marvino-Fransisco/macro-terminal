@@ -6,4 +6,4 @@ export type SeriesHistoryModel = {
   series: Series;
   indicator: Indicator;
   observations: Observation[];
-}
+};

@@ -13,7 +13,7 @@ export type Indicator = BaseEntity & {
   readonly frequency: Frequency;
   readonly seasonalAdjustment: SeasonalAdjustment;
   readonly description: string;
-}
+};
 
 export type IndicatorInput = Omit<Indicator, keyof BaseEntity>;
 

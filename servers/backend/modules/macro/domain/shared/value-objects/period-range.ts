@@ -20,5 +20,7 @@ export function createPeriodRange(from?: string, to?: string): PeriodRange {
 }
 
 export function pointsWithin(points: readonly Point[], range: PeriodRange): Point[] {
-  return points.filter((point) => (!range.from || point.periodDate >= range.from) && (!range.to || point.periodDate <= range.to));
+  return points.filter(
+    (point) => (!range.from || point.periodDate >= range.from) && (!range.to || point.periodDate <= range.to),
+  );
 }

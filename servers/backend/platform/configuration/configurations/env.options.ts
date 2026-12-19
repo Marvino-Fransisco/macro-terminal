@@ -16,7 +16,10 @@ const envSchema = z.object({
   CENSUS_API_KEY: z.string().optional(),
   EIA_API_KEY: z.string().optional(),
   PORT: z.coerce.number().int().min(1).max(MAX_PORT).default(DEFAULT_PORT),
-  API_PREFIX: z.string().regex(/^(\/[\w-]+)+$/, "API_PREFIX must start with / and contain no trailing slash").default("/api/v1"),
+  API_PREFIX: z
+    .string()
+    .regex(/^(\/[\w-]+)+$/, "API_PREFIX must start with / and contain no trailing slash")
+    .default("/api/v1"),
 });
 
 export type Env = z.infer<typeof envSchema>;

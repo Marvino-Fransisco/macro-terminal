@@ -11,7 +11,7 @@ export type Country = BaseEntity & {
   readonly currency: Currency | null;
   readonly region: string;
   readonly isAggregate: boolean;
-}
+};
 
 export type CountryInput = Omit<Country, keyof BaseEntity>;
 

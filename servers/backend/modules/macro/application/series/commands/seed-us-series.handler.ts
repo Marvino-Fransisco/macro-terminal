@@ -25,7 +25,9 @@ export function createSeedUsSeriesHandler(
     async handleAsync(signal?: AbortSignal): Promise<number> {
       const source = resolve(US_PROVIDER);
       const country = await countries.executeAsync(createCountryIso3(US_ISO3), signal);
-      const ids = new Map<string, string>((await indicators.executeAsync({}, signal)).map(({ code, id }) => [code, id]));
+      const ids = new Map<string, string>(
+        (await indicators.executeAsync({}, signal)).map(({ code, id }) => [code, id]),
+      );
       const rows: Series[] = [];
       for (const { code, fredId } of US_CATALOG) {
         const indicatorId = ids.get(code);

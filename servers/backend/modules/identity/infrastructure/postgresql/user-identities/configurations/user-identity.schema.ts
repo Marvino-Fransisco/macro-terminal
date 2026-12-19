@@ -9,14 +9,14 @@ import { identitySchema } from "../../configurations/identity.schema";
 export const userIdentitiesTable = identitySchema.table(
   "user_identities",
   {
-    userId: uuid().notNull().references(() => usersTable.id),
+    userId: uuid()
+      .notNull()
+      .references(() => usersTable.id),
     provider: authProviderEnum().notNull(),
     providerUserId: varchar({ length: PROVIDER_USER_ID_COLUMN_SIZE }).notNull(),
     ...entity,
   },
-  (table) => [
-    unique().on(table.userId, table.provider),
-  ]
+  (table) => [unique().on(table.userId, table.provider)],
 );
 
 export type SelectUserIdentitiesTable = typeof userIdentitiesTable.$inferSelect;

@@ -61,7 +61,12 @@ export function lagDate(date: string, frequency: Frequency, periods: number): st
   return result.toISOString().slice(0, ISO_DATE_LENGTH);
 }
 
-export function lagged(points: readonly Point[], point: Point, frequency: Frequency, periods: number): Point | undefined {
+export function lagged(
+  points: readonly Point[],
+  point: Point,
+  frequency: Frequency,
+  periods: number,
+): Point | undefined {
   const date = lagDate(point.periodDate, frequency, periods);
   if (MONTHS_PER_PERIOD[frequency] === undefined) {
     return asOf(points, date);

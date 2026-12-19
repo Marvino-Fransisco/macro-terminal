@@ -20,11 +20,19 @@ export type Series = BaseEntity & {
   readonly providerLastUpdatedAt: Date | null;
   readonly providerReleaseId: string | null;
   readonly methodology: string;
-}
+};
 
 export type SeriesInput = Pick<
   Series,
-  "indicatorId" | "countryId" | "provider" | "providerSeriesId" | "priority" | "frequency" | "unit" | "seasonalAdjustment" | "methodology"
+  | "indicatorId"
+  | "countryId"
+  | "provider"
+  | "providerSeriesId"
+  | "priority"
+  | "frequency"
+  | "unit"
+  | "seasonalAdjustment"
+  | "methodology"
 > &
   Partial<Pick<Series, "providerLastUpdatedAt" | "providerReleaseId">>;
 

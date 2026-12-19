@@ -4,7 +4,7 @@ import { MAX_LOCALE_LENGTH } from "../constants/locale";
 
 export type Locale = string & {
   readonly __brand: "Locale";
-}
+};
 
 export function createLocale(value: string): Locale {
   let locale: string;

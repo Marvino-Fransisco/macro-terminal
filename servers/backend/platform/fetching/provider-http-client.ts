@@ -1,10 +1,21 @@
 import { createSystemClock } from "../time/system-clock";
 import type { HttpClientOptions } from "./configurations/http-client.options";
-import { BACKOFF_BASE, DEFAULT_INTERVAL_MS, DEFAULT_RETRIES, DEFAULT_TIMEOUT_MS, MAX_RETRY_AFTER_MS, REQUEST_HEADERS, SECOND_MS, SERVER_ERROR, TOO_MANY_REQUESTS } from "./constants/http-client";
+import {
+  BACKOFF_BASE,
+  DEFAULT_INTERVAL_MS,
+  DEFAULT_RETRIES,
+  DEFAULT_TIMEOUT_MS,
+  MAX_RETRY_AFTER_MS,
+  REQUEST_HEADERS,
+  SECOND_MS,
+  SERVER_ERROR,
+  TOO_MANY_REQUESTS,
+} from "./constants/http-client";
 
 const waitAsync = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-const isRetryable = (response: Response | undefined) => !response || response.status === TOO_MANY_REQUESTS || response.status >= SERVER_ERROR;
+const isRetryable = (response: Response | undefined) =>
+  !response || response.status === TOO_MANY_REQUESTS || response.status >= SERVER_ERROR;
 
 function retryAfterMs(response: Response | undefined, now: number): number {
   const header = response?.headers.get("retry-after");
@@ -37,7 +48,10 @@ export function createProviderHttpClient(options: HttpClientOptions = {}) {
     await sleepAsync(Math.max(0, lastRequest + interval - currentMs()));
     lastRequest = currentMs();
     try {
-      return await request(url, { headers: REQUEST_HEADERS, signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS) });
+      return await request(url, {
+        headers: REQUEST_HEADERS,
+        signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+      });
     } catch {
       return undefined;
     }
@@ -50,7 +64,9 @@ export function createProviderHttpClient(options: HttpClientOptions = {}) {
     }
     await response?.body?.cancel();
     if (!isRetryable(response) || attempt >= retries) {
-      throw new Error(response ? `Provider HTTP ${response.status}: ${url.hostname}` : `Provider transport failed: ${url.hostname}`);
+      throw new Error(
+        response ? `Provider HTTP ${response.status}: ${url.hostname}` : `Provider transport failed: ${url.hostname}`,
+      );
     }
     await sleepAsync(Math.max(SECOND_MS * BACKOFF_BASE ** attempt, retryAfterMs(response, currentMs())));
     return sendWithRetriesAsync(url, attempt + 1);

@@ -9,7 +9,10 @@ export function createFeatureWorker(jobs: Pick<MacroJobs, "listPendingFeatureJob
         const rows = await jobs.computeFeaturesAsync({ countryId, requestedAt });
         console.info("macro features computed", { country: countryId, rows });
       } catch (error) {
-        console.error("macro features failed; durable job retained", { country: countryId, error: error instanceof Error ? error.message : String(error) });
+        console.error("macro features failed; durable job retained", {
+          country: countryId,
+          error: error instanceof Error ? error.message : String(error),
+        });
       }
     }
     return pending.length;

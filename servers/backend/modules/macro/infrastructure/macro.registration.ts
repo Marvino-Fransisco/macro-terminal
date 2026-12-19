@@ -43,7 +43,11 @@ import { createReleaseEventRepository } from "./postgresql/release-events/reposi
 import { createDrizzleIngestionLog } from "./postgresql/series/repositories/drizzle-ingestion-log";
 import { createSeriesRepository } from "./postgresql/series/repositories/series-repository";
 
-export function composeMacroModule(db: Database, { resolve, countrySource }: { readonly resolve: MacroDataProviderResolver; readonly countrySource: CountrySource }, clock: Clock): MacroData & MacroJobs & MacroCatalog {
+export function composeMacroModule(
+  db: Database,
+  { resolve, countrySource }: { readonly resolve: MacroDataProviderResolver; readonly countrySource: CountrySource },
+  clock: Clock,
+): MacroData & MacroJobs & MacroCatalog {
   const countries = createListCountriesQuery(db);
   const indicators = createListIndicatorsQuery(db);
   const country = createFindCountryQuery(db);
@@ -69,8 +73,20 @@ export function composeMacroModule(db: Database, { resolve, countrySource }: { r
     listPendingFeatureJobs: createListPendingFeatureJobsHandler(createPendingFeatureJobsQuery(db)),
     computeFeatures: createComputeFeaturesHandler(countrySeries, history, createDrizzleFeatureStore(db), clock),
     listProviderFailures: createListProviderFailuresHandler(createProviderFailuresQuery(db)),
-    importReleaseEvents: createImportReleaseEventsHandler(createReleaseEventRepository(db), seriesRepository, unitOfWork, resolve, clock),
-    seedReferences: createSeedReferencesHandler(countrySource, createCountryRepository(db), createIndicatorRepository(db), unitOfWork, clock),
+    importReleaseEvents: createImportReleaseEventsHandler(
+      createReleaseEventRepository(db),
+      seriesRepository,
+      unitOfWork,
+      resolve,
+      clock,
+    ),
+    seedReferences: createSeedReferencesHandler(
+      countrySource,
+      createCountryRepository(db),
+      createIndicatorRepository(db),
+      unitOfWork,
+      clock,
+    ),
     seedUsSeries: createSeedUsSeriesHandler(country, indicators, seriesRepository, resolve, clock),
     seedWorldBankSeries: createSeedWorldBankSeriesHandler(countries, indicators, seriesRepository, resolve, clock),
   });

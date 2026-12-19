@@ -14,4 +14,4 @@ export type CompareResponse = Pick<Series, "frequency" | "unit"> & {
   sources: CompareSourceResponse[];
   observations: CompareObservationResponse[];
   attributions: AttributionResponse[];
-}
+};

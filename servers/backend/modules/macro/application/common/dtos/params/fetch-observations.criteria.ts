@@ -3,4 +3,4 @@ export type FetchObservationsCriteria = {
   from?: string;
   to?: string;
   firstRelease?: boolean;
-}
+};

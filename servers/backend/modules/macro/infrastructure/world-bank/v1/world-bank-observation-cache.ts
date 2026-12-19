@@ -1,10 +1,16 @@
 import type { Clock } from "@/shared-kernel/application/contracts/outbound/clock";
 import { CACHE_MS } from "../constants/world-bank";
-import { worldBankObservationResponseSchema, type WorldBankObservationResponse } from "./dtos/response/world-bank-observation.response";
+import {
+  worldBankObservationResponseSchema,
+  type WorldBankObservationResponse,
+} from "./dtos/response/world-bank-observation.response";
 import type { createWorldBankClient } from "./world-bank-client";
 
 export function createWorldBankObservationCache(client: ReturnType<typeof createWorldBankClient>, clock: Clock) {
-  const entries = new Map<string, { readonly expires: number; readonly data: Promise<WorldBankObservationResponse[]> }>();
+  const entries = new Map<
+    string,
+    { readonly expires: number; readonly data: Promise<WorldBankObservationResponse[]> }
+  >();
 
   return {
     async getAsync(indicator: string, years: string): Promise<WorldBankObservationResponse[]> {

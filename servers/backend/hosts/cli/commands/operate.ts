@@ -18,7 +18,17 @@ export async function calendarAsync({ macro }: CliContext, [from, to]: readonly 
 }
 
 export async function coverageAsync({ macro }: CliContext) {
-  const [rows, countries, repeatedFailures] = await Promise.all([macro.getCoverageAsync(), macro.listCountriesAsync(), macro.listProviderFailuresAsync()]);
-  const report = { countries: countries.map((country) => ({ ...country, series: rows.filter((row) => row.countryIso3 === country.iso3) })), repeatedFailures };
+  const [rows, countries, repeatedFailures] = await Promise.all([
+    macro.getCoverageAsync(),
+    macro.listCountriesAsync(),
+    macro.listProviderFailuresAsync(),
+  ]);
+  const report = {
+    countries: countries.map((country) => ({
+      ...country,
+      series: rows.filter((row) => row.countryIso3 === country.iso3),
+    })),
+    repeatedFailures,
+  };
   console.info(JSON.stringify(report, null, INDENT));
 }

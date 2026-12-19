@@ -31,19 +31,37 @@ export function createIngestSeriesHandler(
       const runId = await log.startAsync(seriesId, signal);
       try {
         const isIncremental = !range.from && !range.to && frequency === "daily" && series.lastPolledAt !== null;
-        const history = isIncremental ? await histories.executeAsync({ countryId, indicatorId, publicOnly: false }, signal) : undefined;
+        const history = isIncremental
+          ? await histories.executeAsync({ countryId, indicatorId, publicOnly: false }, signal)
+          : undefined;
         const latest = history?.series.id === seriesId ? history.observations.at(-1) : undefined;
         const fetched = await resolve(series.provider).fetchObservationsAsync(
-          { providerSeriesId: series.providerSeriesId, ...range, ...(latest ? { from: dailyOverlapStart(latest.periodDate) } : {}) },
+          {
+            providerSeriesId: series.providerSeriesId,
+            ...range,
+            ...(latest ? { from: dailyOverlapStart(latest.periodDate) } : {}),
+          },
           signal,
         );
         const points = normalizePoints(fetched);
         const now = clock.now();
-        const rowsInserted = await log.completeAsync({ runId, series, points, now, nextPollAt: nextPollAt(frequency, now) }, signal);
+        const rowsInserted = await log.completeAsync(
+          { runId, series, points, now, nextPollAt: nextPollAt(frequency, now) },
+          signal,
+        );
         return { rowsFetched: points.length, rowsInserted };
       } catch (error) {
         const now = clock.now();
-        await log.failAsync({ runId, seriesId, error: error instanceof Error ? error.message : "Unknown ingestion error", now, nextPollAt: retryAt(now) }, signal);
+        await log.failAsync(
+          {
+            runId,
+            seriesId,
+            error: error instanceof Error ? error.message : "Unknown ingestion error",
+            now,
+            nextPollAt: retryAt(now),
+          },
+          signal,
+        );
         throw error;
       }
     },

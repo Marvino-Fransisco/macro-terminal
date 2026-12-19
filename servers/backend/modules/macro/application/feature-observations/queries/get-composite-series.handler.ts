@@ -34,13 +34,23 @@ export function createGetCompositeSeriesHandler(
       }
       const visible = await countrySeries.executeAsync({ countryId: country.id, publicOnly: true }, signal);
       const allowed = new Set(visible.map((series) => series.id));
-      const stored = await features.executeAsync({ countryId: country.id, code: createFeatureCode(indicator), ...range }, signal);
-      const points = stored.filter(({ sourceSeriesIds }) => sourceSeriesIds.length > 0 && sourceSeriesIds.every((id) => allowed.has(id)));
+      const stored = await features.executeAsync(
+        { countryId: country.id, code: createFeatureCode(indicator), ...range },
+        signal,
+      );
+      const points = stored.filter(
+        ({ sourceSeriesIds }) => sourceSeriesIds.length > 0 && sourceSeriesIds.every((id) => allowed.has(id)),
+      );
       if (points.length === 0) {
         throw new ErrorException(SeriesError.notFound);
       }
       const used = new Set(points.flatMap((point) => point.sourceSeriesIds));
-      return toCompositeSeriesResponse(iso3, indicator, visible.filter((series) => used.has(series.id)), points);
+      return toCompositeSeriesResponse(
+        iso3,
+        indicator,
+        visible.filter((series) => used.has(series.id)),
+        points,
+      );
     },
   };
 }

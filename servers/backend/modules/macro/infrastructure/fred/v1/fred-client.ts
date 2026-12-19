@@ -25,7 +25,9 @@ export function createFredClient(apiKey: string, baseUrl: string, http: Provider
       const all: T[] = [];
       let count = Infinity;
       while (all.length < count) {
-        const page = toPage(await this.getAsync(path, { ...params, limit: String(pageSize), offset: String(all.length) }));
+        const page = toPage(
+          await this.getAsync(path, { ...params, limit: String(pageSize), offset: String(all.length) }),
+        );
         count = page.count;
         if (page.rows.length === 0 && all.length < count) {
           throw new ErrorException(ProviderError.incompletePagination);

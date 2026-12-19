@@ -5,11 +5,20 @@ import { createPoint, type Point } from "@/modules/macro/domain/shared/value-obj
 import { asOf } from "@/modules/macro/domain/feature-observations/value-objects/alignment";
 import { difference, growth, revisions, yoy } from "@/modules/macro/domain/feature-observations/value-objects/growth";
 import { movingAverage, percentile, zscore } from "@/modules/macro/domain/feature-observations/value-objects/rolling";
-import { combine, payrollsChange, regime, sahm, taylorRate, usdBillions } from "@/modules/macro/domain/feature-observations/value-objects/composites";
+import {
+  combine,
+  payrollsChange,
+  regime,
+  sahm,
+  taylorRate,
+  usdBillions,
+} from "@/modules/macro/domain/feature-observations/value-objects/composites";
 import { transform } from "@/modules/macro/domain/feature-observations/value-objects/transforms";
 
 function monthly(values: number[]): Point[] {
-  return values.map((value, index) => createPoint(new Date(Date.UTC(2020, index, 1)).toISOString().slice(0, 10), value));
+  return values.map((value, index) =>
+    createPoint(new Date(Date.UTC(2020, index, 1)).toISOString().slice(0, 10), value),
+  );
 }
 
 test("calendar lags do not bridge missing months", () => {
@@ -41,11 +50,18 @@ test("rolling sample z-score, tied expanding percentile and warmup", () => {
 
 test("revision uses first and latest seen vintages", () => {
   const point = { seriesId: "x", periodDate: createPeriodDate("2024-01-01") };
-  expect(revisions([{ ...point, value: 103, realtimeStart: createPeriodDate("2024-03-01") }, { ...point, value: 100, realtimeStart: createPeriodDate("2024-02-01") }])[0]!.value).toBe(3);
+  expect(
+    revisions([
+      { ...point, value: 103, realtimeStart: createPeriodDate("2024-03-01") },
+      { ...point, value: 100, realtimeStart: createPeriodDate("2024-02-01") },
+    ])[0]!.value,
+  ).toBe(3);
 });
 
 test("composites align without looking ahead and normalize liquidity", () => {
-  expect(combine([monthly([10, 20]), [createPoint("2020-02-01", 1)]], ([a, b]) => a! - b!)).toEqual([createPoint("2020-02-01", 19)]);
+  expect(combine([monthly([10, 20]), [createPoint("2020-02-01", 1)]], ([a, b]) => a! - b!)).toEqual([
+    createPoint("2020-02-01", 19),
+  ]);
   expect(usdBillions(monthly([1000]), "Millions of U.S. Dollars")[0]!.value).toBe(1);
   expect(usdBillions(monthly([1000]), "Billions of US Dollars")[0]!.value).toBe(1000);
   expect(() => usdBillions([], "euros")).toThrow();

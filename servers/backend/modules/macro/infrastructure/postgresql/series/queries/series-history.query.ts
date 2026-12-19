@@ -14,10 +14,7 @@ export function createSeriesHistoryQuery(db: Database): Query<HistoryCriteria, S
       const candidates = await getConnection(db)
         .select({ series: seriesTable, indicator: indicatorsTable })
         .from(seriesTable)
-        .innerJoin(
-          indicatorsTable,
-          eq(indicatorsTable.id, seriesTable.indicatorId),
-        )
+        .innerJoin(indicatorsTable, eq(indicatorsTable.id, seriesTable.indicatorId))
         .where(
           and(
             eq(seriesTable.countryId, query.countryId),
@@ -36,16 +33,8 @@ export function createSeriesHistoryQuery(db: Database): Query<HistoryCriteria, S
         const observations = await getConnection(db)
           .selectDistinctOn([observationsTable.periodDate])
           .from(observationsTable)
-          .where(
-            and(
-              eq(observationsTable.seriesId, series.id),
-              visible,
-            ),
-          )
-          .orderBy(
-            observationsTable.periodDate,
-            desc(observationsTable.realtimeStart),
-          );
+          .where(and(eq(observationsTable.seriesId, series.id), visible))
+          .orderBy(observationsTable.periodDate, desc(observationsTable.realtimeStart));
         if (observations.length > 0) {
           return { series, indicator, observations };
         }

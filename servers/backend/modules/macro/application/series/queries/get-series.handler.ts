@@ -37,11 +37,17 @@ export function createGetSeriesHandler(
       if (isCompositeFeature(code) && !feature) {
         return composite.handleAsync(request, signal);
       }
-      const [country, indicator] = await Promise.all([countries.executeAsync(iso3, signal), indicators.executeAsync(code, signal)]);
+      const [country, indicator] = await Promise.all([
+        countries.executeAsync(iso3, signal),
+        indicators.executeAsync(code, signal),
+      ]);
       if (!country || !indicator) {
         throw new ErrorException(SeriesError.notFound);
       }
-      const history = await histories.executeAsync({ countryId: country.id, indicatorId: indicator.id, publicOnly: true, ...(asOf ? { asOf } : {}) }, signal);
+      const history = await histories.executeAsync(
+        { countryId: country.id, indicatorId: indicator.id, publicOnly: true, ...(asOf ? { asOf } : {}) },
+        signal,
+      );
       if (!history) {
         throw new ErrorException(SeriesError.notFound);
       }

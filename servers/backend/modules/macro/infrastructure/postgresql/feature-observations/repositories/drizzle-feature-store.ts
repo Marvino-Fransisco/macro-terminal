@@ -11,9 +11,7 @@ export function createDrizzleFeatureStore(db: Database): FeatureStore {
   return {
     async saveAsync({ countryId, features, requestedAt, now }) {
       await getConnection(db).transaction(async (tx) => {
-        await tx.execute(
-          sql`select pg_advisory_xact_lock(hashtext(${`features:${countryId}`}))`,
-        );
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`features:${countryId}`}))`);
         const [job] = await tx
           .select()
           .from(featureJobsTable)
@@ -26,16 +24,18 @@ export function createDrizzleFeatureStore(db: Database): FeatureStore {
           .select()
           .from(featureObservationsTable)
           .where(eq(featureObservationsTable.countryId, countryId));
-        const incoming = new Set(
-          features.map(
-            (feature) => `${feature.featureCode}:${feature.periodDate}`,
-          ),
+        const incoming = new Set(features.map((feature) => `${feature.featureCode}:${feature.periodDate}`));
+        const obsolete = existing.flatMap((feature) =>
+          incoming.has(`${feature.featureCode}:${feature.periodDate}`) ? [] : [feature.id],
         );
-        const obsolete = existing.flatMap((feature) => (incoming.has(`${feature.featureCode}:${feature.periodDate}`) ? [] : [feature.id]));
         for (let i = 0; i < features.length; i += INSERT_BATCH_SIZE) {
           await tx
             .insert(featureObservationsTable)
-            .values(features.slice(i, i + INSERT_BATCH_SIZE).map((feature) => createFeatureObservation(crypto.randomUUID(), feature, now)))
+            .values(
+              features
+                .slice(i, i + INSERT_BATCH_SIZE)
+                .map((feature) => createFeatureObservation(crypto.randomUUID(), feature, now)),
+            )
             .onConflictDoUpdate({
               target: [
                 featureObservationsTable.countryId,
@@ -53,18 +53,11 @@ export function createDrizzleFeatureStore(db: Database): FeatureStore {
         for (let i = 0; i < obsolete.length; i += INSERT_BATCH_SIZE) {
           await tx
             .delete(featureObservationsTable)
-            .where(
-              inArray(featureObservationsTable.id, obsolete.slice(i, i + INSERT_BATCH_SIZE)),
-            );
+            .where(inArray(featureObservationsTable.id, obsolete.slice(i, i + INSERT_BATCH_SIZE)));
         }
         await tx
           .delete(featureJobsTable)
-          .where(
-            and(
-              eq(featureJobsTable.countryId, countryId),
-              lte(featureJobsTable.requestedAt, requestedAt),
-            ),
-          );
+          .where(and(eq(featureJobsTable.countryId, countryId), lte(featureJobsTable.requestedAt, requestedAt)));
       });
     },
   };

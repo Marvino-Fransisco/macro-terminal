@@ -4,4 +4,4 @@ import type { Series } from "../../../../domain/series/series.entity";
 export type CompareSourceResponse = Pick<Series, "provider" | "methodology"> & {
   country: CountryIso3;
   seriesId: string;
-}
+};

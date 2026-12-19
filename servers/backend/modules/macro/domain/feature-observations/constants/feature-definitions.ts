@@ -24,7 +24,10 @@ const TAYLOR_RATE = "TAYLOR_RATE";
 const UNEMPLOYMENT_RATE = "UNEMPLOYMENT_RATE";
 const YIELD_10Y = "YIELD_10Y";
 
-const sameFrequency = (frequency: Frequency) => (...codes: readonly string[]): Readonly<Record<string, Frequency>> => Object.fromEntries(codes.map((code) => [code, frequency]));
+const sameFrequency =
+  (frequency: Frequency) =>
+  (...codes: readonly string[]): Readonly<Record<string, Frequency>> =>
+    Object.fromEntries(codes.map((code) => [code, frequency]));
 const MONTHLY: Frequency = "monthly";
 const monthly = sameFrequency(MONTHLY);
 const quarterly = sameFrequency("quarterly");
@@ -34,18 +37,88 @@ const impulse = (points: Point[]) => difference(points, MONTHLY, IMPULSE_LAG);
 export const FEATURE_DEFINITIONS: readonly FeatureDefinition[] = [
   { code: SPREAD_10Y_2Y, inputs: [YIELD_10Y, "YIELD_2Y"], compute: (i) => spread(i.YIELD_10Y!, i.YIELD_2Y!) },
   { code: "SPREAD_10Y_3M", inputs: [YIELD_10Y, "YIELD_3M"], compute: (i) => spread(i.YIELD_10Y!, i.YIELD_3M!) },
-  { code: "INVERSION_10Y_2Y", inputs: [SPREAD_10Y_2Y], compute: (i) => i.SPREAD_10Y_2Y!.map((p) => ({ ...p, value: p.value < 0 ? 1 : 0 })) },
-  { code: REAL_POLICY_RATE, inputs: [POLICY_RATE, PCE_PRICE_CORE], frequencies: monthly(PCE_PRICE_CORE), compute: (i) => spread(i.POLICY_RATE!, monthlyYoy(i.PCE_PRICE_CORE!)) },
-  { code: REAL_POLICY_RATE, inputs: [POLICY_RATE, CPI_HEADLINE], frequencies: monthly(CPI_HEADLINE), compute: (i) => spread(i.POLICY_RATE!, monthlyYoy(i.CPI_HEADLINE!)) },
-  { code: "REAL_WAGE_GROWTH", inputs: [AVG_HOURLY_EARNINGS, CPI_HEADLINE], frequencies: monthly(AVG_HOURLY_EARNINGS, CPI_HEADLINE), compute: (i) => spread(monthlyYoy(i.AVG_HOURLY_EARNINGS!), monthlyYoy(i.CPI_HEADLINE!)) },
-  { code: OUTPUT_GAP, inputs: [GDP_REAL, GDP_POTENTIAL], frequencies: quarterly(GDP_REAL, GDP_POTENTIAL), compute: (i) => combine([i.GDP_REAL!, i.GDP_POTENTIAL!], ([actual, potential]) => potential === 0 ? undefined : PERCENT * (actual! / potential! - 1)) },
-  { code: TAYLOR_RATE, inputs: [PCE_PRICE_CORE, OUTPUT_GAP], frequencies: monthly(PCE_PRICE_CORE), compute: (i) => combine([monthlyYoy(i.PCE_PRICE_CORE!), i.OUTPUT_GAP!], ([inflation, gap]) => taylorRate(inflation!, gap!)) },
+  {
+    code: "INVERSION_10Y_2Y",
+    inputs: [SPREAD_10Y_2Y],
+    compute: (i) => i.SPREAD_10Y_2Y!.map((p) => ({ ...p, value: p.value < 0 ? 1 : 0 })),
+  },
+  {
+    code: REAL_POLICY_RATE,
+    inputs: [POLICY_RATE, PCE_PRICE_CORE],
+    frequencies: monthly(PCE_PRICE_CORE),
+    compute: (i) => spread(i.POLICY_RATE!, monthlyYoy(i.PCE_PRICE_CORE!)),
+  },
+  {
+    code: REAL_POLICY_RATE,
+    inputs: [POLICY_RATE, CPI_HEADLINE],
+    frequencies: monthly(CPI_HEADLINE),
+    compute: (i) => spread(i.POLICY_RATE!, monthlyYoy(i.CPI_HEADLINE!)),
+  },
+  {
+    code: "REAL_WAGE_GROWTH",
+    inputs: [AVG_HOURLY_EARNINGS, CPI_HEADLINE],
+    frequencies: monthly(AVG_HOURLY_EARNINGS, CPI_HEADLINE),
+    compute: (i) => spread(monthlyYoy(i.AVG_HOURLY_EARNINGS!), monthlyYoy(i.CPI_HEADLINE!)),
+  },
+  {
+    code: OUTPUT_GAP,
+    inputs: [GDP_REAL, GDP_POTENTIAL],
+    frequencies: quarterly(GDP_REAL, GDP_POTENTIAL),
+    compute: (i) =>
+      combine([i.GDP_REAL!, i.GDP_POTENTIAL!], ([actual, potential]) =>
+        potential === 0 ? undefined : PERCENT * (actual! / potential! - 1),
+      ),
+  },
+  {
+    code: TAYLOR_RATE,
+    inputs: [PCE_PRICE_CORE, OUTPUT_GAP],
+    frequencies: monthly(PCE_PRICE_CORE),
+    compute: (i) =>
+      combine([monthlyYoy(i.PCE_PRICE_CORE!), i.OUTPUT_GAP!], ([inflation, gap]) => taylorRate(inflation!, gap!)),
+  },
   { code: "TAYLOR_GAP", inputs: [POLICY_RATE, TAYLOR_RATE], compute: (i) => spread(i.POLICY_RATE!, i.TAYLOR_RATE!) },
-  { code: "NET_LIQUIDITY", inputs: ["CENTRAL_BANK_ASSETS", "TREASURY_GENERAL_ACCOUNT", "REVERSE_REPO_OVERNIGHT"], compute: (i) => combine([i.CENTRAL_BANK_ASSETS!, i.TREASURY_GENERAL_ACCOUNT!, i.REVERSE_REPO_OVERNIGHT!], ([assets, tga, rrp]) => assets! - tga! - rrp!) },
-  { code: SAHM_RULE, inputs: [UNEMPLOYMENT_RATE], frequencies: monthly(UNEMPLOYMENT_RATE), compute: (i) => sahm(i.UNEMPLOYMENT_RATE!) },
-  { code: "SAHM_SIGNAL", inputs: [SAHM_RULE], compute: (i) => i.SAHM_RULE!.map((p) => ({ ...p, value: p.value >= SAHM_THRESHOLD ? 1 : 0 })) },
-  { code: "PAYROLLS_CHANGE_3M_AVG", inputs: [NONFARM_PAYROLLS], frequencies: monthly(NONFARM_PAYROLLS), compute: (i) => payrollsChange(i.NONFARM_PAYROLLS!) },
-  { code: GROWTH_IMPULSE, inputs: [INDUSTRIAL_PRODUCTION], frequencies: monthly(INDUSTRIAL_PRODUCTION), compute: (i) => impulse(monthlyYoy(i.INDUSTRIAL_PRODUCTION!)) },
-  { code: INFLATION_IMPULSE, inputs: [CPI_CORE], frequencies: monthly(CPI_CORE), compute: (i) => impulse(monthlyYoy(i.CPI_CORE!)) },
-  { code: "REGIME", inputs: [GROWTH_IMPULSE, INFLATION_IMPULSE], compute: (i) => combine([i.GROWTH_IMPULSE!, i.INFLATION_IMPULSE!], ([growth, inflation]) => regime(growth!, inflation!)) },
+  {
+    code: "NET_LIQUIDITY",
+    inputs: ["CENTRAL_BANK_ASSETS", "TREASURY_GENERAL_ACCOUNT", "REVERSE_REPO_OVERNIGHT"],
+    compute: (i) =>
+      combine(
+        [i.CENTRAL_BANK_ASSETS!, i.TREASURY_GENERAL_ACCOUNT!, i.REVERSE_REPO_OVERNIGHT!],
+        ([assets, tga, rrp]) => assets! - tga! - rrp!,
+      ),
+  },
+  {
+    code: SAHM_RULE,
+    inputs: [UNEMPLOYMENT_RATE],
+    frequencies: monthly(UNEMPLOYMENT_RATE),
+    compute: (i) => sahm(i.UNEMPLOYMENT_RATE!),
+  },
+  {
+    code: "SAHM_SIGNAL",
+    inputs: [SAHM_RULE],
+    compute: (i) => i.SAHM_RULE!.map((p) => ({ ...p, value: p.value >= SAHM_THRESHOLD ? 1 : 0 })),
+  },
+  {
+    code: "PAYROLLS_CHANGE_3M_AVG",
+    inputs: [NONFARM_PAYROLLS],
+    frequencies: monthly(NONFARM_PAYROLLS),
+    compute: (i) => payrollsChange(i.NONFARM_PAYROLLS!),
+  },
+  {
+    code: GROWTH_IMPULSE,
+    inputs: [INDUSTRIAL_PRODUCTION],
+    frequencies: monthly(INDUSTRIAL_PRODUCTION),
+    compute: (i) => impulse(monthlyYoy(i.INDUSTRIAL_PRODUCTION!)),
+  },
+  {
+    code: INFLATION_IMPULSE,
+    inputs: [CPI_CORE],
+    frequencies: monthly(CPI_CORE),
+    compute: (i) => impulse(monthlyYoy(i.CPI_CORE!)),
+  },
+  {
+    code: "REGIME",
+    inputs: [GROWTH_IMPULSE, INFLATION_IMPULSE],
+    compute: (i) =>
+      combine([i.GROWTH_IMPULSE!, i.INFLATION_IMPULSE!], ([growth, inflation]) => regime(growth!, inflation!)),
+  },
 ];

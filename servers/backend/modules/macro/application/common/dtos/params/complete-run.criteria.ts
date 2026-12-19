@@ -7,4 +7,4 @@ export type CompleteRunCriteria = {
   points: Point[];
   now: Date;
   nextPollAt: Date;
-}
+};

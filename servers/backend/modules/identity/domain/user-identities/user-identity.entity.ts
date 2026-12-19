@@ -5,7 +5,7 @@ export type UserIdentity = BaseEntity & {
   readonly userId: string;
   readonly provider: AuthProvider;
   readonly providerUserId: string;
-}
+};
 
 export type UserIdentityInput = Omit<UserIdentity, keyof BaseEntity>;
 

@@ -34,7 +34,8 @@ export function createMacroStore(db: Database) {
     calendar: createReleaseCalendarQuery(db),
     countries: createListCountriesQuery(db),
     indicators: createListIndicatorsQuery(db),
-    module: (resolve = unusedResolver, now = () => new Date()) => composeMacroModule(db, { resolve, countrySource: { fetchCountriesAsync: async () => [] } }, { now }),
+    module: (resolve = unusedResolver, now = () => new Date()) =>
+      composeMacroModule(db, { resolve, countrySource: { fetchCountriesAsync: async () => [] } }, { now }),
   };
 }
 

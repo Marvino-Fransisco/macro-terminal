@@ -9,7 +9,11 @@ export function createIngestWorker(jobs: Pick<MacroJobs, "claimDueSeriesAsync" |
         const result = await jobs.ingestSeriesAsync({ seriesId });
         console.info("macro ingestion succeeded", { seriesId, provider, ...result });
       } catch (error) {
-        console.error("macro ingestion failed", { seriesId, provider, error: error instanceof Error ? error.message : String(error) });
+        console.error("macro ingestion failed", {
+          seriesId,
+          provider,
+          error: error instanceof Error ? error.message : String(error),
+        });
       }
     }
     return due.length;

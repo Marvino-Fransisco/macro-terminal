@@ -8,11 +8,7 @@ import { featureJobsTable } from "../../configurations/feature-job.schema";
 export function createPendingFeatureJobsQuery(db: Database): Query<number, FeatureJobModel[]> {
   return {
     async executeAsync(limit) {
-      return getConnection(db)
-        .select()
-        .from(featureJobsTable)
-        .orderBy(asc(featureJobsTable.requestedAt))
-        .limit(limit);
+      return getConnection(db).select().from(featureJobsTable).orderBy(asc(featureJobsTable.requestedAt)).limit(limit);
     },
   };
 }

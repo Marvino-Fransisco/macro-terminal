@@ -3,4 +3,4 @@ export type CreateNewUserRequest = {
   email: string;
   locale: string;
   timeZone: string;
-}
+};

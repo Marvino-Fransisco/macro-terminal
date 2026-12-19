@@ -9,6 +9,10 @@ export function createCalendarController(macro: MacroData, access: AccessPlugin)
     .use(access)
     .get("", async ({ query, request }) => apiResponses.of(await macro.getCalendarAsync(query, request.signal)), {
       access: allowAnonymous,
-      query: t.Object({ from: t.String({ maxLength: DATE_LENGTH }), to: t.String({ maxLength: DATE_LENGTH }), country: t.Optional(t.String({ maxLength: COUNTRY_LENGTH })) }),
+      query: t.Object({
+        from: t.String({ maxLength: DATE_LENGTH }),
+        to: t.String({ maxLength: DATE_LENGTH }),
+        country: t.Optional(t.String({ maxLength: COUNTRY_LENGTH })),
+      }),
     });
 }

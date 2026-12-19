@@ -7,4 +7,4 @@ export type HistoryCriteria = {
   from?: PeriodDate;
   to?: PeriodDate;
   asOf?: PeriodDate;
-}
+};

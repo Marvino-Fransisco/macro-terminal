@@ -30,14 +30,25 @@ export function createImportReleaseEventsHandler(
       const events = await source.fetchReleaseEventsAsync(from, to, signal);
       const now = clock.now();
       await unitOfWork.runAsync(async () => {
-        const stored = await releaseEvents.getScheduledAsync(name, createPeriodDate(from), createPeriodDate(to), signal);
+        const stored = await releaseEvents.getScheduledAsync(
+          name,
+          createPeriodDate(from),
+          createPeriodDate(to),
+          signal,
+        );
         const known = new Set(stored.map((event) => `${event.releaseId}:${event.scheduledDate}`));
-        const added = events.filter((event) => !known.has(`${event.releaseId}:${event.scheduledDate}`)).map((event) => createReleaseEvent(crypto.randomUUID(), event, now));
+        const added = events
+          .filter((event) => !known.has(`${event.releaseId}:${event.scheduledDate}`))
+          .map((event) => createReleaseEvent(crypto.randomUUID(), event, now));
         if (added.length === 0) {
           return;
         }
         await releaseEvents.addAsync(added, signal);
-        const affected = await series.getByReleasesAsync(name, [...new Set(added.map((event) => event.releaseId))], signal);
+        const affected = await series.getByReleasesAsync(
+          name,
+          [...new Set(added.map((event) => event.releaseId))],
+          signal,
+        );
         await series.saveAsync(acceleratePolling(added, affected, now), signal);
       }, signal);
       return events.length;

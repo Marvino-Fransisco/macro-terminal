@@ -16,7 +16,12 @@ export const IMPULSE_LAG = 3;
 export const NEUTRAL_RATE = 2;
 export const INFLATION_TARGET = 2;
 export const TAYLOR_WEIGHT = 0.5;
-export const REGIMES = { growthUpInflationUp: 1, growthUpInflationDown: 2, growthDownInflationUp: 3, growthDownInflationDown: 4 } as const;
+export const REGIMES = {
+  growthUpInflationUp: 1,
+  growthUpInflationDown: 2,
+  growthDownInflationUp: 3,
+  growthDownInflationDown: 4,
+} as const;
 export const CHANGES: Readonly<Partial<Record<Frequency, Readonly<Record<string, Change>>>>> = {
   monthly: { mom: { lag: 1 }, ann_3m: { lag: 3, annualize: true }, ann_6m: { lag: 6, annualize: true } },
   quarterly: { qoq: { lag: 1 }, qoq_ann: { lag: 1, annualize: true } },
