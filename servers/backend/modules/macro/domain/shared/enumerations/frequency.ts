@@ -6,3 +6,5 @@ export const FREQUENCIES = [
   "annual",
   "irregular",
 ] as const;
+
+export type Frequency = (typeof FREQUENCIES)[number];

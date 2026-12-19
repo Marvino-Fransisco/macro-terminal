@@ -2,14 +2,14 @@ import { Elysia } from "elysia";
 import { ENV } from "@/platform/configuration/configurations/env.options";
 import { createSupabaseConnectionAsync } from "@/platform/persistence/supabase/supabase.connection";
 import { composeMacroModule } from "@/modules/macro/infrastructure/macro.registration";
-import { createProviderRegistry } from "@/modules/macro/infrastructure/providers/provider-registry";
+import { createProviders } from "../providers";
 import { createDenyAllAccessChecker } from "@/platform/http/deny-all-access-checker";
 import { createSystemClock } from "@/platform/time/system-clock";
 import { createHttpRouter } from "./http.router";
 
 async function mainAsync() {
   const db = await createSupabaseConnectionAsync();
-  const macro = composeMacroModule(db, createProviderRegistry({}), createSystemClock());
+  const macro = composeMacroModule(db, createProviders(ENV), createSystemClock());
   const app = new Elysia().use(createHttpRouter({ prefix: ENV.API_PREFIX, macro, checker: createDenyAllAccessChecker() }));
 
   try {

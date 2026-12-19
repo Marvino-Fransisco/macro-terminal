@@ -1,4 +1,4 @@
-import type { Frequency } from "../../shared/value-objects/frequency";
+import type { Frequency } from "../../shared/enumerations/frequency";
 import { ANNUAL_COVERAGE_TIER, FULL_COVERAGE_TIER, NO_COVERAGE_TIER } from "../constants/coverage-tier";
 
 export function coverageTier(frequencies: readonly Frequency[]): number {

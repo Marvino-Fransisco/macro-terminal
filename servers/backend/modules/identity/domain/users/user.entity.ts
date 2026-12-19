@@ -1,5 +1,5 @@
 import type { BaseEntity } from "@/shared-kernel/domain/entities/base-entity";
-import type { Currency } from "@/shared-kernel/domain/value-objects/currency";
+import type { Currency } from "@/shared-kernel/domain/enumerations/currency";
 import type { Locale } from "@/shared-kernel/domain/value-objects/locale";
 import type { TimeZone } from "@/shared-kernel/domain/value-objects/time-zone";
 import type { DisplayName } from "./value-objects/display-name";

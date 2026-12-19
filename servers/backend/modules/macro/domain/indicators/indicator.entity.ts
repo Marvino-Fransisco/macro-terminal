@@ -1,9 +1,9 @@
 import type { BaseEntity } from "@/shared-kernel/domain/entities/base-entity";
 import { type Name } from "@/shared-kernel/domain/value-objects/name";
 import { type IndicatorCode } from "./value-objects/indicator-code";
-import type { Category } from "./value-objects/category";
-import type { Frequency } from "../shared/value-objects/frequency";
-import type { SeasonalAdjustment } from "../shared/value-objects/seasonal-adjustment";
+import type { Category } from "./enumerations/category";
+import type { Frequency } from "../shared/enumerations/frequency";
+import type { SeasonalAdjustment } from "../shared/enumerations/seasonal-adjustment";
 
 export type Indicator = BaseEntity & {
   readonly code: IndicatorCode;
@@ -16,3 +16,7 @@ export type Indicator = BaseEntity & {
 }
 
 export type IndicatorInput = Omit<Indicator, keyof BaseEntity>;
+
+export function createIndicator(id: string, input: IndicatorInput, now: Date): Indicator {
+  return { ...input, id, createdAt: now, updatedAt: now, deletedAt: null };
+}

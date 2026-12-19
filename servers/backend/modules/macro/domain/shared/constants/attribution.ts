@@ -1,4 +1,4 @@
-import type { Provider } from "../value-objects/provider";
+import type { Provider } from "../enumerations/provider";
 
 export const FRED_NOTICE = "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.";
 

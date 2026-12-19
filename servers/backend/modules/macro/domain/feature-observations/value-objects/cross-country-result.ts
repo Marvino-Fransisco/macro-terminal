@@ -1,12 +1,12 @@
-export interface CrossCountryValue {
-  country: string;
-  value: number;
-  rank: number;
-  zscore: number | null;
-  differenceVsUs: number | null;
-}
+export type CrossCountryValue = {
+  readonly country: string;
+  readonly value: number;
+  readonly rank: number;
+  readonly zscore: number | null;
+  readonly differenceVsUs: number | null;
+};
 
-export interface CrossCountryResult {
-  periodDate: string;
-  countries: CrossCountryValue[];
-}
+export type CrossCountryResult = {
+  readonly periodDate: string;
+  readonly countries: readonly CrossCountryValue[];
+};

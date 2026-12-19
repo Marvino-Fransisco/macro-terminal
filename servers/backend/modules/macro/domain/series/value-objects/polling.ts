@@ -1,4 +1,4 @@
-import type { Frequency } from "../../shared/value-objects/frequency";
+import type { Frequency } from "../../shared/enumerations/frequency";
 import { DAY_MS, HOUR_MS } from "../../shared/constants/time";
 import { toPeriodDate, type PeriodDate } from "../../shared/value-objects/period-date";
 import { DAILY_OVERLAP_DAYS, LEASE_MS, POLL_INTERVAL_HOURS, RETRY_DELAY_MS } from "../constants/polling";

@@ -3,7 +3,7 @@ import type { Database } from "@/platform/persistence/supabase/supabase.connecti
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
 import type { IngestionLog } from "../../../../application/common/contracts/outbound/ingestion-log";
-import { createRevisions } from "../../../../domain/observations/observation.entity";
+import { createObservation, createRevisions } from "../../../../domain/observations/observation.entity";
 import { SeriesError } from "../../../../domain/series/errors/series.error";
 import { pollAfterRelease } from "../../../../domain/series/value-objects/polling";
 import { toPeriodDate } from "../../../../domain/shared/value-objects/period-date";
@@ -29,19 +29,14 @@ export function createDrizzleIngestionLog(db: Database): IngestionLog {
 
     async completeAsync({ runId, series, points, now, nextPollAt }) {
       return getConnection(db).transaction(async (tx) => {
-        await tx.execute(
-          sql`select pg_advisory_xact_lock(hashtext(${series.id}))`,
-        );
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${series.id}))`);
         const latest = await tx
           .selectDistinctOn([observationsTable.periodDate])
           .from(observationsTable)
           .where(eq(observationsTable.seriesId, series.id))
-          .orderBy(
-            observationsTable.periodDate,
-            desc(observationsTable.realtimeStart),
-          );
+          .orderBy(observationsTable.periodDate, desc(observationsTable.realtimeStart));
         const realtimeStart = toPeriodDate(now);
-        const changed = createRevisions(series.id, latest, points, realtimeStart);
+        const changed = createRevisions(series.id, latest, points, realtimeStart).map((revision) => createObservation(crypto.randomUUID(), revision, now));
         for (let start = 0; start < changed.length; start += INSERT_BATCH_SIZE) {
           await tx.insert(observationsTable).values(changed.slice(start, start + INSERT_BATCH_SIZE));
         }
@@ -63,12 +58,7 @@ export function createDrizzleIngestionLog(db: Database): IngestionLog {
           .where(eq(seriesTable.id, series.id));
         await tx
           .update(ingestionRunsTable)
-          .set({
-            status: "succeeded",
-            finishedAt: now,
-            rowsFetched: points.length,
-            rowsInserted: changed.length,
-          })
+          .set({ status: "succeeded", finishedAt: now, rowsFetched: points.length, rowsInserted: changed.length })
           .where(eq(ingestionRunsTable.id, runId));
         if (changed.length > 0) {
           await tx

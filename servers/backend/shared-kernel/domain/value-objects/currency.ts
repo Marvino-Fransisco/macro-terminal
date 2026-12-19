@@ -1,8 +1,7 @@
 import { ErrorException } from "../errors/error-exception";
 import { CurrencyError } from "../errors/currency.error";
-import { CURRENCY_LENGTH, SUPPORTED_CURRENCIES } from "../constants/currency";
-
-export type Currency = typeof SUPPORTED_CURRENCIES[number];
+import { CURRENCY_LENGTH } from "../constants/currency";
+import { SUPPORTED_CURRENCIES, type Currency } from "../enumerations/currency";
 
 export function createCurrency(value: string): Currency {
   const normalized = value.trim().toUpperCase();

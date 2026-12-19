@@ -1,8 +1,6 @@
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
 import { IndicatorError } from "../errors/indicator.error";
-import { CATEGORIES } from "../constants/category";
-
-export type Category = typeof CATEGORIES[number];
+import { CATEGORIES, type Category } from "../enumerations/category";
 
 export function createCategory(value: string): Category {
   if (!CATEGORIES.includes(value as Category)) {

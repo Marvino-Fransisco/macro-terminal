@@ -29,3 +29,7 @@ export function createRevisions(
     return [{ ...toPoint(point), seriesId, realtimeStart }];
   });
 }
+
+export function createObservation(id: string, input: ObservationInput, now: Date): Observation {
+  return { ...input, id, createdAt: now, updatedAt: now, deletedAt: null };
+}

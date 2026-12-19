@@ -1,8 +1,8 @@
 import type { BaseEntity } from "@/shared-kernel/domain/entities/base-entity";
-import type { Frequency } from "../shared/value-objects/frequency";
+import type { Frequency } from "../shared/enumerations/frequency";
 import type { Priority } from "./value-objects/priority";
-import type { Provider } from "../shared/value-objects/provider";
-import type { SeasonalAdjustment } from "../shared/value-objects/seasonal-adjustment";
+import type { Provider } from "../shared/enumerations/provider";
+import type { SeasonalAdjustment } from "../shared/enumerations/seasonal-adjustment";
 
 export type Series = BaseEntity & {
   readonly indicatorId: string;
@@ -22,4 +22,24 @@ export type Series = BaseEntity & {
   readonly methodology: string;
 }
 
-export type SeriesInput = Omit<Series, keyof BaseEntity>;
+export type SeriesInput = Pick<
+  Series,
+  "indicatorId" | "countryId" | "provider" | "providerSeriesId" | "priority" | "frequency" | "unit" | "seasonalAdjustment" | "methodology"
+> &
+  Partial<Pick<Series, "providerLastUpdatedAt" | "providerReleaseId">>;
+
+export function createSeries(id: string, input: SeriesInput, now: Date): Series {
+  return {
+    providerLastUpdatedAt: null,
+    providerReleaseId: null,
+    ...input,
+    id,
+    redistributable: false,
+    isActive: true,
+    lastPolledAt: null,
+    nextPollAt: now,
+    createdAt: now,
+    updatedAt: now,
+    deletedAt: null,
+  };
+}

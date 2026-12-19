@@ -4,7 +4,7 @@ import { boolean, char, snakeCase, text, varchar } from "drizzle-orm/pg-core";
 import { NAME_MAX_LENGTH } from "@/shared-kernel/domain/constants/name";
 import type { CountryIso2 } from "@/shared-kernel/domain/value-objects/country-iso2";
 import type { CountryIso3 } from "@/shared-kernel/domain/value-objects/country-iso3";
-import type { Currency } from "@/shared-kernel/domain/value-objects/currency";
+import type { Currency } from "@/shared-kernel/domain/enumerations/currency";
 import type { Name } from "@/shared-kernel/domain/value-objects/name";
 import { entity } from "@/platform/persistence/configurations/entity.schema";
 

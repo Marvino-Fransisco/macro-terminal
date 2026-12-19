@@ -11,3 +11,5 @@ export const CATEGORIES = [
   "cycle",
   "population",
 ] as const;
+
+export type Category = (typeof CATEGORIES)[number];

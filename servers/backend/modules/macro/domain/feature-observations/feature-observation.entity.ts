@@ -10,3 +10,7 @@ export type FeatureObservation = BaseEntity & Point & {
 }
 
 export type FeatureObservationInput = Omit<FeatureObservation, keyof BaseEntity>;
+
+export function createFeatureObservation(id: string, input: FeatureObservationInput, now: Date): FeatureObservation {
+  return { ...input, id, createdAt: now, updatedAt: now, deletedAt: null };
+}

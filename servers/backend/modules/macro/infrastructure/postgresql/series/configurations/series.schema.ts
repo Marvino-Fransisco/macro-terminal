@@ -29,7 +29,7 @@ export const seriesTable = snakeCase.table("series", {
   unique().on(t.provider, t.providerSeriesId),
   unique().on(t.indicatorId, t.countryId, t.provider),
   index("series_due_idx").on(t.isActive, t.nextPollAt),
-  check("series_positive_priority", sql`${t.priority} > 0`),
+  check("ck_series_positive_priority", sql`${t.priority} > 0`),
 ]);
 
 export type SelectSeriesTable = typeof seriesTable.$inferSelect;

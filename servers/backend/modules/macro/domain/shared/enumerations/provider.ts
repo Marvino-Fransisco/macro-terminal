@@ -12,3 +12,5 @@ export const PROVIDERS = [
   "ecb",
   "eurostat",
 ] as const;
+
+export type Provider = (typeof PROVIDERS)[number];

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { Frequency } from "@/modules/macro/domain/shared/value-objects/frequency";
+import type { Frequency } from "@/modules/macro/domain/shared/enumerations/frequency";
 import { createIndicatorCode } from "@/modules/macro/domain/indicators/value-objects/indicator-code";
 import { createPeriodDate } from "@/modules/macro/domain/shared/value-objects/period-date";
 import { createPriority } from "@/modules/macro/domain/series/value-objects/priority";

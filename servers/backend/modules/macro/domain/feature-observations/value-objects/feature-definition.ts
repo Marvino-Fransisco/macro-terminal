@@ -1,9 +1,9 @@
-import type { Frequency } from "../../shared/value-objects/frequency";
+import type { Frequency } from "../../shared/enumerations/frequency";
 import type { Point } from "../../shared/value-objects/point";
 
-export interface FeatureDefinition {
-  code: string;
-  inputs: string[];
-  frequencies?: Record<string, Frequency>;
-  compute: (inputs: Record<string, Point[]>) => Point[];
-}
+export type FeatureDefinition = {
+  readonly code: string;
+  readonly inputs: readonly string[];
+  readonly frequencies?: Readonly<Record<string, Frequency>>;
+  readonly compute: (inputs: Record<string, Point[]>) => Point[];
+};

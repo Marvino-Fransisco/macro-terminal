@@ -27,6 +27,11 @@ export function createSeriesHistoryQuery(db: Database): Query<HistoryCriteria, S
           ),
         )
         .orderBy(asc(seriesTable.priority), asc(seriesTable.id));
+      const visible = and(
+        query.from ? gte(observationsTable.periodDate, query.from) : undefined,
+        query.to ? lte(observationsTable.periodDate, query.to) : undefined,
+        query.asOf ? lte(observationsTable.realtimeStart, query.asOf) : undefined,
+      );
       for (const { series, indicator } of candidates) {
         const observations = await getConnection(db)
           .selectDistinctOn([observationsTable.periodDate])
@@ -34,15 +39,7 @@ export function createSeriesHistoryQuery(db: Database): Query<HistoryCriteria, S
           .where(
             and(
               eq(observationsTable.seriesId, series.id),
-              query.from
-                ? gte(observationsTable.periodDate, query.from)
-                : undefined,
-              query.to
-                ? lte(observationsTable.periodDate, query.to)
-                : undefined,
-              query.asOf
-                ? lte(observationsTable.realtimeStart, query.asOf)
-                : undefined,
+              visible,
             ),
           )
           .orderBy(

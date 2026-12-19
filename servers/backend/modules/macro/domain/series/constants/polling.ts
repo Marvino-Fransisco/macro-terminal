@@ -1,4 +1,4 @@
-import type { Frequency } from "../../shared/value-objects/frequency";
+import type { Frequency } from "../../shared/enumerations/frequency";
 
 export const POLL_INTERVAL_HOURS: Readonly<Record<Frequency, number>> = {
   daily: 6,

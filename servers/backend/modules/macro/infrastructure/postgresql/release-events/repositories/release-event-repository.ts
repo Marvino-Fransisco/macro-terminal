@@ -1,3 +1,4 @@
+import { createReleaseEvent } from "../../../../domain/release-events/release-event.entity";
 import { and, eq, gte } from "drizzle-orm";
 import type { Database } from "@/platform/persistence/supabase/supabase.connection";
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
@@ -15,7 +16,7 @@ export function createReleaseEventRepository(db: Database): ReleaseEventReposito
         await getConnection(db).transaction(async (tx) => {
           const inserted = await tx
             .insert(releaseEventsTable)
-            .values(events.slice(start, start + INSERT_BATCH_SIZE))
+            .values(events.slice(start, start + INSERT_BATCH_SIZE).map((event) => createReleaseEvent(crypto.randomUUID(), event, now)))
             .onConflictDoNothing()
             .returning();
           for (const release of inserted) {

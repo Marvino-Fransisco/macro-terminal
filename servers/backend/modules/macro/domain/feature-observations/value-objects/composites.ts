@@ -1,3 +1,4 @@
+import { INFLATION_TARGET, NEUTRAL_RATE, PAYROLLS_WINDOW, REGIMES, SAHM_AVERAGE_LAGS, SAHM_LOOKBACK_MONTHS, TAYLOR_WEIGHT } from "../constants/feature-parameters";
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
 import { FeatureError } from "../errors/feature.error";
 import type { Point } from "../../shared/value-objects/point";
@@ -20,36 +21,40 @@ export function spread(left: Point[], right: Point[]): Point[] {
   return combine([left, right], ([a, b]) => a! - b!);
 }
 
+function previousMonths(points: readonly Point[], point: Point, count: number): Point[] | undefined {
+  const previous = Array.from({ length: count }, (_, index) => lagged(points, point, "monthly", index + 1)).filter((item) => item !== undefined);
+  return previous.length === count ? previous : undefined;
+}
+
 export function sahm(input: Point[]): Point[] {
   const points = sortedPoints(input);
   const averages = points.flatMap((point) => {
-    const one = lagged(points, point, "monthly", 1);
-    const two = lagged(points, point, "monthly", 2);
-    return one && two ? [{ periodDate: point.periodDate, value: mean([point.value, one.value, two.value]) }] : [];
+    const previous = previousMonths(points, point, SAHM_AVERAGE_LAGS);
+    return previous ? [{ periodDate: point.periodDate, value: mean([point, ...previous].map((item) => item.value)) }] : [];
   });
   return averages.flatMap((point) => {
-    const previous = Array.from({ length: 12 }, (_, index) => lagged(averages, point, "monthly", index + 1));
-    if (previous.some((p) => !p)) {return [];}
-    return [{ periodDate: point.periodDate, value: point.value - Math.min(...previous.map((p) => p!.value)) }];
+    const previous = previousMonths(averages, point, SAHM_LOOKBACK_MONTHS);
+    return previous ? [{ periodDate: point.periodDate, value: point.value - Math.min(...previous.map((item) => item.value)) }] : [];
   });
 }
 
 export function payrollsChange(input: Point[]): Point[] {
   const points = sortedPoints(input);
-  const changes = points.flatMap((point) => {
-    const prior = lagged(points, point, "monthly", 1);
-    return prior ? [{ periodDate: point.periodDate, value: point.value - prior.value }] : [];
-  });
-  return movingAverage(changes, 3).filter((point) => lagged(changes, point, "monthly", 1) && lagged(changes, point, "monthly", 2));
+  const changes = points.flatMap((point) =>
+    (previousMonths(points, point, 1) ?? []).map((prior) => ({ periodDate: point.periodDate, value: point.value - prior.value })),
+  );
+  return movingAverage(changes, PAYROLLS_WINDOW).filter((point) => previousMonths(changes, point, PAYROLLS_WINDOW - 1));
 }
 
 export function taylorRate(inflation: number, outputGap: number): number {
-  return 2 + inflation + 0.5 * (inflation - 2) + 0.5 * outputGap;
+  return NEUTRAL_RATE + inflation + TAYLOR_WEIGHT * (inflation - INFLATION_TARGET) + TAYLOR_WEIGHT * outputGap;
 }
 
 export function regime(growthImpulse: number, inflationImpulse: number): number {
-  if (growthImpulse >= 0) {return inflationImpulse >= 0 ? 1 : 2;}
-  return inflationImpulse >= 0 ? 3 : 4;
+  if (growthImpulse >= 0) {
+    return inflationImpulse >= 0 ? REGIMES.growthUpInflationUp : REGIMES.growthUpInflationDown;
+  }
+  return inflationImpulse >= 0 ? REGIMES.growthDownInflationUp : REGIMES.growthDownInflationDown;
 }
 
 export function usdBillions(points: Point[], unit: string): Point[] {

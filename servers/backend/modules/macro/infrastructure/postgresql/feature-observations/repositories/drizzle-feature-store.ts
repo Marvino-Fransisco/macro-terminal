@@ -1,3 +1,4 @@
+import { createFeatureObservation } from "../../../../domain/feature-observations/feature-observation.entity";
 import { and, eq, inArray, lte, sql } from "drizzle-orm";
 import type { Database } from "@/platform/persistence/supabase/supabase.connection";
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
@@ -38,7 +39,7 @@ export function createDrizzleFeatureStore(db: Database): FeatureStore {
         for (let i = 0; i < features.length; i += INSERT_BATCH_SIZE) {
           await tx
             .insert(featureObservationsTable)
-            .values(features.slice(i, i + INSERT_BATCH_SIZE))
+            .values(features.slice(i, i + INSERT_BATCH_SIZE).map((feature) => createFeatureObservation(crypto.randomUUID(), feature, now)))
             .onConflictDoUpdate({
               target: [
                 featureObservationsTable.countryId,

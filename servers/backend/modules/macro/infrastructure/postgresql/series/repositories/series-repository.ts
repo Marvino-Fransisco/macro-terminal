@@ -1,3 +1,4 @@
+import { INSERT_BATCH_SIZE } from "../../constants/batch-size";
 import { and, asc, eq, inArray, lte } from "drizzle-orm";
 import type { Database } from "@/platform/persistence/supabase/supabase.connection";
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
@@ -28,6 +29,14 @@ export function createSeriesRepository(db: Database): SeriesRepository {
           .set({ nextPollAt: leaseUntil, updatedAt: now })
           .where(inArray(seriesTable.id, due.map((series) => series.id)));
         return due;
+      });
+    },
+
+    async addAsync(series) {
+      await getConnection(db).transaction(async (tx) => {
+        for (let start = 0; start < series.length; start += INSERT_BATCH_SIZE) {
+          await tx.insert(seriesTable).values(series.slice(start, start + INSERT_BATCH_SIZE)).onConflictDoNothing();
+        }
       });
     },
   };

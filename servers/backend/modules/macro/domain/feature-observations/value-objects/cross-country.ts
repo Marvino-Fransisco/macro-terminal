@@ -1,3 +1,4 @@
+import { MIN_COUNTRIES, TIE_SHARE } from "../constants/feature-parameters";
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
 import { FeatureError } from "../errors/feature.error";
 import type { Point } from "../../shared/value-objects/point";
@@ -6,7 +7,7 @@ import { sampleDeviation, mean } from "./rolling";
 
 export function crossCountryFeatures(histories: Record<string, Point[]>): CrossCountryResult | undefined {
   const entries = Object.entries(histories);
-  if (entries.length < 2) {return undefined;}
+  if (entries.length < MIN_COUNTRIES) {return undefined;}
   const indexed = entries.map(([country, points]) => ({ country, values: new Map(points.map((p) => [p.periodDate, p.value])) }));
   const dates = [...indexed[0]!.values.keys()].filter((date) => indexed.every((i) => i.values.has(date))).sort();
   const periodDate = dates.at(-1);
@@ -22,7 +23,7 @@ export function crossCountryFeatures(histories: Record<string, Point[]>): CrossC
       const value = values[index]!;
       const above = values.filter((v) => v > value).length;
       const tied = values.filter((v) => v === value).length;
-      return { country: item.country, value, rank: 1 + above + (tied - 1) / 2, zscore: deviation === 0 ? null : (value - average) / deviation, differenceVsUs: us === undefined ? null : value - us };
+      return { country: item.country, value, rank: 1 + above + (tied - 1) * TIE_SHARE, zscore: deviation === 0 ? null : (value - average) / deviation, differenceVsUs: us === undefined ? null : value - us };
     }),
   };
 }

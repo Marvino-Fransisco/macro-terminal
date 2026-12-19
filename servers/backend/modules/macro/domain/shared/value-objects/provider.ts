@@ -1,8 +1,6 @@
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
 import { MacroError } from "../errors/macro.error";
-import { PROVIDERS } from "../constants/provider";
-
-export type Provider = typeof PROVIDERS[number];
+import { PROVIDERS, type Provider } from "../enumerations/provider";
 
 export function createProvider(value: string): Provider {
   if (!PROVIDERS.includes(value as Provider)) {

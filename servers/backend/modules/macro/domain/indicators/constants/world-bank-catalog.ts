@@ -1,15 +1,21 @@
+const GROWTH = "growth";
+const EXTERNAL = "external";
+const RATES = "rates";
+const PERCENT = "Percent";
+const PERCENT_OF_GDP = "Percent of GDP";
+
 export const WORLD_BANK_CATALOG = [
-  ["GDP_REAL_GROWTH", "NY.GDP.MKTP.KD.ZG", "growth", "Percent"],
-  ["GDP_NOMINAL_USD", "NY.GDP.MKTP.CD", "growth", "USD"],
-  ["GDP_PER_CAPITA_USD", "NY.GDP.PCAP.CD", "growth", "USD"],
-  ["CPI_INFLATION_ANNUAL", "FP.CPI.TOTL.ZG", "inflation", "Percent"],
-  ["UNEMPLOYMENT_RATE", "SL.UEM.TOTL.ZS", "labor", "Percent"],
-  ["CURRENT_ACCOUNT_TO_GDP", "BN.CAB.XOKA.GD.ZS", "external", "Percent of GDP"],
-  ["GOV_DEBT_TO_GDP", "GC.DOD.TOTL.GD.ZS", "fiscal", "Percent of GDP"],
-  ["TRADE_TO_GDP", "NE.TRD.GNFS.ZS", "external", "Percent of GDP"],
-  ["FX_RESERVES_USD", "FI.RES.TOTL.CD", "external", "USD"],
-  ["FX_RATE_OFFICIAL", "PA.NUS.FCRF", "external", "LCU per USD"],
-  ["LENDING_RATE", "FR.INR.LEND", "rates", "Percent"],
-  ["REAL_INTEREST_RATE", "FR.INR.RINR", "rates", "Percent"],
+  ["GDP_REAL_GROWTH", "NY.GDP.MKTP.KD.ZG", GROWTH, PERCENT],
+  ["GDP_NOMINAL_USD", "NY.GDP.MKTP.CD", GROWTH, "USD"],
+  ["GDP_PER_CAPITA_USD", "NY.GDP.PCAP.CD", GROWTH, "USD"],
+  ["CPI_INFLATION_ANNUAL", "FP.CPI.TOTL.ZG", "inflation", PERCENT],
+  ["UNEMPLOYMENT_RATE", "SL.UEM.TOTL.ZS", "labor", PERCENT],
+  ["CURRENT_ACCOUNT_TO_GDP", "BN.CAB.XOKA.GD.ZS", EXTERNAL, PERCENT_OF_GDP],
+  ["GOV_DEBT_TO_GDP", "GC.DOD.TOTL.GD.ZS", "fiscal", PERCENT_OF_GDP],
+  ["TRADE_TO_GDP", "NE.TRD.GNFS.ZS", EXTERNAL, PERCENT_OF_GDP],
+  ["FX_RESERVES_USD", "FI.RES.TOTL.CD", EXTERNAL, "USD"],
+  ["FX_RATE_OFFICIAL", "PA.NUS.FCRF", EXTERNAL, "LCU per USD"],
+  ["LENDING_RATE", "FR.INR.LEND", RATES, PERCENT],
+  ["REAL_INTEREST_RATE", "FR.INR.RINR", RATES, PERCENT],
   ["POPULATION", "SP.POP.TOTL", "population", "Persons"],
 ] as const;

@@ -14,7 +14,7 @@ export const observationsTable = snakeCase.table("observations", {
 }, (t) => [
   primaryKey({ columns: [t.seriesId, t.periodDate, t.realtimeStart] }),
   index("observations_latest_idx").on(t.seriesId, t.periodDate.desc(), t.realtimeStart.desc()),
-  check("observations_finite_value", sql`${t.value} > '-Infinity'::float8 AND ${t.value} < 'Infinity'::float8`),
+  check("ck_observations_finite_value", sql`${t.value} > '-Infinity'::float8 AND ${t.value} < 'Infinity'::float8`),
 ]);
 
 export type SelectObservationsTable = typeof observationsTable.$inferSelect;

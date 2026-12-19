@@ -4,3 +4,5 @@ export const ADJUSTMENTS = [
   "saar",
   "unknown"
 ] as const ;
+
+export type SeasonalAdjustment = (typeof ADJUSTMENTS)[number];

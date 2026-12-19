@@ -1,3 +1,6 @@
+import type { createSeedReferencesHandler } from "../../application/countries/commands/seed-references.handler";
+import type { createSeedUsSeriesHandler } from "../../application/series/commands/seed-us-series.handler";
+import type { createSeedWorldBankSeriesHandler } from "../../application/series/commands/seed-world-bank-series.handler";
 import type { createClaimDueSeriesHandler } from "../../application/series/commands/claim-due-series.handler";
 import type { createCompareSeriesHandler } from "../../application/series/queries/compare-series.handler";
 import type { createComputeFeaturesHandler } from "../../application/feature-observations/commands/compute-features.handler";
@@ -11,6 +14,7 @@ import type { createListCountriesHandler } from "../../application/countries/que
 import type { createListIndicatorsHandler } from "../../application/indicators/queries/list-indicators.handler";
 import type { createListPendingFeatureJobsHandler } from "../../application/feature-observations/queries/list-pending-feature-jobs.handler";
 import type { createListProviderFailuresHandler } from "../../application/series/queries/list-provider-failures.handler";
+import type { MacroCatalog } from "./macro-catalog";
 import type { MacroData } from "./macro-data";
 import type { MacroJobs } from "./macro-jobs";
 
@@ -28,7 +32,10 @@ export function createMacroModule(handlers: {
   readonly computeFeatures: ReturnType<typeof createComputeFeaturesHandler>;
   readonly listProviderFailures: ReturnType<typeof createListProviderFailuresHandler>;
   readonly importReleaseEvents: ReturnType<typeof createImportReleaseEventsHandler>;
-}): MacroData & MacroJobs {
+  readonly seedReferences: ReturnType<typeof createSeedReferencesHandler>;
+  readonly seedUsSeries: ReturnType<typeof createSeedUsSeriesHandler>;
+  readonly seedWorldBankSeries: ReturnType<typeof createSeedWorldBankSeriesHandler>;
+}): MacroData & MacroJobs & MacroCatalog {
   return {
     listCountriesAsync: (signal) => handlers.listCountries.handleAsync(signal),
     listIndicatorsAsync: (category, signal) => handlers.listIndicators.handleAsync(category, signal),
@@ -43,5 +50,8 @@ export function createMacroModule(handlers: {
     computeFeaturesAsync: (request, signal) => handlers.computeFeatures.handleAsync(request, signal),
     listProviderFailuresAsync: (signal) => handlers.listProviderFailures.handleAsync(signal),
     importReleaseEventsAsync: (provider, request, signal) => handlers.importReleaseEvents.handleAsync(provider, request, signal),
+    seedReferencesAsync: (signal) => handlers.seedReferences.handleAsync(signal),
+    seedUsSeriesAsync: (signal) => handlers.seedUsSeries.handleAsync(signal),
+    seedWorldBankSeriesAsync: (signal) => handlers.seedWorldBankSeries.handleAsync(signal),
   };
 }

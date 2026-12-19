@@ -1,5 +1,5 @@
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
-import type { Frequency } from "../../shared/value-objects/frequency";
+import type { Frequency } from "../../shared/enumerations/frequency";
 import type { Point } from "../../shared/value-objects/point";
 import { COMMON_FEATURES, GDP_POTENTIAL, GDP_REAL, MONTHLY_FEATURES, NET_LIQUIDITY, OUTPUT_GAP, QUARTERLY_FEATURES } from "../constants/feature-names";
 import { FeatureError } from "../errors/feature.error";
@@ -7,7 +7,7 @@ import type { FeatureObservationInput } from "../feature-observation.entity";
 import { usdBillions } from "./composites";
 import { createFeatureCode } from "./feature-code";
 import type { FeatureDefinition } from "./feature-definition";
-import { FEATURE_DEFINITIONS } from "./feature-definitions";
+import { FEATURE_DEFINITIONS } from "../constants/feature-definitions";
 import { transform } from "./transforms";
 
 export type FeatureHistory = {

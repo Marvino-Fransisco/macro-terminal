@@ -1,13 +1,13 @@
+import type { Clock } from "@/shared-kernel/application/contracts/outbound/clock";
 import type { MacroData } from "@/modules/macro/api/public/macro-data";
 import type { MacroJobs } from "@/modules/macro/api/public/macro-jobs";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { MacroCatalog } from "@/modules/macro/api/public/macro-catalog";
 import type { createProviders } from "../providers";
 
-export type CliProviders = ReturnType<typeof createProviders>;
+export type CliProviders = ReturnType<typeof createProviders> & { readonly clock: Clock };
 
 export type CliContext = CliProviders & {
-  readonly db: Database;
-  readonly macro: MacroData & MacroJobs;
+  readonly macro: MacroData & MacroJobs & MacroCatalog;
 };
 
 export function requireFred(fred: CliProviders["fred"]) {

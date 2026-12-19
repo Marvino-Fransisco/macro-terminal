@@ -1,3 +1,5 @@
+import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
+import { SeriesError } from "../../../domain/series/errors/series.error";
 import type { CountryIso3 } from "@/shared-kernel/domain/value-objects/country-iso3";
 import { crossCountryFeatures } from "../../../domain/feature-observations/value-objects/cross-country";
 import type { IndicatorCode } from "../../../domain/indicators/value-objects/indicator-code";
@@ -42,8 +44,10 @@ export function toCompositeSeriesResponse(country: CountryIso3, indicator: Indic
 }
 
 export function toOverviewIndicatorResponse({ series, indicator, observations }: SeriesHistoryModel, releases: readonly ReleaseEvent[]): OverviewIndicatorResponse {
-  const latest = observations.at(-1)!;
-  const previous = observations.at(-2);
+  const [latest, previous] = observations.toReversed();
+  if (!latest) {
+    throw new ErrorException(SeriesError.notFound);
+  }
   return {
     indicator: indicator.code,
     latest: toPoint(latest),

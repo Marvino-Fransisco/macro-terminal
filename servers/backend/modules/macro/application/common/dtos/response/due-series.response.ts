@@ -1,4 +1,4 @@
-import type { Provider } from "../../../../domain/shared/value-objects/provider";
+import type { Provider } from "../../../../domain/shared/enumerations/provider";
 
 export type DueSeriesResponse = {
   readonly seriesId: string;

@@ -1,4 +1,4 @@
-export type FetchObservationsRequest = {
+export type FetchObservationsCriteria = {
   providerSeriesId: string;
   from?: string;
   to?: string;

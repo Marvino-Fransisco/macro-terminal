@@ -1,32 +1,39 @@
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
 import { FeatureError } from "../errors/feature.error";
-import type { Frequency } from "../../shared/value-objects/frequency";
+import type { Frequency } from "../../shared/enumerations/frequency";
 import type { Point } from "../../shared/value-objects/point";
+import { CHANGES } from "../constants/feature-parameters";
 import { difference, growth, yoy } from "./growth";
 import { movingAverage, percentile, zscore } from "./rolling";
 
+type Windowed = (points: readonly Point[], frequency: Frequency, window: number) => Point[];
+
+const windowedFeatures: ReadonlyMap<string | undefined, Windowed> = new Map<string, Windowed>([
+  ["diff", difference],
+  ["ma", (points, _frequency, window) => movingAverage(points, window)],
+  ["zscore", (points, _frequency, window) => zscore(points, window)],
+  ["annualized", (points, frequency, window) => growth(points, frequency, window, true)],
+]);
+
 export function transform(points: readonly Point[], frequency: Frequency, feature: string): Point[] {
-  if (feature === "yoy") {return yoy(points, frequency);}
-  if (feature === "percentile") {return percentile(points);}
-  if (feature === "mom" && frequency === "monthly") {return growth(points, frequency, 1);}
-  if (feature === "qoq" && frequency === "quarterly") {return growth(points, frequency, 1);}
-  if (feature === "qoq_ann" && frequency === "quarterly") {return growth(points, frequency, 1, true);}
-  if (feature === "ann_3m" && frequency === "monthly") {return growth(points, frequency, 3, true);}
-  if (feature === "ann_6m" && frequency === "monthly") {return growth(points, frequency, 6, true);}
-  const match = /^(diff|ma|zscore|annualized)_(\d{1,4})$/.exec(feature);
-  if (match) {
-    const window = Number(match[2]);
-    if (window > 0) {
-      if (match[1] === "diff") {return difference(points, frequency, window);}
-      if (match[1] === "ma") {return movingAverage(points, window);}
-      if (match[1] === "zscore") {
-        if (window < 2) {throw new ErrorException(FeatureError.zscoreWindowTooSmall);}
-        return zscore(points, window);
-      }
-      if (["monthly", "quarterly", "annual"].includes(frequency)) {return growth(points, frequency, window, true);}
-    }
+  if (feature === "yoy") {
+    return yoy(points, frequency);
   }
-  throw new ErrorException(FeatureError.unsupported).with({ feature, frequency });
+  if (feature === "percentile") {
+    return percentile(points);
+  }
+  const changes = CHANGES[frequency] ?? {};
+  const change = Object.hasOwn(changes, feature) ? changes[feature] : undefined;
+  if (change) {
+    return growth(points, frequency, change.lag, change.annualize);
+  }
+  const [, kind, size] = /^(diff|ma|zscore|annualized)_(\d{1,4})$/.exec(feature) ?? [];
+  const compute = windowedFeatures.get(kind);
+  const window = Number(size);
+  if (!compute || window === 0) {
+    throw new ErrorException(FeatureError.unsupported).with({ feature, frequency });
+  }
+  return compute(points, frequency, window);
 }
 
 export function applyFeature(points: readonly Point[], frequency: Frequency, feature?: string): Point[] {

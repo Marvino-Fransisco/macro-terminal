@@ -23,7 +23,7 @@ const DATABASE: Readonly<Record<string, (context: CliContext, args: readonly str
 };
 
 async function mainAsync([command = "", ...args]: readonly string[]) {
-  const providers = createProviders(ENV);
+  const providers = { ...createProviders(ENV), clock: createSystemClock() };
   const offline = OFFLINE[command];
   if (offline) {
     return offline(providers, args);
@@ -34,13 +34,15 @@ async function mainAsync([command = "", ...args]: readonly string[]) {
   }
   const db = await createSupabaseConnectionAsync();
   try {
-    await run({ ...providers, db, macro: composeMacroModule(db, providers.resolve, createSystemClock()) }, args);
+    await run({ ...providers, macro: composeMacroModule(db, providers, providers.clock) }, args);
   } finally {
     await db.$client.end();
   }
 }
 
-mainAsync(process.argv.slice(2)).catch((error: unknown) => {
+const [, , ...commandLine] = process.argv;
+
+mainAsync(commandLine).catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;
 });

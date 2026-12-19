@@ -1,60 +1,65 @@
-export interface HttpClientOptions {
-  minIntervalMs?: number;
-  timeoutMs?: number;
-  retries?: number;
-  fetch?: (input: URL, init: RequestInit) => Promise<Response>;
-  sleep?: (ms: number) => Promise<void>;
+import { createSystemClock } from "../time/system-clock";
+import type { HttpClientOptions } from "./configurations/http-client.options";
+import { BACKOFF_BASE, DEFAULT_INTERVAL_MS, DEFAULT_RETRIES, DEFAULT_TIMEOUT_MS, MAX_RETRY_AFTER_MS, REQUEST_HEADERS, SECOND_MS, SERVER_ERROR, TOO_MANY_REQUESTS } from "./constants/http-client";
+
+const waitAsync = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+const isRetryable = (response: Response | undefined) => !response || response.status === TOO_MANY_REQUESTS || response.status >= SERVER_ERROR;
+
+function retryAfterMs(response: Response | undefined, now: number): number {
+  const header = response?.headers.get("retry-after");
+  if (!header) {
+    return 0;
+  }
+  const delay = /^\d+$/.test(header) ? Number(header) * SECOND_MS : Date.parse(header) - now;
+  return Number.isFinite(delay) ? Math.min(delay, MAX_RETRY_AFTER_MS) : 0;
+}
+
+async function readJsonAsync(response: Response, host: string): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch {
+    throw new Error(`Provider returned invalid JSON: ${host}`);
+  }
 }
 
 export function createProviderHttpClient(options: HttpClientOptions = {}) {
   const request = options.fetch ?? fetch;
-  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const sleepAsync = options.sleep ?? waitAsync;
+  const clock = options.clock ?? createSystemClock();
+  const interval = options.minIntervalMs ?? DEFAULT_INTERVAL_MS;
+  const retries = options.retries ?? DEFAULT_RETRIES;
+  const currentMs = () => clock.now().getTime();
   let tail: Promise<unknown> = Promise.resolve();
   let lastRequest = 0;
-  const interval = options.minIntervalMs ?? 1000;
+
+  async function sendAsync(url: URL): Promise<Response | undefined> {
+    await sleepAsync(Math.max(0, lastRequest + interval - currentMs()));
+    lastRequest = currentMs();
+    try {
+      return await request(url, { headers: REQUEST_HEADERS, signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS) });
+    } catch {
+      return undefined;
+    }
+  }
+
+  async function sendWithRetriesAsync(url: URL, attempt = 0): Promise<unknown> {
+    const response = await sendAsync(url);
+    if (response?.ok) {
+      return readJsonAsync(response, url.hostname);
+    }
+    await response?.body?.cancel();
+    if (!isRetryable(response) || attempt >= retries) {
+      throw new Error(response ? `Provider HTTP ${response.status}: ${url.hostname}` : `Provider transport failed: ${url.hostname}`);
+    }
+    await sleepAsync(Math.max(SECOND_MS * BACKOFF_BASE ** attempt, retryAfterMs(response, currentMs())));
+    return sendWithRetriesAsync(url, attempt + 1);
+  }
 
   return {
     async jsonAsync(url: URL): Promise<unknown> {
-      const operation = tail.then(async () => {
-        for (let attempt = 0; attempt <= (options.retries ?? 4); attempt++) {
-          await sleep(Math.max(0, lastRequest + interval - Date.now()));
-
-          lastRequest = Date.now();
-          let response: Response;
-          try {
-            response = await request(url, {
-              headers: { "User-Agent": "MacroTerminal/1.0", Accept: "application/json" },
-              signal: AbortSignal.timeout(options.timeoutMs ?? 30_000),
-            });
-          } catch {
-            if (attempt === (options.retries ?? 4)) {throw new Error(`Provider transport failed: ${url.hostname}`);}
-            await sleep(1000 * 2 ** attempt);
-            continue;
-          }
-
-          if (response.ok) {
-            try {
-              return await response.json();
-            } catch {
-              throw new Error(`Provider returned invalid JSON: ${url.hostname}`);
-            }
-          }
-
-          await response.body?.cancel();
-          if ((response.status === 429 || response.status >= 500) && attempt < (options.retries ?? 4)) {
-            const header = response.headers.get("retry-after");
-            const retryAfter = header ? (/^\d+$/.test(header) ? Number(header) * 1000 : Date.parse(header) - Date.now()) : 0;
-            await sleep(Math.max(1000 * 2 ** attempt, Number.isFinite(retryAfter) ? Math.min(retryAfter, 300_000) : 0));
-            continue;
-          }
-
-          throw new Error(`Provider HTTP ${response.status}: ${url.hostname}`);
-        }
-
-        throw new Error(`Provider retries exhausted: ${url.hostname}`);
-      });
-
-      tail = operation.then(() => undefined, () => undefined);
+      const operation = tail.then(() => sendWithRetriesAsync(url));
+      tail = operation.catch(() => undefined);
       return operation;
     },
   };
@@ -62,13 +67,14 @@ export function createProviderHttpClient(options: HttpClientOptions = {}) {
 
 export type ProviderHttpClient = ReturnType<typeof createProviderHttpClient>;
 
-export function parseProviderNumber(value: unknown): number | undefined {
-  if (value === null || value === undefined) {return undefined;}
-  if (typeof value === "string" && (value.trim() === "." || value.trim() === "")) {return undefined;}
-  if (typeof value !== "number" && typeof value !== "string") {throw new Error("Provider value is not numeric");}
-
-  const number = Number(value);
-  if (!Number.isFinite(number)) {throw new Error("Provider value is not finite");}
-
+export function parseProviderNumber(value: string | number | null | undefined): number | undefined {
+  const text = String(value ?? "").trim();
+  if (text === "" || text === ".") {
+    return undefined;
+  }
+  const number = Number(text);
+  if (!Number.isFinite(number)) {
+    throw new Error("Provider value is not finite");
+  }
   return number;
 }
