@@ -1,10 +1,11 @@
-import { date, doublePrecision, jsonb, primaryKey, snakeCase, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { date, doublePrecision, jsonb, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { FeatureCode } from "../../../../domain/feature-observations/value-objects/feature-code";
 import type { PeriodDate } from "../../../../domain/shared/value-objects/period-date";
 import { countriesTable } from "../../countries/configurations/country.schema";
 import { entity } from "@/platform/persistence/configurations/entity.schema";
+import { macroSchema } from "../../configurations/macro.schema";
 
-export const featureObservationsTable = snakeCase.table("feature_observations", {
+export const featureObservationsTable = macroSchema.table("feature_observations", {
   ...entity,
   id: uuid().notNull().defaultRandom().unique(),
   countryId: uuid().notNull().references(() => countriesTable.id),

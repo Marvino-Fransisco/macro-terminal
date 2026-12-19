@@ -1,3 +1,3 @@
-import { pgEnum } from "drizzle-orm/pg-core";
+import { identitySchema } from "../configurations/identity.schema";
 
-export const authProviderEnum = pgEnum("auth_provider", ["google"]);
+export const authProviderEnum = identitySchema.enum("auth_provider", ["google"]);

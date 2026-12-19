@@ -1,7 +1,8 @@
-import { snakeCase, timestamp, uuid } from "drizzle-orm/pg-core";
+import { timestamp, uuid } from "drizzle-orm/pg-core";
 import { countriesTable } from "../countries/configurations/country.schema";
+import { macroSchema } from "./macro.schema";
 
-export const featureJobsTable = snakeCase.table("feature_jobs", {
+export const featureJobsTable = macroSchema.table("feature_jobs", {
   countryId: uuid().primaryKey().references(() => countriesTable.id),
   requestedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });

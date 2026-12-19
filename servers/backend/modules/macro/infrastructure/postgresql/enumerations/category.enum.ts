@@ -1,4 +1,4 @@
-import { pgEnum } from "drizzle-orm/pg-core";
+import { macroSchema } from "../configurations/macro.schema";
 import { CATEGORIES } from "../../../domain/indicators/enumerations/category";
 
-export const categoryEnum = pgEnum("macro_category", CATEGORIES);
+export const categoryEnum = macroSchema.enum("macro_category", CATEGORIES);

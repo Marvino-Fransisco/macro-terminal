@@ -1,4 +1,4 @@
-import { pgEnum } from "drizzle-orm/pg-core";
+import { macroSchema } from "../configurations/macro.schema";
 import { FREQUENCIES } from "../../../domain/shared/enumerations/frequency";
 
-export const frequencyEnum = pgEnum("macro_frequency", FREQUENCIES);
+export const frequencyEnum = macroSchema.enum("macro_frequency", FREQUENCIES);

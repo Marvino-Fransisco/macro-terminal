@@ -1,10 +1,11 @@
 import { sql } from "drizzle-orm";
-import { check, date, doublePrecision, index, primaryKey, snakeCase, uuid } from "drizzle-orm/pg-core";
+import { check, date, doublePrecision, index, primaryKey, uuid } from "drizzle-orm/pg-core";
 import type { PeriodDate } from "../../../../domain/shared/value-objects/period-date";
 import { entity } from "@/platform/persistence/configurations/entity.schema";
 import { seriesTable } from "../../series/configurations/series.schema";
+import { macroSchema } from "../../configurations/macro.schema";
 
-export const observationsTable = snakeCase.table("observations", {
+export const observationsTable = macroSchema.table("observations", {
   ...entity,
   id: uuid().notNull().defaultRandom().unique(),
   seriesId: uuid().notNull().references(() => seriesTable.id),

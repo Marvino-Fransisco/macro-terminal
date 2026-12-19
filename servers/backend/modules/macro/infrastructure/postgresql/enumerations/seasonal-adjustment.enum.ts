@@ -1,4 +1,4 @@
-import { pgEnum } from "drizzle-orm/pg-core";
+import { macroSchema } from "../configurations/macro.schema";
 import { ADJUSTMENTS } from "../../../domain/shared/enumerations/seasonal-adjustment";
 
-export const seasonalAdjustmentEnum = pgEnum("macro_adjustment", ADJUSTMENTS);
+export const seasonalAdjustmentEnum = macroSchema.enum("macro_adjustment", ADJUSTMENTS);
