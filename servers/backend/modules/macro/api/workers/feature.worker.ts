@@ -1,17 +1,17 @@
-import type { MacroRepository } from "../../application/common/contracts/outbound/macro-repository";
-import type { ComputeFeaturesUseCase } from "../../application/common/contracts/inbound/compute-features";
+import type { MacroJobs } from "../public/macro-jobs";
+import { WORKER_BATCH_SIZE } from "./constants/batch";
 
-export function createFeatureWorker(repository: MacroRepository, compute: ComputeFeaturesUseCase) {
+export function createFeatureWorker(jobs: Pick<MacroJobs, "listPendingFeatureJobsAsync" | "computeFeaturesAsync">) {
   return async () => {
-    const jobs = await repository.pendingFeatureJobs(10);
-    for (const job of jobs) {
+    const pending = await jobs.listPendingFeatureJobsAsync(WORKER_BATCH_SIZE);
+    for (const { countryId, requestedAt } of pending) {
       try {
-        const rows = await compute(job.countryId, job.requestedAt);
-        console.info("macro features computed", { country: job.countryId, rows });
+        const rows = await jobs.computeFeaturesAsync({ countryId, requestedAt });
+        console.info("macro features computed", { country: countryId, rows });
       } catch (error) {
-        console.error("macro features failed; durable job retained", { country: job.countryId, error: error instanceof Error ? error.message : String(error) });
+        console.error("macro features failed; durable job retained", { country: countryId, error: error instanceof Error ? error.message : String(error) });
       }
     }
-    return jobs.length;
+    return pending.length;
   };
 }

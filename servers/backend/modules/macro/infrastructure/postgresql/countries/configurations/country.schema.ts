@@ -1,3 +1,5 @@
+import { COUNTRY_ISO3_LENGTH } from "@/shared-kernel/domain/constants/country";
+import { CURRENCY_LENGTH } from "@/shared-kernel/domain/constants/currency";
 import { boolean, char, snakeCase, text, varchar } from "drizzle-orm/pg-core";
 import { NAME_MAX_LENGTH } from "@/shared-kernel/domain/constants/name";
 import type { CountryIso2 } from "@/shared-kernel/domain/value-objects/country-iso2";
@@ -8,10 +10,10 @@ import { entity } from "@/platform/persistence/configurations/entity.schema";
 
 export const countriesTable = snakeCase.table("countries", {
   ...entity,
-  iso3: char({ length: 3 }).$type<CountryIso3>().notNull().unique(),
+  iso3: char({ length: COUNTRY_ISO3_LENGTH }).$type<CountryIso3>().notNull().unique(),
   iso2: text().$type<CountryIso2>().notNull(),
   name: varchar({ length: NAME_MAX_LENGTH }).$type<Name>().notNull(),
-  currency: char({ length: 3 }).$type<Currency>(),
+  currency: char({ length: CURRENCY_LENGTH }).$type<Currency>(),
   region: text().notNull(),
   isAggregate: boolean().notNull().default(false),
 });

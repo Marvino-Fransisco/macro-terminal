@@ -1,0 +1,2 @@
+export const MIN_COMPARED_COUNTRIES = 2;
+export const MAX_COMPARED_COUNTRIES = 20;

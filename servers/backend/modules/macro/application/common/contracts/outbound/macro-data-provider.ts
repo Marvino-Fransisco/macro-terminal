@@ -4,7 +4,7 @@ import type { ReleaseEventInput } from "../../../../domain/release-events/releas
 import type { Point } from "../../../../domain/shared/value-objects/point";
 
 export interface MacroDataProvider {
-  fetchObservations(request: FetchObservationsRequest): Promise<Point[]>;
-  fetchSeriesMetadata(providerSeriesId: string): Promise<ProviderSeriesMetadataResponse>;
-  fetchReleaseEvents?(from: string, to: string): Promise<ReleaseEventInput[]>;
+  fetchObservationsAsync(request: FetchObservationsRequest, signal?: AbortSignal): Promise<Point[]>;
+  fetchSeriesMetadataAsync(providerSeriesId: string, signal?: AbortSignal): Promise<ProviderSeriesMetadataResponse>;
+  fetchReleaseEventsAsync?(from: string, to: string, signal?: AbortSignal): Promise<ReleaseEventInput[]>;
 }

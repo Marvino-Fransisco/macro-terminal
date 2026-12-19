@@ -1,0 +1,1 @@
+export const RELEASE_HORIZON_DAYS = 180;

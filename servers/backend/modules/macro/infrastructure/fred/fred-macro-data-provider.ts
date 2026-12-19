@@ -1,3 +1,5 @@
+import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
+import { ProviderError } from "../../application/common/errors/provider.error";
 import type { ProviderSeriesMetadataResponse } from "../../application/common/dtos/response/provider-series-metadata.response";
 import type { MacroDataProvider } from "../../application/common/contracts/outbound/macro-data-provider";
 import type { ReleaseEventInput } from "../../domain/release-events/release-event.entity";
@@ -29,7 +31,7 @@ export function createFredProvider(
   http: ProviderHttpClient = createProviderHttpClient(),
 ): MacroDataProvider {
   if (!apiKey.trim())
-    throw new Error("FRED_API_KEY is required for FRED ingestion");
+    {throw new ErrorException(ProviderError.missingApiKey);}
 
   function url(path: string, params: Record<string, string>): URL {
     try {
@@ -41,12 +43,12 @@ export function createFredProvider(
       }).toString();
       return result;
     } catch {
-      throw new Error("Invalid FRED request path");
+      throw new ErrorException(ProviderError.invalidRequest);
     }
   }
 
   return {
-    async fetchObservations(request): Promise<Point[]> {
+    async fetchObservationsAsync(request): Promise<Point[]> {
       const points: Point[] = [];
       let offset = 0;
       let count = Infinity;
@@ -59,23 +61,23 @@ export function createFredProvider(
           sort_order: "asc",
         };
 
-        if (request.from) params.observation_start = request.from;
-        if (request.to) params.observation_end = request.to;
-        if (request.firstRelease) params.output_type = "4";
+        if (request.from) {params.observation_start = request.from;}
+        if (request.to) {params.observation_end = request.to;}
+        if (request.firstRelease) {params.output_type = "4";}
 
         const page = fredObservationsResponseSchema.parse(
-          await http.json(url("series/observations", params)),
+          await http.jsonAsync(url("series/observations", params)),
         );
 
         count = page.count;
 
         if (page.observations.length === 0 && offset < count)
-          throw new Error("FRED pagination stopped before count");
+          {throw new ErrorException(ProviderError.incompletePagination);}
 
         for (const observation of page.observations) {
           const value = parseProviderNumber(observation.value);
           if (value !== undefined)
-            points.push(createPoint(observation.date, value));
+            {points.push(createPoint(observation.date, value));}
         }
 
         offset += page.observations.length;
@@ -84,18 +86,18 @@ export function createFredProvider(
       return points;
     },
 
-    async fetchSeriesMetadata(id): Promise<ProviderSeriesMetadataResponse> {
+    async fetchSeriesMetadataAsync(id): Promise<ProviderSeriesMetadataResponse> {
       const data = fredSeriesResponseSchema.parse(
-        await http.json(url("series", { series_id: id })),
+        await http.jsonAsync(url("series", { series_id: id })),
       )
       const metadata = data.seriess[0];
 
       if (!metadata || metadata.id !== id)
-        throw new Error(`FRED metadata missing for ${id}`);
+        {throw new ErrorException(ProviderError.missingMetadata).with({ id });}
 
       const updated = new Date(metadata.last_updated);
       const release = fredSeriesReleaseResponseSchema.parse(
-        await http.json(url("series/release", { series_id: id })),
+        await http.jsonAsync(url("series/release", { series_id: id })),
       ).releases[0];
 
       return {
@@ -117,14 +119,14 @@ export function createFredProvider(
       };
     },
 
-    async fetchReleaseEvents(from, to): Promise<ReleaseEventInput[]> {
+    async fetchReleaseEventsAsync(from, to): Promise<ReleaseEventInput[]> {
       const events: ReleaseEventInput[] = [];
       let offset = 0;
       let count = Infinity;
 
       while (offset < count) {
         const page = fredReleaseDatesResponseSchema.parse(
-          await http.json(
+          await http.jsonAsync(
             url("releases/dates", {
               realtime_start: from,
               realtime_end: to,
@@ -137,7 +139,7 @@ export function createFredProvider(
 
         count = page.count;
         if (page.release_dates.length === 0 && offset < count)
-          throw new Error("FRED release pagination stopped before count");
+          {throw new ErrorException(ProviderError.incompletePagination);}
 
         for (const release of page.release_dates) {
           events.push({

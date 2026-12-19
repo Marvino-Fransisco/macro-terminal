@@ -1,13 +1,13 @@
-import { UnitOfWork } from "@/shared-kernel/application/contracts/outbound/unit-of-work";
+import { type UnitOfWork } from "@/shared-kernel/application/contracts/outbound/unit-of-work";
 import { AsyncLocalStorage } from "async_hooks";
-import { Database, DatabaseContext, Transaction } from "./supabase/supabase.connection";
+import { type Database, type DatabaseContext, type Transaction } from "./supabase/supabase.connection";
 
 const als = new AsyncLocalStorage<Transaction>();
 
 export function createDrizzleUnitOfWork(db: Database): UnitOfWork {
   return {
-    async run<T>(work: () => Promise<T>): Promise<T> {
-      return db.transaction(async (tx) => {
+    async runAsync<T>(work: () => Promise<T>): Promise<T> {
+      return getConnection(db).transaction(async (tx) => {
         return als.run(tx, () => work());
       })
     }

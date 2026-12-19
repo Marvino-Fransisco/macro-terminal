@@ -1,13 +1,6 @@
-export class InvalidCountryIso3Error extends Error {
-  constructor(value: string) {
-    super(`Invalid ISO3 country or aggregate code: ${value}`);
-    this.name = "InvalidCountryIso3Error";
-  }
-}
+import { defineError } from "./error-definition";
 
-export class InvalidCountryIso2Error extends Error {
-  constructor(value: string) {
-    super(`Invalid ISO2 country or aggregate code: ${value}`);
-    this.name = "InvalidCountryIso2Error";
-  }
-}
+export const CountryError = {
+  invalidIso3: defineError("Validation", "Country.InvalidIso3", "The country or aggregate ISO3 code is not valid."),
+  invalidIso2: defineError("Validation", "Country.InvalidIso2", "The country or aggregate ISO2 code is not valid."),
+};

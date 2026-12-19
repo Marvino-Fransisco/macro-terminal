@@ -1,13 +1,16 @@
 import { Elysia } from "elysia";
 import { ENV } from "@/platform/configuration/configurations/env.options";
-import { createSupabaseConnection } from "@/platform/persistence/supabase/supabase.connection";
-import { createMacroRepository } from "@/modules/macro/infrastructure/postgresql/repositories/macro-repository";
-import { createGetMacro } from "@/modules/macro/application/common/queries/get-macro.handler";
+import { createSupabaseConnectionAsync } from "@/platform/persistence/supabase/supabase.connection";
+import { composeMacroModule } from "@/modules/macro/infrastructure/macro.registration";
+import { createProviderRegistry } from "@/modules/macro/infrastructure/providers/provider-registry";
+import { createDenyAllAccessChecker } from "@/platform/http/deny-all-access-checker";
+import { createSystemClock } from "@/platform/time/system-clock";
 import { createHttpRouter } from "./http.router";
 
-async function main() {
-  const db = await createSupabaseConnection();
-  const app = new Elysia().use(createHttpRouter({ prefix: ENV.API_PREFIX, macro: createGetMacro(createMacroRepository(db)) }));
+async function mainAsync() {
+  const db = await createSupabaseConnectionAsync();
+  const macro = composeMacroModule(db, createProviderRegistry({}), createSystemClock());
+  const app = new Elysia().use(createHttpRouter({ prefix: ENV.API_PREFIX, macro, checker: createDenyAllAccessChecker() }));
 
   try {
     app.listen(ENV.PORT);
@@ -18,19 +21,19 @@ async function main() {
 
   console.info(`Macro API listening on port ${ENV.PORT}`);
 
-  const stop = async () => {
+  const stopAsync = async () => {
     await app.stop();
     await db.$client.end();
   };
 
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.once(signal, () => {
-      stop().catch((error: unknown) => { console.error("API shutdown failed", error); process.exitCode = 1; });
+      stopAsync().catch((error: unknown) => { console.error("API shutdown failed", error); process.exitCode = 1; });
     });
   }
 }
 
-main().catch((error: unknown) => {
+mainAsync().catch((error: unknown) => {
   console.error("Macro API failed to start", error instanceof Error ? error.message : String(error));
   process.exitCode = 1;
 });

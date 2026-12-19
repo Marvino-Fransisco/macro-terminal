@@ -1,12 +1,13 @@
+import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
+import { ProviderError } from "../../application/common/errors/provider.error";
 import type { MacroDataProvider } from "../../application/common/contracts/outbound/macro-data-provider";
+import type { MacroDataProviderResolver } from "../../application/common/contracts/outbound/macro-data-provider-resolver";
 import type { Provider } from "../../domain/shared/value-objects/provider";
 
-export type ProviderRegistry = (provider: Provider) => MacroDataProvider;
-
-export function createProviderRegistry(providers: Partial<Record<Provider, MacroDataProvider>>): ProviderRegistry {
+export function createProviderRegistry(providers: Partial<Record<Provider, MacroDataProvider>>): MacroDataProviderResolver {
   return (provider) => {
     const adapter = providers[provider];
-    if (!adapter) throw new Error(`Provider is not configured: ${provider}`);
+    if (!adapter) {throw new ErrorException(ProviderError.notConfigured).with({ provider });}
 
     return adapter;
   };

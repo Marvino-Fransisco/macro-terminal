@@ -1,15 +1,7 @@
+import { defineError } from "./error-definition";
 import { MAX_LOCALE_LENGTH } from "../constants/locale";
 
-export class InvalidLocaleError extends Error {
-  constructor() {
-    super("Invalid locale");
-    this.name = "InvalidLocaleError";
-  }
-}
-
-export class LocaleTooLongError extends Error {
-  constructor() {
-    super(`Locale must be less than ${MAX_LOCALE_LENGTH} characters long`);
-    this.name = "LocaleTooLongError";
-  }
-}
+export const LocaleError = {
+  invalid: defineError("Validation", "Locale.Invalid", "The locale is not valid."),
+  tooLong: defineError("Validation", "Locale.TooLong", `Locale must be at most ${MAX_LOCALE_LENGTH} characters long.`),
+};

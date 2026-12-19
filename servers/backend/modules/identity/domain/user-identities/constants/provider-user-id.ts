@@ -1,0 +1,1 @@
+export const PROVIDER_USER_ID_COLUMN_SIZE = 255;

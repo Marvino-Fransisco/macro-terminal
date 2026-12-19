@@ -1,15 +1,7 @@
+import { defineError } from "./error-definition";
 import { CURRENCY_LENGTH } from "../constants/currency";
 
-export class UnsupportedCurrencyError extends Error {
-  constructor() {
-    super("Unsupported currency");
-    this.name = "UnsupportedCurrencyError";
-  }
-}
-
-export class InvalidCurrencyLengthError extends Error {
-  constructor() {
-    super(`Currency must be exactly ${CURRENCY_LENGTH} characters long`);
-    this.name = "InvalidCurrencyLengthError";
-  }
-}
+export const CurrencyError = {
+  unsupported: defineError("Validation", "Currency.Unsupported", "The currency is not supported."),
+  invalidLength: defineError("Validation", "Currency.InvalidLength", `Currency must be exactly ${CURRENCY_LENGTH} characters long.`),
+};

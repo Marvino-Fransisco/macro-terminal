@@ -16,6 +16,6 @@ const envSchema = z.object({
   API_PREFIX: z.string().regex(/^(\/[\w-]+)+$/, "API_PREFIX must start with / and contain no trailing slash").default("/api/v1"),
 });
 
-type Env = z.infer<typeof envSchema>;
+export type Env = z.infer<typeof envSchema>;
 
 export const ENV: Env = envSchema.parse(process.env);

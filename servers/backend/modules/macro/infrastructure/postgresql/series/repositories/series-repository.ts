@@ -1,0 +1,34 @@
+import { and, asc, eq, inArray, lte } from "drizzle-orm";
+import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
+import type { SeriesRepository } from "../../../../domain/series/series-repository";
+import { seriesTable } from "../configurations/series.schema";
+
+export function createSeriesRepository(db: Database): SeriesRepository {
+  return {
+    async getByIdAsync(id) {
+      const [series] = await getConnection(db).select().from(seriesTable).where(eq(seriesTable.id, id));
+      return series;
+    },
+
+    async getDueAsync(now, leaseUntil, limit) {
+      return getConnection(db).transaction(async (tx) => {
+        const due = await tx
+          .select()
+          .from(seriesTable)
+          .where(and(eq(seriesTable.isActive, true), lte(seriesTable.nextPollAt, now)))
+          .orderBy(asc(seriesTable.nextPollAt))
+          .limit(limit)
+          .for("update", { skipLocked: true });
+        if (due.length === 0) {
+          return [];
+        }
+        await tx
+          .update(seriesTable)
+          .set({ nextPollAt: leaseUntil, updatedAt: now })
+          .where(inArray(seriesTable.id, due.map((series) => series.id)));
+        return due;
+      });
+    },
+  };
+}

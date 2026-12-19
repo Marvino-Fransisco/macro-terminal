@@ -1,4 +1,5 @@
-import { InvalidLocaleError, LocaleTooLongError } from "../errors/locale.error";
+import { ErrorException } from "../errors/error-exception";
+import { LocaleError } from "../errors/locale.error";
 import { MAX_LOCALE_LENGTH } from "../constants/locale";
 
 export type Locale = string & {
@@ -11,11 +12,11 @@ export function createLocale(value: string): Locale {
   try {
     locale = new Intl.Locale(value.trim()).toString();
   } catch {
-    throw new InvalidLocaleError();
+    throw new ErrorException(LocaleError.invalid);
   }
 
   if (locale.length > MAX_LOCALE_LENGTH) {
-    throw new LocaleTooLongError();
+    throw new ErrorException(LocaleError.tooLong);
   }
 
   return locale as Locale;

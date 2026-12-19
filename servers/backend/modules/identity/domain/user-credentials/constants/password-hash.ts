@@ -1,0 +1,1 @@
+export const PASSWORD_HASH_COLUMN_SIZE = 255;

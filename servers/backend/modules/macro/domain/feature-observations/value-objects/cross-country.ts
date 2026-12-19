@@ -1,16 +1,18 @@
+import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
+import { FeatureError } from "../errors/feature.error";
 import type { Point } from "../../shared/value-objects/point";
 import type { CrossCountryResult } from "./cross-country-result";
 import { sampleDeviation, mean } from "./rolling";
 
 export function crossCountryFeatures(histories: Record<string, Point[]>): CrossCountryResult | undefined {
   const entries = Object.entries(histories);
-  if (entries.length < 2) return undefined;
+  if (entries.length < 2) {return undefined;}
   const indexed = entries.map(([country, points]) => ({ country, values: new Map(points.map((p) => [p.periodDate, p.value])) }));
   const dates = [...indexed[0]!.values.keys()].filter((date) => indexed.every((i) => i.values.has(date))).sort();
   const periodDate = dates.at(-1);
-  if (!periodDate) return undefined;
+  if (!periodDate) {return undefined;}
   const values = indexed.map((i) => i.values.get(periodDate)!);
-  if (values.some((value) => !Number.isFinite(value))) throw new Error("Cross-country inputs must be finite");
+  if (values.some((value) => !Number.isFinite(value))) {throw new ErrorException(FeatureError.nonFiniteInput);}
   const average = mean(values);
   const deviation = sampleDeviation(values);
   const us = indexed.find((i) => i.country === "USA")?.values.get(periodDate);

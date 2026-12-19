@@ -1,4 +1,5 @@
 export type ClaimDueCriteria = {
-  now: Date;
-  limit: number;
-}
+  readonly now: Date;
+  readonly leaseUntil: Date;
+  readonly limit: number;
+};

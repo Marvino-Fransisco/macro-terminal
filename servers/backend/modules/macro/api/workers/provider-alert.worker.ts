@@ -1,17 +1,23 @@
-import type { MacroRepository } from "../../application/common/contracts/outbound/macro-repository";
+import type { MacroJobs } from "../public/macro-jobs";
 
-export function createProviderAlertWorker(repository: Pick<MacroRepository, "providerFailures">, alert = (event: { provider: string; failedSeriesIds: string[] }) => console.error("macro provider repeated ingestion failures", event)) {
-  const active = new Map<string, string>();
+type ProviderAlert = { readonly provider: string; readonly failedSeriesIds: readonly string[] };
+
+export function createProviderAlertWorker(
+  jobs: Pick<MacroJobs, "listProviderFailuresAsync">,
+  alert = (event: ProviderAlert) => console.error("macro provider repeated ingestion failures", event),
+) {
+  let active = new Map<string, string>();
   return async () => {
-    const failures = await repository.providerFailures();
-    const providers = new Map<string, string[]>();
-    for (const failure of failures) providers.set(failure.provider, [...(providers.get(failure.provider) ?? []), failure.seriesId]);
-    for (const [provider, failedSeriesIds] of providers) {
-      failedSeriesIds.sort();
-      const signature = failedSeriesIds.join(",");
-      if (active.get(provider) !== signature) alert({ provider, failedSeriesIds });
-      active.set(provider, signature);
+    const failures = await jobs.listProviderFailuresAsync();
+    const next = new Map<string, string>();
+    for (const provider of new Set(failures.map((failure) => failure.provider))) {
+      const failedSeriesIds = failures.filter((failure) => failure.provider === provider).map((failure) => failure.seriesId).sort();
+      const signature = failedSeriesIds.join();
+      if (active.get(provider) !== signature) {
+        alert({ provider, failedSeriesIds });
+      }
+      next.set(provider, signature);
     }
-    for (const provider of active.keys()) if (!providers.has(provider)) active.delete(provider);
+    active = next;
   };
 }

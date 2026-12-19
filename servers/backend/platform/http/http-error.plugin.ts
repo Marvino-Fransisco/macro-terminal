@@ -1,33 +1,23 @@
 import { Elysia } from "elysia";
-import { MacroValidationError } from "@/modules/macro/domain/shared/errors/macro-validation.error";
-import { InvalidIndicatorCodeError } from "@/modules/macro/domain/indicators/errors/invalid-indicator-code.error";
-import { InvalidPeriodDateError } from "@/modules/macro/domain/shared/errors/invalid-period-date.error";
-import { InvalidCountryIso3Error } from "@/shared-kernel/domain/errors/country.error";
+import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
+import { apiResponses } from "./api-responses";
+import { ERROR_STATUS, INTERNAL_STATUS } from "./constants/error-status";
+import { ApiError } from "./errors/api.error";
 
-const badRequestErrors = [
-  MacroValidationError,
-  InvalidCountryIso3Error,
-  InvalidIndicatorCodeError,
-  InvalidPeriodDateError,
-];
-
-export const httpErrorPlugin = new Elysia({ name: "http-error" }).onError(
-  { as: "global" },
-  ({ error, code, set }) => {
-    if (badRequestErrors.some((type) => error instanceof type)) {
-      set.status = 400;
-      return { error: (error as Error).message };
-    }
-    if (code === "VALIDATION") {
-      set.status = 400;
-      return { error: "Invalid request parameters" };
-    }
-    if (code === "NOT_FOUND") return;
-    console.error("HTTP request failed", {
-      code,
-      error: error instanceof Error ? error.message : String(error),
-    });
-    set.status = 500;
-    return { error: "Internal server error" };
-  },
-);
+export const httpErrorPlugin = new Elysia({ name: "http-error" }).onError({ as: "global" }, ({ error, code, set }) => {
+  if (error instanceof ErrorException) {
+    set.status = ERROR_STATUS[error.definition.category];
+    return apiResponses.failure({ code: error.definition.code, message: error.definition.message });
+  }
+  if (code === "VALIDATION" || code === "PARSE") {
+    set.status = ERROR_STATUS.Validation;
+    return apiResponses.failure({ code: ApiError.badRequest.code, message: ApiError.badRequest.message });
+  }
+  if (code === "NOT_FOUND") {
+    set.status = ERROR_STATUS.NotFound;
+    return apiResponses.failure({ code: ApiError.notFound.code, message: ApiError.notFound.message });
+  }
+  console.error("HTTP request failed", error);
+  set.status = INTERNAL_STATUS;
+  return apiResponses.failure({ code: ApiError.internal.code, message: ApiError.internal.message });
+});

@@ -1,11 +1,13 @@
+import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
+import { FeatureError } from "../errors/feature.error";
 import type { Frequency } from "../../shared/value-objects/frequency";
 import type { Point } from "../../shared/value-objects/point";
 
 export function sortedPoints(points: readonly Point[]): Point[] {
   const sorted = [...points].sort((a, b) => a.periodDate.localeCompare(b.periodDate));
   for (let i = 0; i < sorted.length; i++) {
-    if (!Number.isFinite(sorted[i]!.value)) throw new Error("Feature input must be finite");
-    if (i > 0 && sorted[i - 1]!.periodDate === sorted[i]!.periodDate) throw new Error("Feature input must have unique periods");
+    if (!Number.isFinite(sorted[i]!.value)) {throw new ErrorException(FeatureError.nonFiniteInput);}
+    if (i > 0 && sorted[i - 1]!.periodDate === sorted[i]!.periodDate) {throw new ErrorException(FeatureError.duplicatePeriod);}
   }
   return sorted;
 }
@@ -23,9 +25,9 @@ export function asOf(points: readonly Point[], date: string): Point | undefined 
 }
 
 export function periodKey(date: string, frequency: Frequency): string {
-  if (frequency === "annual") return date.slice(0, 4);
-  if (frequency === "quarterly") return `${date.slice(0, 4)}-Q${Math.ceil(Number(date.slice(5, 7)) / 3)}`;
-  if (frequency === "monthly") return date.slice(0, 7);
+  if (frequency === "annual") {return date.slice(0, 4);}
+  if (frequency === "quarterly") {return `${date.slice(0, 4)}-Q${Math.ceil(Number(date.slice(5, 7)) / 3)}`;}
+  if (frequency === "monthly") {return date.slice(0, 7);}
   return date;
 }
 
@@ -43,7 +45,7 @@ export function lagDate(date: string, frequency: Frequency, periods: number): st
 
 export function lagged(points: readonly Point[], point: Point, frequency: Frequency, periods: number): Point | undefined {
   const date = lagDate(point.periodDate, frequency, periods);
-  if (frequency === "daily" || frequency === "weekly" || frequency === "irregular") return asOf(points, date);
+  if (frequency === "daily" || frequency === "weekly" || frequency === "irregular") {return asOf(points, date);}
   const candidate = asOf(points, `${date.slice(0, 7)}-31`);
   return candidate && periodKey(candidate.periodDate, frequency) === periodKey(date, frequency) ? candidate : undefined;
 }

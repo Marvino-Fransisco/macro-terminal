@@ -14,7 +14,7 @@ export function createProviderHttpClient(options: HttpClientOptions = {}) {
   const interval = options.minIntervalMs ?? 1000;
 
   return {
-    async json(url: URL): Promise<unknown> {
+    async jsonAsync(url: URL): Promise<unknown> {
       const operation = tail.then(async () => {
         for (let attempt = 0; attempt <= (options.retries ?? 4); attempt++) {
           await sleep(Math.max(0, lastRequest + interval - Date.now()));
@@ -27,7 +27,7 @@ export function createProviderHttpClient(options: HttpClientOptions = {}) {
               signal: AbortSignal.timeout(options.timeoutMs ?? 30_000),
             });
           } catch {
-            if (attempt === (options.retries ?? 4)) throw new Error(`Provider transport failed: ${url.hostname}`);
+            if (attempt === (options.retries ?? 4)) {throw new Error(`Provider transport failed: ${url.hostname}`);}
             await sleep(1000 * 2 ** attempt);
             continue;
           }
@@ -63,12 +63,12 @@ export function createProviderHttpClient(options: HttpClientOptions = {}) {
 export type ProviderHttpClient = ReturnType<typeof createProviderHttpClient>;
 
 export function parseProviderNumber(value: unknown): number | undefined {
-  if (value === null || value === undefined) return undefined;
-  if (typeof value === "string" && (value.trim() === "." || value.trim() === "")) return undefined;
-  if (typeof value !== "number" && typeof value !== "string") throw new Error("Provider value is not numeric");
+  if (value === null || value === undefined) {return undefined;}
+  if (typeof value === "string" && (value.trim() === "." || value.trim() === "")) {return undefined;}
+  if (typeof value !== "number" && typeof value !== "string") {throw new Error("Provider value is not numeric");}
 
   const number = Number(value);
-  if (!Number.isFinite(number)) throw new Error("Provider value is not finite");
+  if (!Number.isFinite(number)) {throw new Error("Provider value is not finite");}
 
   return number;
 }

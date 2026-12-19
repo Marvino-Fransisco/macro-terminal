@@ -1,15 +1,7 @@
+import { defineError } from "./error-definition";
 import { MAX_TIME_ZONE_LENGTH } from "../constants/time-zone";
 
-export class InvalidTimeZoneError extends Error {
-  constructor() {
-    super("Invalid time zone");
-    this.name = "InvalidTimeZoneError";
-  }
-}
-
-export class TimeZoneTooLongError extends Error {
-  constructor() {
-    super(`Time zone must be less than ${MAX_TIME_ZONE_LENGTH} characters long`);
-    this.name = "TimeZoneTooLongError";
-  }
-}
+export const TimeZoneError = {
+  invalid: defineError("Validation", "TimeZone.Invalid", "The time zone is not valid."),
+  tooLong: defineError("Validation", "TimeZone.TooLong", `Time zone must be at most ${MAX_TIME_ZONE_LENGTH} characters long.`),
+};

@@ -1,4 +1,5 @@
 export type IngestSeriesRequest = {
-  from: string;
-  to: string;
-}
+  readonly seriesId: string;
+  readonly from?: string | undefined;
+  readonly to?: string | undefined;
+};

@@ -1,15 +1,15 @@
-import type { MacroRepository } from "../../application/common/contracts/outbound/macro-repository";
-import type { IngestSeriesUseCase } from "../../application/common/contracts/inbound/ingest-series";
+import type { MacroJobs } from "../public/macro-jobs";
+import { WORKER_BATCH_SIZE } from "./constants/batch";
 
-export function createIngestWorker(repository: MacroRepository, ingest: IngestSeriesUseCase) {
+export function createIngestWorker(jobs: Pick<MacroJobs, "claimDueSeriesAsync" | "ingestSeriesAsync">) {
   return async () => {
-    const due = await repository.claimDue({ now: new Date(), limit: 10 });
-    for (const series of due) {
+    const due = await jobs.claimDueSeriesAsync(WORKER_BATCH_SIZE);
+    for (const { seriesId, provider } of due) {
       try {
-        const result = await ingest(series);
-        console.info("macro ingestion succeeded", { seriesId: series.id, provider: series.provider, ...result });
+        const result = await jobs.ingestSeriesAsync({ seriesId });
+        console.info("macro ingestion succeeded", { seriesId, provider, ...result });
       } catch (error) {
-        console.error("macro ingestion failed", { seriesId: series.id, provider: series.provider, error: error instanceof Error ? error.message : String(error) });
+        console.error("macro ingestion failed", { seriesId, provider, error: error instanceof Error ? error.message : String(error) });
       }
     }
     return due.length;

@@ -1,6 +1,7 @@
 export type FailRunCriteria = {
-  runId: string;
-  seriesId: string;
-  error: string;
-  nextPollAt: Date;
-}
+  readonly runId: string;
+  readonly seriesId: string;
+  readonly error: string;
+  readonly now: Date;
+  readonly nextPollAt: Date;
+};
