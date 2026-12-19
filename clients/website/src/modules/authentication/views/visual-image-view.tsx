@@ -1,6 +1,3 @@
 export function VisualImageView() {
-  return (
-    <div>
-    </div>
-  )
+  return <div></div>;
 }

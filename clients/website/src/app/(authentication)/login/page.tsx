@@ -1,7 +1,5 @@
-import { LoginView } from "@/modules/authentication/views/login-view";
+import { LoginView } from "@/modules/authentication";
 
 export default function Login() {
-  return (
-    <LoginView />
-  )
+  return <LoginView />;
 }

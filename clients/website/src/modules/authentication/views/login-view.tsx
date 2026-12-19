@@ -1,11 +1,8 @@
-"use client";
-
-import { Field, FieldGroup, FieldSet } from "@/components/ui/field";
+import { Button } from "bokman-ui/button";
+import { Input } from "bokman-ui/input";
+import Link from "next/link";
 import { FormHeader } from "../components/form-header";
 import { MainWrapper } from "../components/main-wrapper";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
 
 export function LoginView() {
   return (
@@ -13,20 +10,18 @@ export function LoginView() {
       <FormHeader>
         <h1>Welcome back</h1>
       </FormHeader>
-      <FieldSet className="w-full">
-        <FieldGroup className="gap-4">
-          <Field>
-            <Input type="email" className="h-12" placeholder="Enter email address" required />
-          </Field>
-          <Field>
-            <Button type="submit" className="rounded-full h-12">Continue</Button>
-          </Field>
-          <p className="text-center">
-            Don&apos;t have an account?{" "}
-            <Link href="/signup" className="font-semibold">Sign up</Link>
-          </p>
-        </FieldGroup>
-      </FieldSet>
-   </MainWrapper>
-  )
+      <div className="flex w-full flex-col gap-4">
+        <Input type="email" aria-label="Email address" className="h-12" placeholder="Enter email address" required />
+        <Button type="submit" className="h-12 rounded-full">
+          Continue
+        </Button>
+        <p className="text-center">
+          Don&apos;t have an account?{" "}
+          <Link href="/signup" className="font-semibold">
+            Sign up
+          </Link>
+        </p>
+      </div>
+    </MainWrapper>
+  );
 }

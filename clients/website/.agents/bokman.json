@@ -1,0 +1,7 @@
+{
+  "version": "0.3.1",
+  "files": {
+    ".agents/skills/bokman-check/SKILL.md": "52d3eea700ab2831ec5bd11b2c069112e778b2759540d1ffae5cf59e627ebe37",
+    ".agents/skills/bokman-frontend/SKILL.md": "586c62b3c02eeec3cf65860d9c1c1ffa010e44c3f1996648f17e6b6866a8a29a"
+  }
+}

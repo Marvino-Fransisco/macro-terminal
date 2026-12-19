@@ -1,7 +1,5 @@
-import { SignUpView } from "@/modules/authentication/views/sign-up-view";
+import { SignUpView } from "@/modules/authentication";
 
 export default function SignUp() {
-  return (
-    <SignUpView />
-  );
+  return <SignUpView />;
 }
