@@ -403,39 +403,17 @@ integration("release mapping filters calendars, updates overview and accelerates
       .set({ nextPollAt: accelerated.nextPollAt })
       .where(eq(seriesTable.id, series.id));
     expect((await repository.series.getByIdAsync(series.id))!.nextPollAt.toISOString().slice(0, 10)).toBe(tomorrow);
+    const releasesOfAsync = (countryId: string) =>
+      repository.calendar.executeAsync({ from: createPeriodDate(today), to: createPeriodDate(tomorrow), countryId });
     expect(
       (
         await repository.calendar.executeAsync({ from: createPeriodDate(today), to: createPeriodDate(tomorrow) })
       ).filter((r) => r.releaseId === releaseId).length,
     ).toBe(1);
-    expect(
-      (
-        await repository.calendar.executeAsync({
-          from: createPeriodDate(today),
-          to: createPeriodDate(tomorrow),
-          countryId: series.countryId,
-        })
-      ).length,
-    ).toBe(0);
+    expect((await releasesOfAsync(series.countryId)).length).toBe(0);
     await getConnection(db).update(seriesTable).set({ redistributable: true }).where(eq(seriesTable.id, series.id));
-    expect(
-      (
-        await repository.calendar.executeAsync({
-          from: createPeriodDate(today),
-          to: createPeriodDate(tomorrow),
-          countryId: series.countryId,
-        })
-      ).length,
-    ).toBe(1);
-    expect(
-      (
-        await repository.calendar.executeAsync({
-          from: createPeriodDate(today),
-          to: createPeriodDate(tomorrow),
-          countryId: crypto.randomUUID(),
-        })
-      ).length,
-    ).toBe(0);
+    expect((await releasesOfAsync(series.countryId)).length).toBe(1);
+    expect((await releasesOfAsync(crypto.randomUUID())).length).toBe(0);
     const run = await repository.log.startAsync(series.id);
     const now = new Date(`${tomorrow}T12:00:00Z`);
     await repository.log.completeAsync({
