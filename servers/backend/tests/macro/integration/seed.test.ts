@@ -22,6 +22,7 @@ beforeAll(() => {
     db = drizzle({ client });
   }
 });
+
 afterAll(async () => {
   await client?.end();
 });
@@ -40,7 +41,9 @@ test.skipIf(!url)("seeding stores references and series, and can run again", asy
       releaseId: null,
     }),
   };
+
   let usName = "United States";
+
   const countrySource = {
     fetchCountriesAsync: async () => [
       {
@@ -53,14 +56,18 @@ test.skipIf(!url)("seeding stores references and series, and can run again", asy
       },
     ],
   };
+
   const macro = composeMacroModule(
     db,
     { resolve: () => provider, countrySource },
     { now: () => new Date("2026-01-01") },
   );
+
   const rollback = new Error("test rollback");
+
   const work = createDrizzleUnitOfWork(db).runAsync(async () => {
     await expect(macro.seedUsSeriesAsync()).rejects.toThrow("Macro.Indicator.NotSeeded");
+
     for (const name of ["United States", "Renamed"]) {
       usName = name;
       await macro.seedReferencesAsync();
@@ -68,12 +75,17 @@ test.skipIf(!url)("seeding stores references and series, and can run again", asy
       expect(await macro.seedBlsSeriesAsync()).toBe(BLS_CATALOG.length);
       expect(await macro.seedWorldBankSeriesAsync()).toBe(WORLD_BANK_CATALOG.length);
     }
+
     const countries = await macro.listCountriesAsync();
+
     expect(countries.map((country) => String(country.name))).toEqual(["Renamed"]);
+
     expect((await macro.getCoverageAsync()).length).toBe(
       US_CATALOG.length + BLS_CATALOG.length + WORLD_BANK_CATALOG.length,
     );
+
     throw rollback;
   });
+
   await expect(work).rejects.toBe(rollback);
 });

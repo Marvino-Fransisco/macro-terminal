@@ -35,7 +35,11 @@ export function createMacroStore(db: Database) {
     countries: createListCountriesQuery(db),
     indicators: createListIndicatorsQuery(db),
     module: (resolve = unusedResolver, now = () => new Date()) =>
-      composeMacroModule(db, { resolve, countrySource: { fetchCountriesAsync: async () => [] } }, { now }),
+      composeMacroModule(
+        db,
+        { resolve, countrySource: { fetchCountriesAsync: async () => [] } },
+        { now },
+      ),
   };
 }
 

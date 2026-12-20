@@ -22,7 +22,7 @@
     "removeComments": true,
     "newLine": "lf",
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./src/*"]
     },
     "outDir": "dist",
     "incremental": true,

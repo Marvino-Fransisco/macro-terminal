@@ -9,10 +9,21 @@ import { computeCountryFeatures } from "@/modules/macro/domain/feature-observati
 
 const COUNTRY_ID = crypto.randomUUID();
 
-function history(code: string, values: number[], frequency: Frequency = "monthly", unit = "Index"): SeriesHistoryModel {
+function history(
+  code: string,
+  values: number[],
+  frequency: Frequency = "monthly",
+  unit = "Index",
+): SeriesHistoryModel {
   const id = crypto.randomUUID();
   const indicatorId = crypto.randomUUID();
-  const timestamps = { createdAt: new Date("2022-01-01"), updatedAt: new Date("2022-01-01"), deletedAt: null };
+
+  const timestamps = {
+    createdAt: new Date("2022-01-01"),
+    updatedAt: new Date("2022-01-01"),
+    deletedAt: null,
+  };
+
   return {
     indicator: {
       id: indicatorId,
@@ -62,16 +73,21 @@ function history(code: string, values: number[], frequency: Frequency = "monthly
 test("country real policy rate falls back to monthly CPI and preserves provenance", () => {
   const policy = history("POLICY_RATE", Array<number>(13).fill(6), "monthly", "Percent");
   const cpi = history("CPI_HEADLINE", [...Array<number>(12).fill(100), 110]);
+
   const cpiOnly = computeCountryFeatures(COUNTRY_ID, [policy, cpi], new Date()).filter(
     (p) => p.featureCode === "REAL_POLICY_RATE",
   );
+
   expect(cpiOnly.length).toBe(1);
   expect(cpiOnly[0]!.value).toBeCloseTo(-4);
   expect(cpiOnly[0]!.sourceSeriesIds).toContain(cpi.series.id);
+
   const pce = history("PCE_PRICE_CORE", [...Array<number>(12).fill(100), 105]);
+
   const preferred = computeCountryFeatures(COUNTRY_ID, [policy, cpi, pce], new Date()).filter(
     (p) => p.featureCode === "REAL_POLICY_RATE",
   );
+
   expect(preferred.length).toBe(1);
   expect(preferred[0]!.value).toBeCloseTo(1);
   expect(preferred[0]!.sourceSeriesIds).toContain(pce.series.id);
@@ -80,10 +96,23 @@ test("country real policy rate falls back to monthly CPI and preserves provenanc
 
 test("monthly composites reject annual fallback series and real GDP base-year mismatches", () => {
   const annualLabor = history("UNEMPLOYMENT_RATE", Array<number>(20).fill(4), "annual", "Percent");
-  expect(computeCountryFeatures(COUNTRY_ID, [annualLabor], new Date()).some((p) => p.featureCode === "SAHM_RULE")).toBe(
-    false,
-  );
+
+  expect(
+    computeCountryFeatures(COUNTRY_ID, [annualLabor], new Date()).some(
+      (p) => p.featureCode === "SAHM_RULE",
+    ),
+  ).toBe(false);
+
   const actual = history("GDP_REAL", [100], "quarterly", "Billions of Chained 2017 Dollars");
-  const potential = history("GDP_POTENTIAL", [100], "quarterly", "Billions of Chained 2012 Dollars");
-  expect(() => computeCountryFeatures(COUNTRY_ID, [actual, potential], new Date())).toThrow("matching real GDP");
+
+  const potential = history(
+    "GDP_POTENTIAL",
+    [100],
+    "quarterly",
+    "Billions of Chained 2012 Dollars",
+  );
+
+  expect(() => computeCountryFeatures(COUNTRY_ID, [actual, potential], new Date())).toThrow(
+    "matching real GDP",
+  );
 });

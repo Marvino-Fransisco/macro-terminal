@@ -15,17 +15,24 @@ describe("macro value objects", () => {
     expect(() => createCountryIso3("US")).toThrow();
     expect(() => createIndicatorCode("bad-code")).toThrow();
   });
+
   test("rejects invalid dates and enums", () => {
     expect(String(createPeriodDate("2024-02-29"))).toBe("2024-02-29");
     expect(() => createPeriodDate("2023-02-29")).toThrow();
     expect(() => createFrequency("hourly")).toThrow();
     expect(() => createProvider("unknown")).toThrow();
   });
+
   test("creates points with valid dates and finite values", () => {
-    expect(createPoint("2024-01-01", 1.5)).toEqual({ periodDate: createPeriodDate("2024-01-01"), value: 1.5 });
+    expect(createPoint("2024-01-01", 1.5)).toEqual({
+      periodDate: createPeriodDate("2024-01-01"),
+      value: 1.5,
+    });
+
     expect(() => createPoint("2024-01-01", Number.NaN)).toThrow();
     expect(() => createPoint("bad", 1)).toThrow();
   });
+
   test("limits names to 100 characters", () => {
     expect(String(createName("  United States "))).toBe("United States");
     expect(String(createName("a".repeat(100))).length).toBe(100);

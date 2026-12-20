@@ -6,6 +6,7 @@ import { acceleratePolling } from "@/modules/macro/domain/services/accelerate-po
 import { createPeriodDate } from "@/modules/macro/domain/shared/value-objects/period-date";
 
 const now = new Date("2026-01-10T12:00:00Z");
+
 const series = {
   ...createSeries(
     "s",
@@ -25,18 +26,28 @@ const series = {
   ),
   nextPollAt: new Date("2026-02-01T00:00:00Z"),
 };
+
 const release = (date: string, releaseId = "r") =>
   createReleaseEvent(
     date,
-    { provider: "fred", releaseId, releaseName: "Release", scheduledDate: createPeriodDate(date), publishedAt: null },
+    {
+      provider: "fred",
+      releaseId,
+      releaseName: "Release",
+      scheduledDate: createPeriodDate(date),
+      publishedAt: null,
+    },
     now,
   );
+
 const nextPolls = (...releases: ReturnType<typeof release>[]) =>
   acceleratePolling(releases, [series], now).map((item) => item.nextPollAt.toISOString());
 
 describe("accelerate polling", () => {
   test("polls at the earliest upcoming release", () => {
-    expect(nextPolls(release("2026-01-20"), release("2026-01-15"))).toEqual(["2026-01-15T00:00:00.000Z"]);
+    expect(nextPolls(release("2026-01-20"), release("2026-01-15"))).toEqual([
+      "2026-01-15T00:00:00.000Z",
+    ]);
   });
 
   test("polls now for a release of today", () => {
@@ -44,6 +55,8 @@ describe("accelerate polling", () => {
   });
 
   test("ignores past, later and unrelated releases", () => {
-    expect(nextPolls(release("2026-01-09"), release("2026-02-02"), release("2026-01-15", "other"))).toEqual([]);
+    expect(
+      nextPolls(release("2026-01-09"), release("2026-02-02"), release("2026-01-15", "other")),
+    ).toEqual([]);
   });
 });

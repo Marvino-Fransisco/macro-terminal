@@ -32,29 +32,30 @@ The worker fetches each series when it is due. The **Fetch data** button asks fo
 
 `LOCAL_ACCESS=true`, set by `bun run local`, opens these routes to this machine. Never set it on a server. `BLS_API_URL` changes the BLS address.
 
-The ranges, leans and theses are texts in `modules/macro/application/common/constants`; the data decides which one applies now.
+The ranges, leans and theses are texts in `src/modules/macro/application/common/constants`; the data decides which one applies now.
 
 ## Layout
 
 ```text
-hosts/                     entry points that wire everything together
-  api/  worker/  cli/
-modules/<module>/
-  api/
-    public/                the only way into the module from outside
-    http/controllers/      one controller per resource
-    workers/               background loops
-  application/<aggregate>/
-    commands/  queries/    one handler per use case, called through handleAsync
-  application/common/      DTOs, mappers and outbound contracts of the module
-  domain/<aggregates>/     root entity, repository contract, value objects, errors
-  domain/shared/           types several aggregates use
-  infrastructure/
-    <module>.registration.ts   builds the module from its parts
-    postgresql/<aggregate>/    schemas, queries, repositories
-    <provider>/                external APIs
-platform/                  technical building blocks that know no module
-shared-kernel/             types every module may use
+src/
+  hosts/                     entry points that wire everything together
+    api/  worker/  cli/
+  modules/<module>/
+    api/
+      public/                the only way into the module from outside
+      http/controllers/      one controller per resource
+      workers/               background loops
+    application/<aggregate>/
+      commands/  queries/    one handler per use case, called through handleAsync
+    application/common/      DTOs, mappers and outbound contracts of the module
+    domain/<aggregates>/     root entity, repository contract, value objects, errors
+    domain/shared/           types several aggregates use
+    infrastructure/
+      <module>.registration.ts   builds the module from its parts
+      postgresql/<aggregate>/    schemas, queries, repositories
+      <provider>/                external APIs
+  platform/                  technical building blocks that know no module
+  shared-kernel/             types every module may use
 tests/                     mirrors the code it tests
 ```
 
@@ -80,10 +81,10 @@ hosts -> api -> application -> domain -> shared-kernel
 
 `GET /api/v1/macro/series/USA/CPI_HEADLINE`
 
-1. `modules/macro/api/http/controllers/series.controller.ts` checks the input shape and calls the module.
-2. `modules/macro/api/public/macro.module.ts` passes the call to one handler.
-3. `modules/macro/application/series/queries/get-series.handler.ts` creates value objects, loads data and applies domain functions.
-4. `modules/macro/infrastructure/postgresql/series/queries/series-history.query.ts` reads the database.
+1. `src/modules/macro/api/http/controllers/series.controller.ts` checks the input shape and calls the module.
+2. `src/modules/macro/api/public/macro.module.ts` passes the call to one handler.
+3. `src/modules/macro/application/series/queries/get-series.handler.ts` creates value objects, loads data and applies domain functions.
+4. `src/modules/macro/infrastructure/postgresql/series/queries/series-history.query.ts` reads the database.
 5. The controller answers with the envelope.
 
 ## Conventions

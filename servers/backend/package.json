@@ -1,13 +1,14 @@
 {
   "scripts": {
     "lint": "eslint .",
+    "format": "bokman format",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "test:integration": "bun test tests/macro/integration/macro.test.ts",
-    "start": "bun hosts/api/main.ts",
-    "worker": "bun hosts/worker/main.ts",
+    "start": "bun src/hosts/api/main.ts",
+    "worker": "bun src/hosts/worker/main.ts",
     "local": "LOCAL_ACCESS=true bun run --parallel start worker",
-    "macro": "bun hosts/cli/main.ts",
+    "macro": "bun src/hosts/cli/main.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },
@@ -22,12 +23,12 @@
   },
   "devDependencies": {
     "eslint": "^10.17.0",
+    "prettier": "3.10.3",
     "@types/bun": "^1.4.0",
     "@types/node": "^26.4.0",
     "@types/pg": "^8.23.1",
     "bokman": "file:../../../bokman",
     "drizzle-kit": "^1.0.0-rc.5-ab785fc",
-    "prettier": "3.10.3",
     "tsx": "^4.23.13",
     "typescript": "^7.0.2"
   }

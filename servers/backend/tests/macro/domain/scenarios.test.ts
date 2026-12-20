@@ -17,7 +17,10 @@ import { toTerminalResponse } from "@/modules/macro/application/common/mappers/t
 import { createCountryIso3 } from "@/shared-kernel/domain/value-objects/country-iso3";
 
 const latest = (values: Record<string, number>) =>
-  new Map<string, Point>(Object.entries(values).map(([code, value]) => [code, createPoint("2026-11-01", value)]));
+  new Map<string, Point>(
+    Object.entries(values).map(([code, value]) => [code, createPoint("2026-11-01", value)]),
+  );
+
 const bandOf = (code: string, value: number) =>
   currentBand(SIGNALS.find((signal) => signal.code === code)!.bands, value)!.label;
 
@@ -34,12 +37,14 @@ test("a band starts at its lower bound", () => {
     "Warning zone",
     "Recession signal",
   ]);
+
   expect([1, 2, 3, 4].map((value) => bandOf("GROWTH_INFLATION_REGIME", value))).toEqual([
     "Overheating",
     "Goldilocks",
     "Stagflation",
     "Slowdown",
   ]);
+
   expect(bandOf("SPREAD_10Y_2Y", -0.01)).toBe("Inverted");
 });
 
@@ -48,12 +53,15 @@ test("a branch is met only when every condition holds and says when it cannot kn
     { code: "A", atLeast: 2 },
     { code: "B", below: 1 },
   ];
+
   expect(evaluateConditions(conditions, latest({ A: 2, B: 0 }))).toBe("met");
   expect(evaluateConditions(conditions, latest({ A: 2, B: 1 }))).toBe("unmet");
   expect(evaluateConditions(conditions, latest({ A: 2 }))).toBe("no-data");
   expect(evaluateConditions(conditions, latest({ A: 1 }))).toBe("unmet");
   expect(evaluateConditions([], latest({}))).toBe("judgement");
+
   const inflation = OUTLOOKS[0]!;
+
   expect([3.7, 4.5, 2.9, 4].map((value) => currentBranch(inflation, value)?.kind)).toEqual([
     "base",
     "up",
@@ -63,18 +71,50 @@ test("a branch is met only when every condition holds and says when it cannot kn
 });
 
 test("market tilts add up the rules that fire", () => {
-  const recession = marketTilt("stocks", TILT_RULES, latest({ "GDP_REAL:qoq_ann": -1, SAHM_RULE: 0.6 }));
-  expect([recession.score, recession.label, recession.effects.length]).toEqual([-2, "Strong headwind", 2]);
+  const recession = marketTilt(
+    "stocks",
+    TILT_RULES,
+    latest({ "GDP_REAL:qoq_ann": -1, SAHM_RULE: 0.6 }),
+  );
+
+  expect([recession.score, recession.label, recession.effects.length]).toEqual([
+    -2,
+    "Strong headwind",
+    2,
+  ]);
+
   expect(marketTilt("bonds", TILT_RULES, latest({ SAHM_RULE: 0.6 })).label).toBe("Tailwind");
-  expect(marketTilt("gold", TILT_RULES, latest({}))).toEqual({ score: 0, label: "Neutral", effects: [] });
+
+  expect(marketTilt("gold", TILT_RULES, latest({}))).toEqual({
+    score: 0,
+    label: "Neutral",
+    effects: [],
+  });
 });
 
 test("the terminal stays complete without data", () => {
   const now = new Date("2026-12-19");
-  const terminal = toTerminalResponse(createCountryIso3("USA"), [], latest({ SAHM_RULE: 0.6 }), true, now);
-  expect([terminal.signals.length, terminal.outlooks.length, terminal.markets.length]).toEqual([12, 8, 6]);
+
+  const terminal = toTerminalResponse(
+    createCountryIso3("USA"),
+    [],
+    latest({ SAHM_RULE: 0.6 }),
+    true,
+    now,
+  );
+
+  expect([terminal.signals.length, terminal.outlooks.length, terminal.markets.length]).toEqual([
+    12, 8, 6,
+  ]);
+
   expect(terminal.signals.filter((signal) => signal.current).length).toBe(1);
-  expect(terminal.refresh).toEqual({ total: 0, waiting: 0, isCalculating: true, lastPolledAt: null });
+
+  expect(terminal.refresh).toEqual({
+    total: 0,
+    waiting: 0,
+    isCalculating: true,
+    lastPolledAt: null,
+  });
 });
 
 test("new signals are computed over the history", () => {
@@ -85,6 +125,7 @@ test("new signals are computed over the history", () => {
       createPoint(new Date(Date.UTC(2024, month, 1)).toISOString().slice(0, 10), valueAt(month)),
     ),
   });
+
   const features = computeCountryFeatures(
     crypto.randomUUID(),
     [
@@ -94,7 +135,10 @@ test("new signals are computed over the history", () => {
     ],
     new Date("2026-12-19"),
   );
-  const last = (code: string) => features.findLast((feature) => feature.featureCode === code)?.value;
+
+  const last = (code: string) =>
+    features.findLast((feature) => feature.featureCode === code)?.value;
+
   expect(last("INFLATION_HEADLINE_GAP")).toBeCloseTo(1);
   expect(last("MISERY_INDEX")).toBeCloseTo(8);
   expect(last("TAYLOR_UNEMPLOYMENT_RATE")).toBeUndefined();
@@ -102,6 +146,7 @@ test("new signals are computed over the history", () => {
 
 test("a refresh waits an hour after the last poll", () => {
   const now = new Date("2026-12-19T12:00:00Z");
+
   expect(canRefresh(null, now)).toBe(true);
   expect(canRefresh(new Date("2026-12-19T11:00:00Z"), now)).toBe(true);
   expect(canRefresh(new Date("2026-12-19T11:00:01Z"), now)).toBe(false);

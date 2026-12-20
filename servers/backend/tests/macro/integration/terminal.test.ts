@@ -12,7 +12,10 @@ import { createPriority } from "@/modules/macro/domain/series/value-objects/prio
 import { createPoint } from "@/modules/macro/domain/shared/value-objects/point";
 import { createDenyAllAccessChecker } from "@/platform/http/deny-all-access-checker";
 import { createLocalAccessChecker } from "@/platform/http/local-access-checker";
-import { createDrizzleUnitOfWork, getConnection } from "@/platform/persistence/drizzle-unit-of-work";
+import {
+  createDrizzleUnitOfWork,
+  getConnection,
+} from "@/platform/persistence/drizzle-unit-of-work";
 import type { Database } from "@/platform/persistence/supabase/supabase.connection";
 import { createCountryIso2 } from "@/shared-kernel/domain/value-objects/country-iso2";
 import { createCountryIso3 } from "@/shared-kernel/domain/value-objects/country-iso3";
@@ -29,6 +32,7 @@ beforeAll(() => {
     db = drizzle({ client });
   }
 });
+
 afterAll(async () => {
   await client?.end();
 });
@@ -36,18 +40,24 @@ afterAll(async () => {
 const terminalSchema = z.object({
   data: z.object({
     signals: z.array(
-      z.object({ reading: z.object({ code: z.string(), latest: z.object({ value: z.number() }).nullable() }) }),
+      z.object({
+        reading: z.object({ code: z.string(), latest: z.object({ value: z.number() }).nullable() }),
+      }),
     ),
     refresh: z.object({ total: z.number(), waiting: z.number(), isCalculating: z.boolean() }),
   }),
 });
-const historySchema = z.object({ data: z.object({ observations: z.array(z.object({ value: z.number() })) }) });
+
+const historySchema = z.object({
+  data: z.object({ observations: z.array(z.object({ value: z.number() })) }),
+});
 
 const now = new Date("2026-12-19T12:00:00Z");
 
 async function seedUnemploymentAsync(): Promise<string> {
   const tx = getConnection(db);
   const { log } = createMacroStore(db);
+
   const [country] = await tx
     .insert(countriesTable)
     .values({
@@ -58,6 +68,7 @@ async function seedUnemploymentAsync(): Promise<string> {
       isAggregate: false,
     })
     .returning();
+
   const [indicator] = await tx
     .insert(indicatorsTable)
     .values({
@@ -70,6 +81,7 @@ async function seedUnemploymentAsync(): Promise<string> {
       description: "Test",
     })
     .returning();
+
   for (const [provider, priority, value] of [
     ["bls", 2, 5],
     ["fred", 1, 4],
@@ -88,11 +100,14 @@ async function seedUnemploymentAsync(): Promise<string> {
         nextPollAt: now,
       })
       .returning();
+
     const points = Array.from({ length: 20 }, (_, month) =>
       createPoint(new Date(Date.UTC(2025, month, 1)).toISOString().slice(0, 10), value),
     );
+
     const runId = await log.startAsync(series!.id);
     const polledAt = new Date(now.getTime() - 7_200_000);
+
     await log.completeAsync({
       runId,
       series: series!,
@@ -101,43 +116,81 @@ async function seedUnemploymentAsync(): Promise<string> {
       nextPollAt: new Date("2027-01-01"),
     });
   }
+
   return country!.id;
 }
 
-test.skipIf(!url)("the terminal shows private data to the local owner only, prefers FRED and refreshes", async () => {
-  const rollback = new Error("test rollback");
-  const work = createDrizzleUnitOfWork(db).runAsync(async () => {
-    const countryId = await seedUnemploymentAsync();
-    const store = createMacroStore(db);
-    const macro = store.module(undefined, () => now);
-    const open = createHttpRouter({ prefix: "/api", macro, checker: createLocalAccessChecker() });
-    const closed = createHttpRouter({ prefix: "/api", macro, checker: createDenyAllAccessChecker() });
-    const path = "/api/macro/terminal/TST";
-    expect((await closed.handle(new Request(`http://localhost${path}`))).status).toBe(401);
-    expect((await open.handle(new Request(`http://example.com${path}`))).status).toBe(401);
-    expect((await open.handle(new Request("http://localhost/api/macro/terminal/XXX"))).status).toBe(404);
+test.skipIf(!url)(
+  "the terminal shows private data to the local owner only, prefers FRED and refreshes",
+  async () => {
+    const rollback = new Error("test rollback");
 
-    const read = async () =>
-      terminalSchema.parse(await (await open.handle(new Request(`http://localhost${path}`))).json()).data;
-    expect((await read()).refresh).toEqual({ total: 2, waiting: 0, isCalculating: true });
-    const jobs = await macro.listPendingFeatureJobsAsync(10);
-    await macro.computeFeaturesAsync(jobs.find((job) => job.countryId === countryId)!);
-    expect((await read()).refresh.isCalculating).toBe(false);
-    const { signals } = await read();
-    expect(signals.find(({ reading }) => reading.code === "SAHM_RULE")?.reading.latest?.value).toBe(0);
+    const work = createDrizzleUnitOfWork(db).runAsync(async () => {
+      const countryId = await seedUnemploymentAsync();
+      const store = createMacroStore(db);
+      const macro = store.module(undefined, () => now);
+      const open = createHttpRouter({ prefix: "/api", macro, checker: createLocalAccessChecker() });
 
-    const history = await open.handle(
-      new Request(`http://localhost${path}/history?code=UNEMPLOYMENT_RATE&from=2026-01-01`),
-    );
-    const { observations } = historySchema.parse(await history.json()).data;
-    expect(observations.map(({ value }) => value)).toEqual(Array.from({ length: 8 }, () => 4));
+      const closed = createHttpRouter({
+        prefix: "/api",
+        macro,
+        checker: createDenyAllAccessChecker(),
+      });
 
-    const refresh = new Request(`http://localhost${path}/refresh`, { method: "POST" });
-    expect(await (await open.handle(refresh)).json()).toEqual({ data: { requested: 2, skipped: 0 }, error: null });
-    expect((await read()).refresh.waiting).toBe(2);
-    await getConnection(db).update(seriesTable).set({ lastPolledAt: now }).where(eq(seriesTable.provider, "fred"));
-    expect(await macro.refreshSeriesAsync("TST")).toEqual({ requested: 1, skipped: 1 });
-    throw rollback;
-  });
-  await expect(work).rejects.toBe(rollback);
-});
+      const path = "/api/macro/terminal/TST";
+
+      expect((await closed.handle(new Request(`http://localhost${path}`))).status).toBe(401);
+      expect((await open.handle(new Request(`http://example.com${path}`))).status).toBe(401);
+
+      expect(
+        (await open.handle(new Request("http://localhost/api/macro/terminal/XXX"))).status,
+      ).toBe(404);
+
+      const read = async () =>
+        terminalSchema.parse(
+          await (await open.handle(new Request(`http://localhost${path}`))).json(),
+        ).data;
+
+      expect((await read()).refresh).toEqual({ total: 2, waiting: 0, isCalculating: true });
+
+      const jobs = await macro.listPendingFeatureJobsAsync(10);
+
+      await macro.computeFeaturesAsync(jobs.find((job) => job.countryId === countryId)!);
+      expect((await read()).refresh.isCalculating).toBe(false);
+
+      const { signals } = await read();
+
+      expect(
+        signals.find(({ reading }) => reading.code === "SAHM_RULE")?.reading.latest?.value,
+      ).toBe(0);
+
+      const history = await open.handle(
+        new Request(`http://localhost${path}/history?code=UNEMPLOYMENT_RATE&from=2026-01-01`),
+      );
+
+      const { observations } = historySchema.parse(await history.json()).data;
+
+      expect(observations.map(({ value }) => value)).toEqual(Array.from({ length: 8 }, () => 4));
+
+      const refresh = new Request(`http://localhost${path}/refresh`, { method: "POST" });
+
+      expect(await (await open.handle(refresh)).json()).toEqual({
+        data: { requested: 2, skipped: 0 },
+        error: null,
+      });
+
+      expect((await read()).refresh.waiting).toBe(2);
+
+      await getConnection(db)
+        .update(seriesTable)
+        .set({ lastPolledAt: now })
+        .where(eq(seriesTable.provider, "fred"));
+
+      expect(await macro.refreshSeriesAsync("TST")).toEqual({ requested: 1, skipped: 1 });
+
+      throw rollback;
+    });
+
+    await expect(work).rejects.toBe(rollback);
+  },
+);
