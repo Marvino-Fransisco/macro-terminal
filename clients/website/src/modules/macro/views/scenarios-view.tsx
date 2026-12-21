@@ -11,10 +11,13 @@ type ScenariosViewProps = { market?: string };
 export async function ScenariosView({ market = "stocks" }: ScenariosViewProps) {
   const { markets } = await getTerminal();
   const selected = markets.find(({ code }) => code === market);
+
   if (!selected) {
     notFound();
   }
+
   const { tilt, prices, theses } = selected;
+
   return (
     <div className="flex flex-col gap-6 py-8">
       <h1>Theses and antitheses</h1>
@@ -24,7 +27,7 @@ export async function ScenariosView({ market = "stocks" }: ScenariosViewProps) {
             key={code}
             href={`/macro/scenarios?market=${code}`}
             aria-current={code === market ? "page" : undefined}
-            className={cn("rounded-lg px-3 py-1.5 text-sm font-medium hover:bg-accent", code === market && "bg-muted")}
+            className={cn("px-3 py-1.5 text-sm font-medium hover:bg-accent", code === market && "bg-light")}
           >
             {name}
           </Link>

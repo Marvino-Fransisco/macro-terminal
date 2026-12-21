@@ -2,9 +2,8 @@ import type { Clock } from "@/shared-kernel/application/contracts/outbound/clock
 import type { UnitOfWork } from "@/shared-kernel/application/contracts/outbound/unit-of-work";
 import type { CountryRepository } from "../../../domain/countries/country-repository";
 import { createCountry } from "../../../domain/countries/country.entity";
-import { INDICATORS } from "../../../domain/indicators/constants/indicators";
 import type { IndicatorRepository } from "../../../domain/indicators/indicator-repository";
-import { createIndicator } from "../../../domain/indicators/indicator.entity";
+import { createIndicator, INDICATORS } from "../../../domain/indicators/indicator.entity";
 import type { CountrySource } from "../../common/contracts/outbound/country-source";
 import type { SeedReferencesResponse } from "../../common/dtos/response/seed-references.response";
 

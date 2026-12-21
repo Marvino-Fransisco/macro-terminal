@@ -24,9 +24,11 @@ export async function MetricView({ code, range }: MetricViewProps) {
   const signal = signals.find(({ reading }) => reading.code === code);
   const outlook = outlooks.find(({ reading }) => reading.code === code);
   const reading = signal?.reading ?? outlook?.reading;
+
   if (!reading) {
     notFound();
   }
+
   const current = toRange(range);
   const from = rangeStart(current, new Date());
   const codes = [code, ...(signal?.compare ? [signal.compare.code] : [])];

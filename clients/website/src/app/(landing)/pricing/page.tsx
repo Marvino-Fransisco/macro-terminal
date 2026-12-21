@@ -1,3 +1,5 @@
+import { PricingView } from "@/modules/landing";
+
 export default function Pricing() {
-  return <div>Pricing</div>;
+  return <PricingView />;
 }

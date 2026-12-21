@@ -4,5 +4,6 @@ type PageProps = { params: Promise<{ code: string }>; searchParams: Promise<{ ra
 
 export default async function Page({ params, searchParams }: PageProps) {
   const [{ code }, { range }] = await Promise.all([params, searchParams]);
+
   return <MetricView code={decodeURIComponent(code)} range={range} />;
 }

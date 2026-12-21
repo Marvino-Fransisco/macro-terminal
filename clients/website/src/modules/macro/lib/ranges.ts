@@ -11,10 +11,14 @@ export const toRange = (value: string | undefined): RangeKey => (value && value 
 
 export function rangeStart(range: RangeKey, now: Date): string | undefined {
   const { years } = RANGES[range];
+
   if (years === undefined) {
     return undefined;
   }
+
   const start = new Date(now);
+
   start.setUTCFullYear(start.getUTCFullYear() - years);
+
   return start.toISOString().slice(0, 10);
 }

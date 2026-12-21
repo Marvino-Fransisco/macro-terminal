@@ -1,3 +1,5 @@
+import { HomeView } from "@/modules/landing";
+
 export default function Home() {
-  return <main>Landing Page</main>;
+  return <HomeView />;
 }

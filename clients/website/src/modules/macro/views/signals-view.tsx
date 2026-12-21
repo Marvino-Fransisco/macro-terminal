@@ -4,6 +4,7 @@ import { SignalCard } from "../components/signal-card";
 
 export async function SignalsView() {
   const { signals, outlooks, outlooksReviewedOn, attributions } = await getTerminal();
+
   return (
     <div className="flex flex-col gap-10 py-8">
       <section className="flex flex-col gap-4">

@@ -1,5 +1,6 @@
 import { Badge } from "bokman-ui/badge";
 import { Card } from "bokman-ui/card";
+import { StatValue } from "bokman-ui/stat-value";
 import Link from "next/link";
 import type { Outlook } from "../api/types";
 import { formatReading, metricPath } from "../lib/format";
@@ -16,7 +17,7 @@ export function OutlookCard({ outlook }: OutlookCardProps) {
         </Link>
         <Badge>Lean: {outlook.lean}</Badge>
       </div>
-      <strong className="text-2xl font-semibold">{formatReading(outlook.reading)}</strong>
+      <StatValue>{formatReading(outlook.reading)}</StatValue>
       <BranchList outlook={outlook} />
     </Card>
   );

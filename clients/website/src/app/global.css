@@ -6,256 +6,39 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-    --primary: #000000;
-    --primary-foreground: #ffffff;
-
-    --accent: #f5f5f5;
-    --accent-foreground: #000000;
-
-    --muted: #f5f5f5;
-    --muted-foreground: #737373;
-
-    --destructive: #dc2626;
-    --destructive-foreground: #ffffff;
-
-    --success: #15803d;
-    --success-foreground: #ffffff;
-
-    --warning: #b45309;
-    --warning-foreground: #ffffff;
-
-    --info: #2563eb;
-    --info-foreground: #ffffff;
-
-    --border: #d4d4d4;
-    --input: #d4d4d4;
-
-    --ring: #000000;
-
-    --background: #ffffff;
-
-    --foreground: #000000;
-
-    --card: #ffffff;
-
-    --card-foreground: #000000;
-
-    --popover: #ffffff;
-
-    --popover-foreground: #000000;
-
-    --secondary: #f5f5f5;
-
-    --secondary-foreground: #000000;
-
-    --chart-1: #d4d4d4;
-
-    --chart-2: #a3a3a3;
-
-    --chart-3: #737373;
-
-    --chart-4: #525252;
-
-    --chart-5: #262626;
-
-    --radius: 0.625rem;
-
-    --sidebar: #ffffff;
-
-    --sidebar-foreground: #000000;
-
-    --sidebar-primary: #000000;
-
-    --sidebar-primary-foreground: #ffffff;
-
-    --sidebar-accent: #f5f5f5;
-
-    --sidebar-accent-foreground: #000000;
-
-    --sidebar-border: #d4d4d4;
-
-    --sidebar-ring: #000000;
-
-    --surface: #ffffff;
-    --surface-foreground: #000000;
+  --ui-radius: 0rem;
+  color-scheme: light dark;
+  --bg-dark: light-dark(#eceef2, #0a0a0a);
+  --bg-background: var(--bg-dark);
+  --bg: light-dark(#f7f8fa, #171717);
+  --bg-light: light-dark(#ffffff, #262626);
+  --primary: light-dark(#171717, #fafafa);
+  --muted: light-dark(#575757, #a3a3a3);
+  --border: light-dark(#d4d4d4, #404040);
+  --bg-error: light-dark(#fef2f2, #450a0a);
+  --text-error: light-dark(#b91c1c, #fca5a5);
+  --bg-warning: light-dark(#fffbeb, #451a03);
+  --text-warning: light-dark(#92400e, #fcd34d);
+  --bg-confirmation: light-dark(#eff6ff, #172554);
+  --text-confirmation: light-dark(#1d4ed8, #79aaff);
+  --bg-success: light-dark(#f0fdf4, #052e16);
+  --text-success: light-dark(#15803d, #86efac);
 }
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --background: #000000;
-
-        --foreground: #ffffff;
-
-        --card: #000000;
-
-        --card-foreground: #ffffff;
-
-        --popover: #000000;
-
-        --popover-foreground: #ffffff;
-
-        --primary: #ffffff;
-
-        --primary-foreground: #000000;
-
-        --secondary: #000000;
-
-        --secondary-foreground: #ffffff;
-
-        --muted: #262626;
-
-        --muted-foreground: #a3a3a3;
-
-        --accent: #262626;
-
-        --accent-foreground: #ffffff;
-
-        --destructive: #ef4444;
-        --destructive-foreground: #000000;
-
-        --success: #16a34a;
-        --success-foreground: #000000;
-
-        --warning: #d97706;
-        --warning-foreground: #000000;
-
-        --border: #404040;
-
-        --input: #404040;
-
-        --ring: #ffffff;
-
-        --chart-1: #d4d4d4;
-
-        --chart-2: #a3a3a3;
-
-        --chart-3: #737373;
-
-        --chart-4: #525252;
-
-        --chart-5: #262626;
-
-        --sidebar: #000000;
-
-        --sidebar-foreground: #ffffff;
-
-        --sidebar-primary: #ffffff;
-
-        --sidebar-primary-foreground: #000000;
-
-        --sidebar-accent: #262626;
-
-        --sidebar-accent-foreground: #ffffff;
-
-        --sidebar-border: #404040;
-
-        --sidebar-ring: #ffffff;
-
-        --surface: #ffffff;
-        --surface-foreground: #000000;
-    }
-}
-
-
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-
-  --color-info: var(--info);
-  --color-info-foreground: var(--info-foreground);
-
-  --color-border: var(--border);
-  --color-input: var(--input);
-
-  --color-ring: var(--ring);
-
-  --font-heading: var(--font-sans);
-
-  --font-sans: var(--font-sans);
-
-  --color-sidebar-ring: var(--sidebar-ring);
-
-  --color-sidebar-border: var(--sidebar-border);
-
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-
-  --color-sidebar-accent: var(--sidebar-accent);
-
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-
-  --color-sidebar-primary: var(--sidebar-primary);
-
-  --color-sidebar-foreground: var(--sidebar-foreground);
-
-  --color-sidebar: var(--sidebar);
-
-  --color-chart-5: var(--chart-5);
-
-  --color-chart-4: var(--chart-4);
-
-  --color-chart-3: var(--chart-3);
-
-  --color-chart-2: var(--chart-2);
-
-  --color-chart-1: var(--chart-1);
-
-  --color-secondary-foreground: var(--secondary-foreground);
-
-  --color-secondary: var(--secondary);
-
-  --color-popover-foreground: var(--popover-foreground);
-
-  --color-popover: var(--popover);
-
-  --color-card-foreground: var(--card-foreground);
-
-  --color-card: var(--card);
-
-  --radius-sm: calc(var(--radius) * 0.6);
-
-  --radius-md: calc(var(--radius) * 0.8);
-
-  --radius-lg: var(--radius);
-
-  --radius-xl: calc(var(--radius) * 1.4);
-
-  --radius-2xl: calc(var(--radius) * 1.8);
-
-  --radius-3xl: calc(var(--radius) * 2.2);
-
-  --radius-4xl: calc(var(--radius) * 2.6);
-
-  --color-surface: var(--surface);
-  --color-surface-foreground: var(--surface-foreground);
-
+  --color-info: var(--text-confirmation);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--bg-light);
+  --color-ring: var(--primary);
   --font-sans: var(--font-inter), sans-serif;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-primary/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-primary;
   }
   html {
     @apply font-sans;
@@ -273,7 +56,7 @@
     @apply text-sm;
   }
   button {
-      cursor: pointer;
+    cursor: pointer;
   }
 }
 

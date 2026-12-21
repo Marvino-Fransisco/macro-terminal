@@ -20,7 +20,9 @@ export function RefreshButton({ waiting, isCalculating, total, lastPolledAt }: R
     if (!isBusy) {
       return;
     }
+
     const timer = setInterval(() => router.refresh(), POLL_MS);
+
     return () => clearInterval(timer);
   }, [isBusy, router]);
 

@@ -12,6 +12,7 @@ type StateBadgeProps = { state: BranchState };
 
 export function StateBadge({ state }: StateBadgeProps) {
   const { variant, label } = STATES[state];
+
   return (
     <Badge variant={variant} className="shrink-0">
       {label}

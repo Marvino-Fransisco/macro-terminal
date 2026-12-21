@@ -7,9 +7,12 @@ export function signalBands({ reading, bands, bandsApplyToValue }: Signal): Line
   if (!bandsApplyToValue) {
     return [];
   }
+
   const offset = reading.unit === "regime" ? REGIME_OFFSET : 0;
+
   return bands.map((band, index) => {
     const next = bands[index + 1]?.from ?? null;
+
     return {
       label: band.label,
       from: band.from === null ? null : band.from - offset,

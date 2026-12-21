@@ -17,6 +17,8 @@ export type Indicator = BaseEntity & {
 
 export type IndicatorInput = Omit<Indicator, keyof BaseEntity>;
 
+export { INDICATORS } from "./constants/indicators";
+
 export function createIndicator(id: string, input: IndicatorInput, now: Date): Indicator {
   return { ...input, id, createdAt: now, updatedAt: now, deletedAt: null };
 }

@@ -10,8 +10,10 @@ export function formatValue(value: number, { unit, decimals }: Format): string {
   if (unit === "regime") {
     return REGIMES[Math.round(value)] ?? "";
   }
+
   const rounded = Number(value.toFixed(decimals)) || 0;
   const number = rounded.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
   return `${PREFIXES.includes(unit) ? "$" : ""}${number}${SUFFIXES[unit] ?? ""}`;
 }
 
@@ -22,6 +24,7 @@ export function formatRange({ atLeast, below }: Range, format: Format): string {
   if (atLeast !== undefined && below !== undefined) {
     return `${formatValue(atLeast, format)} to ${formatValue(below, format)}`;
   }
+
   return atLeast === undefined ? `below ${formatValue(below ?? 0, format)}` : `${formatValue(atLeast, format)} or more`;
 }
 

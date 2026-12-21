@@ -4,7 +4,8 @@ import { createSeedWorldBankSeriesHandler } from "../application/series/commands
 import { createRefreshSeriesHandler } from "../application/series/commands/refresh-series.handler";
 import { createGetMetricHistoryHandler } from "../application/common/queries/get-metric-history.handler";
 import { createGetTerminalHandler } from "../application/common/queries/get-terminal.handler";
-import { BLS_SOURCE, FRED_SOURCE } from "../domain/indicators/constants/us-series-sources";
+import { BLS_SOURCE } from "../domain/indicators/constants/bls-source";
+import { FRED_SOURCE } from "../domain/indicators/constants/fred-source";
 import type { MacroTerminal } from "../api/public/macro-terminal";
 import { createLatestPointsQuery } from "./postgresql/series/queries/latest-points.query";
 import { createDrizzleUnitOfWork } from "@/platform/persistence/drizzle-unit-of-work";

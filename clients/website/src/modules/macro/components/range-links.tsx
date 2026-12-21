@@ -12,7 +12,7 @@ export function RangeLinks({ path, current }: RangeLinksProps) {
           key={key}
           href={`${path}?range=${key}`}
           aria-current={key === current ? "true" : undefined}
-          className={cn("rounded-lg px-3 py-1 text-sm font-medium hover:bg-accent", key === current && "bg-muted")}
+          className={cn("px-3 py-1 text-sm font-medium hover:bg-accent", key === current && "bg-light")}
         >
           {label}
         </Link>

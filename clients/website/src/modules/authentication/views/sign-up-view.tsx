@@ -1,6 +1,5 @@
-import { Button } from "bokman-ui/button";
-import { Input } from "bokman-ui/input";
 import Link from "next/link";
+import { EmailEntry } from "../components/email-entry";
 import { FormHeader } from "../components/form-header";
 import { MainWrapper } from "../components/main-wrapper";
 
@@ -8,24 +7,18 @@ export function SignUpView() {
   return (
     <MainWrapper>
       <FormHeader>
-        <h1>Create your free account</h1>
-        <p className="hidden sm:block">
-          Create your free account to start analysing or creating market thesis based on macroeconomics data.
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Create your free account</h1>
+        <p className="leading-relaxed text-muted">
+          Track economic signals and explore how new data could change the outlook.
         </p>
-        <p className="sm:hidden">No credit card required. Cancel anytime.</p>
       </FormHeader>
-      <div className="flex w-full flex-col gap-3">
-        <Input type="email" aria-label="Email address" className="h-12" placeholder="Enter email address" required />
-        <Button type="submit" className="h-12 rounded-full">
-          Continue
-        </Button>
-        <p className="text-center">
-          Already have an account?{" "}
-          <Link href="/login" className="font-semibold">
-            Log in
-          </Link>
-        </p>
-      </div>
+      <EmailEntry />
+      <p className="border-t pt-5 text-muted">
+        Already have an account?{" "}
+        <Link href="/login" className="font-semibold text-primary underline-offset-4 hover:underline">
+          Log in
+        </Link>
+      </p>
     </MainWrapper>
   );
 }

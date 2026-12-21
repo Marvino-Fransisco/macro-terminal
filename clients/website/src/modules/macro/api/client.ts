@@ -7,8 +7,10 @@ type Envelope<T> = { data: T; error: null } | { data: null; error: { code: strin
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_URL}/macro/terminal/USA${path}`, { cache: "no-store", ...init });
   const { data, error } = (await response.json()) as Envelope<T>;
+
   if (error) {
     throw new Error(error.message);
   }
+
   return data as T;
 }

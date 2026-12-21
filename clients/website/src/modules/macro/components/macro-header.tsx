@@ -4,6 +4,7 @@ import { RefreshButton } from "./refresh-button";
 
 export async function MacroHeader() {
   const { refresh } = await getTerminal();
+
   return (
     <header className="flex flex-wrap items-center justify-between gap-4 border-b py-4">
       <nav className="flex items-center gap-6 text-sm font-medium" aria-label="Macro">
