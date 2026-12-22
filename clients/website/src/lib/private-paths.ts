@@ -4,6 +4,8 @@ const PRIVATE_PATHS = [
   "/central-banks",
   "/yield-curve",
   "/positioning",
+  "/gold",
+  "/dollar",
   "/stocks",
   "/markets",
   "/news",

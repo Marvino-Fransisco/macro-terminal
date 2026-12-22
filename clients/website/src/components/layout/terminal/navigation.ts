@@ -9,7 +9,9 @@ import {
   CandlestickChart,
   ChartPie,
   CloudSun,
+  DollarSign,
   Gauge,
+  Gem,
   GitFork,
   Landmark,
   LayoutDashboard,
@@ -67,12 +69,14 @@ export const NAVIGATION = [
     ],
   },
   {
-    label: "Currencies",
+    label: "Currencies and gold",
     items: [
       { href: "/currencies", label: "Currency strength", icon: Trophy },
       { href: "/currencies/compare", label: "Compare countries", icon: Scale },
       { href: "/central-banks", label: "Central banks", icon: Landmark },
       { href: "/positioning", label: "Trader positioning", icon: Users },
+      { href: "/dollar", label: "Dollar weather", icon: DollarSign },
+      { href: "/gold", label: "Gold weather", icon: Gem },
     ],
   },
   {
