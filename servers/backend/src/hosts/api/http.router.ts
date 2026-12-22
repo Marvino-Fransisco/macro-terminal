@@ -2,6 +2,9 @@ import { Elysia } from "elysia";
 import type { MacroData } from "@/modules/macro/api/public/macro-data";
 import type { MacroCurrencies } from "@/modules/macro/api/public/macro-currencies";
 import type { MacroStocks } from "@/modules/macro/api/public/macro-stocks";
+import type { MacroMarkets } from "@/modules/macro/api/public/macro-markets";
+import { createFxRatesController } from "@/modules/macro/api/http/controllers/fx-rates.controller";
+import { createMarketWeatherController } from "@/modules/macro/api/http/controllers/market-weather.controller";
 import { createPolicyStanceController } from "@/modules/macro/api/http/controllers/policy-stance.controller";
 import { createReleaseReactionsController } from "@/modules/macro/api/http/controllers/release-reactions.controller";
 import { createSectorPlaybookController } from "@/modules/macro/api/http/controllers/sector-playbook.controller";
@@ -36,7 +39,7 @@ import { createTradesController } from "@/modules/workspace/api/http/controllers
 
 export interface HttpRouterDependencies {
   readonly prefix: string;
-  readonly macro: MacroData & MacroTerminal & MacroCurrencies & MacroStocks;
+  readonly macro: MacroData & MacroTerminal & MacroCurrencies & MacroStocks & MacroMarkets;
   readonly news: NewsArticles;
   readonly positioning: PositioningReports;
   readonly checker: AccessChecker;
@@ -66,6 +69,8 @@ export function createHttpRouter({
     .use(createCurrenciesController(macro, access))
     .use(createStockWeatherController(macro, access))
     .use(createValuationController(macro, access))
+    .use(createMarketWeatherController(macro, access))
+    .use(createFxRatesController(macro, access))
     .use(createMarketMoodController(macro, access))
     .use(createRecentChangesController(macro, access))
     .use(createSectorPlaybookController(macro, access))

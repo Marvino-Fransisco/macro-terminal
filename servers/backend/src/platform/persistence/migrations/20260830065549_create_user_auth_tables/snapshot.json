@@ -2,14 +2,10 @@
   "version": "8",
   "dialect": "postgres",
   "id": "afb27ab5-90cd-41af-b957-7fd4ac9ebb44",
-  "prevIds": [
-    "00000000-0000-0000-0000-000000000000"
-  ],
+  "prevIds": ["00000000-0000-0000-0000-000000000000"],
   "ddl": [
     {
-      "values": [
-        "google"
-      ],
+      "values": ["google"],
       "name": "auth_provider",
       "entityType": "enums",
       "schema": "public"
@@ -333,14 +329,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "users",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "user_credentials_user_id_users_id_fkey",
@@ -350,14 +342,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "users",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "user_identities_user_id_users_id_fkey",
@@ -366,9 +354,7 @@
       "table": "user_identities"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "user_credentials_pkey",
       "schema": "public",
@@ -376,9 +362,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "user_identities_pkey",
       "schema": "public",
@@ -386,9 +370,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "users_pkey",
       "schema": "public",
@@ -397,10 +379,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id",
-        "provider"
-      ],
+      "columns": ["user_id", "provider"],
       "nullsNotDistinct": false,
       "name": "user_identities_user_id_provider_unique",
       "entityType": "uniques",
@@ -409,9 +388,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "username"
-      ],
+      "columns": ["username"],
       "nullsNotDistinct": false,
       "name": "users_username_key",
       "schema": "public",
@@ -420,9 +397,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "email"
-      ],
+      "columns": ["email"],
       "nullsNotDistinct": false,
       "name": "users_email_key",
       "schema": "public",

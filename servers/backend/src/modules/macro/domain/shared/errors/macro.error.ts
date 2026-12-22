@@ -1,6 +1,11 @@
 import { defineError } from "@/shared-kernel/domain/errors/error-definition";
 
 export const MacroError = {
+  marketNotFound: defineError(
+    "NotFound",
+    "Macro.MarketNotFound",
+    "This market has no weather reading.",
+  ),
   invalidFrequency: defineError(
     "Validation",
     "Macro.InvalidFrequency",

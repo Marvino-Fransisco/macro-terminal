@@ -1,4 +1,5 @@
 import { createGetCurrencyBoardHandler } from "../application/countries/queries/get-currency-board.handler";
+import type { MacroApi } from "../api/public/macro-api";
 import { createGetCurrencyPairHandler } from "../application/countries/queries/get-currency-pair.handler";
 import { createSeedGlobalSeriesHandler } from "../application/series/commands/seed-global-series.handler";
 import { createGetYieldCurveHandler } from "../application/series/queries/get-yield-curve.handler";
@@ -11,12 +12,12 @@ import type { IndustryReturnsSource } from "../application/common/contracts/outb
 import type { PolicyMeetingSource } from "../application/common/contracts/outbound/policy-meeting-source";
 import type { ReleaseHistorySource } from "../application/common/contracts/outbound/release-history-source";
 import { createGetValuationHandler } from "../application/feature-observations/queries/get-valuation.handler";
+import { createGetMarketWeatherHandler } from "../application/feature-observations/queries/get-market-weather.handler";
+import { createGetFxRatesHandler } from "../application/series/queries/get-fx-rates.handler";
 import { createGetMarketMoodHandler } from "../application/feature-observations/queries/get-market-mood.handler";
 import { createGetRecentChangesHandler } from "../application/indicators/queries/get-recent-changes.handler";
 import { createRecentUpdatesQuery } from "./postgresql/series/queries/recent-updates.query";
 import { createMetricHistoriesQuery } from "./postgresql/series/queries/metric-histories.query";
-import type { MacroStocks } from "../api/public/macro-stocks";
-import type { MacroCurrencies } from "../api/public/macro-currencies";
 import { createPanelPointsQuery } from "./postgresql/series/queries/panel-points.query";
 import { createSeedReferencesHandler } from "../application/countries/commands/seed-references.handler";
 import { createSeedUsSeriesHandler } from "../application/series/commands/seed-us-series.handler";
@@ -28,17 +29,13 @@ import { BLS_SOURCE } from "../domain/indicators/constants/bls-source";
 import { TREASURY_SOURCE } from "../domain/indicators/constants/treasury-source";
 import { US_PROVIDER } from "../domain/indicators/constants/us-provider";
 import { FRED_SOURCE } from "../domain/indicators/constants/fred-source";
-import type { MacroTerminal } from "../api/public/macro-terminal";
 import { createLatestPointsQuery } from "./postgresql/series/queries/latest-points.query";
 import { createDrizzleUnitOfWork } from "@/platform/persistence/drizzle-unit-of-work";
-import type { MacroCatalog } from "../api/public/macro-catalog";
 import type { CountrySource } from "../application/common/contracts/outbound/country-source";
 import { createCountryRepository } from "./postgresql/countries/repositories/country-repository";
 import { createIndicatorRepository } from "./postgresql/indicators/repositories/indicator-repository";
 import type { Clock } from "@/shared-kernel/application/contracts/outbound/clock";
 import type { Database } from "@/platform/persistence/supabase/supabase.connection";
-import type { MacroData } from "../api/public/macro-data";
-import type { MacroJobs } from "../api/public/macro-jobs";
 import { createMacroModule } from "../api/public/macro.module";
 import type { MacroDataProviderResolver } from "../application/common/contracts/outbound/macro-data-provider-resolver";
 import { createClaimDueSeriesHandler } from "../application/series/commands/claim-due-series.handler";
@@ -164,6 +161,8 @@ function createMarketHandlers(
     getPolicyStance: createGetPolicyStanceHandler(metricHistories, policyMeetings, clock),
     getStockWeather: createGetStockWeatherHandler(metricHistories, clock),
     getValuation: createGetValuationHandler(metricHistories, clock),
+    getMarketWeather: createGetMarketWeatherHandler(metricHistories, clock),
+    getFxRates: createGetFxRatesHandler(metricHistories, clock),
     getMarketMood: createGetMarketMoodHandler(metricHistories, industryReturns, clock),
     getRecentChanges: createGetRecentChangesHandler(
       metricHistories,
@@ -190,7 +189,7 @@ export function composeMacroModule(
     readonly releaseHistory?: ReleaseHistorySource | undefined;
   },
   clock: Clock,
-): MacroData & MacroTerminal & MacroStocks & MacroCurrencies & MacroJobs & MacroCatalog {
+): MacroApi {
   const { resolve } = sources;
   const countries = createListCountriesQuery(db);
   const indicators = createListIndicatorsQuery(db);

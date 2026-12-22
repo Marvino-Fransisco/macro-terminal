@@ -2,9 +2,7 @@
   "version": "8",
   "dialect": "postgres",
   "id": "fd1f8061-645a-496f-bc65-7c1805bdab22",
-  "prevIds": [
-    "b4e0d395-17dc-4dd7-8f6f-cac27459a580"
-  ],
+  "prevIds": ["b4e0d395-17dc-4dd7-8f6f-cac27459a580"],
   "ddl": [
     {
       "name": "identity",
@@ -15,9 +13,7 @@
       "entityType": "schemas"
     },
     {
-      "values": [
-        "google"
-      ],
+      "values": ["google"],
       "name": "auth_provider",
       "entityType": "enums",
       "schema": "identity"
@@ -41,24 +37,13 @@
       "schema": "macro"
     },
     {
-      "values": [
-        "daily",
-        "weekly",
-        "monthly",
-        "quarterly",
-        "annual",
-        "irregular"
-      ],
+      "values": ["daily", "weekly", "monthly", "quarterly", "annual", "irregular"],
       "name": "macro_frequency",
       "entityType": "enums",
       "schema": "macro"
     },
     {
-      "values": [
-        "running",
-        "succeeded",
-        "failed"
-      ],
+      "values": ["running", "succeeded", "failed"],
       "name": "ingestion_status",
       "entityType": "enums",
       "schema": "macro"
@@ -83,12 +68,7 @@
       "schema": "macro"
     },
     {
-      "values": [
-        "sa",
-        "nsa",
-        "saar",
-        "unknown"
-      ],
+      "values": ["sa", "nsa", "saar", "unknown"],
       "name": "macro_adjustment",
       "entityType": "enums",
       "schema": "macro"
@@ -1552,14 +1532,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "identity",
       "tableTo": "users",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "user_credentials_user_id_users_id_fkey",
@@ -1569,14 +1545,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "identity",
       "tableTo": "users",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "user_identities_user_id_users_id_fkey",
@@ -1586,14 +1558,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "country_id"
-      ],
+      "columns": ["country_id"],
       "schemaTo": "macro",
       "tableTo": "countries",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "macro_feature_jobs_country_id_countries_id_fkey",
@@ -1603,14 +1571,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "series_id"
-      ],
+      "columns": ["series_id"],
       "schemaTo": "macro",
       "tableTo": "series",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "ingestion_runs_series_id_series_id_fkey",
@@ -1620,14 +1584,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "country_id"
-      ],
+      "columns": ["country_id"],
       "schemaTo": "macro",
       "tableTo": "countries",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "feature_observations_country_id_countries_id_fkey",
@@ -1637,14 +1597,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "series_id"
-      ],
+      "columns": ["series_id"],
       "schemaTo": "macro",
       "tableTo": "series",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "observations_series_id_series_id_fkey",
@@ -1654,14 +1610,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "indicator_id"
-      ],
+      "columns": ["indicator_id"],
       "schemaTo": "macro",
       "tableTo": "indicators",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "series_indicator_id_indicators_id_fkey",
@@ -1671,14 +1623,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "country_id"
-      ],
+      "columns": ["country_id"],
       "schemaTo": "macro",
       "tableTo": "countries",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "series_country_id_countries_id_fkey",
@@ -1687,11 +1635,7 @@
       "table": "series"
     },
     {
-      "columns": [
-        "country_id",
-        "feature_code",
-        "period_date"
-      ],
+      "columns": ["country_id", "feature_code", "period_date"],
       "nameExplicit": false,
       "name": "feature_observations_pkey",
       "entityType": "pks",
@@ -1699,11 +1643,7 @@
       "table": "feature_observations"
     },
     {
-      "columns": [
-        "series_id",
-        "period_date",
-        "realtime_start"
-      ],
+      "columns": ["series_id", "period_date", "realtime_start"],
       "nameExplicit": false,
       "name": "observations_pkey",
       "entityType": "pks",
@@ -1711,9 +1651,7 @@
       "table": "observations"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "user_credentials_pkey",
       "schema": "identity",
@@ -1721,9 +1659,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "user_identities_pkey",
       "schema": "identity",
@@ -1731,9 +1667,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "users_pkey",
       "schema": "identity",
@@ -1741,9 +1675,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "country_id"
-      ],
+      "columns": ["country_id"],
       "nameExplicit": false,
       "name": "macro_feature_jobs_pkey",
       "schema": "macro",
@@ -1751,9 +1683,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "ingestion_runs_pkey",
       "schema": "macro",
@@ -1761,9 +1691,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "countries_pkey",
       "schema": "macro",
@@ -1771,9 +1699,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "indicators_pkey",
       "schema": "macro",
@@ -1781,9 +1707,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "release_events_pkey",
       "schema": "macro",
@@ -1791,9 +1715,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "series_pkey",
       "schema": "macro",
@@ -1802,10 +1724,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "user_id",
-        "provider"
-      ],
+      "columns": ["user_id", "provider"],
       "nullsNotDistinct": false,
       "name": "user_identities_user_id_provider_unique",
       "entityType": "uniques",
@@ -1814,11 +1733,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "provider",
-        "release_id",
-        "scheduled_date"
-      ],
+      "columns": ["provider", "release_id", "scheduled_date"],
       "nullsNotDistinct": false,
       "name": "release_events_provider_release_id_scheduled_date_unique",
       "entityType": "uniques",
@@ -1827,10 +1742,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "provider",
-        "provider_series_id"
-      ],
+      "columns": ["provider", "provider_series_id"],
       "nullsNotDistinct": false,
       "name": "series_provider_provider_series_id_unique",
       "entityType": "uniques",
@@ -1839,11 +1751,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "indicator_id",
-        "country_id",
-        "provider"
-      ],
+      "columns": ["indicator_id", "country_id", "provider"],
       "nullsNotDistinct": false,
       "name": "series_indicator_id_country_id_provider_unique",
       "entityType": "uniques",
@@ -1852,9 +1760,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "username"
-      ],
+      "columns": ["username"],
       "nullsNotDistinct": false,
       "name": "users_username_key",
       "schema": "identity",
@@ -1863,9 +1769,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "email"
-      ],
+      "columns": ["email"],
       "nullsNotDistinct": false,
       "name": "users_email_key",
       "schema": "identity",
@@ -1874,9 +1778,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "iso3"
-      ],
+      "columns": ["iso3"],
       "nullsNotDistinct": false,
       "name": "countries_iso3_key",
       "schema": "macro",
@@ -1885,9 +1787,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nullsNotDistinct": false,
       "name": "feature_observations_id_key",
       "schema": "macro",
@@ -1896,9 +1796,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "code"
-      ],
+      "columns": ["code"],
       "nullsNotDistinct": false,
       "name": "indicators_code_key",
       "schema": "macro",
@@ -1907,9 +1805,7 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nullsNotDistinct": false,
       "name": "observations_id_key",
       "schema": "macro",

@@ -1,77 +1,7 @@
-import type { createSeedReferencesHandler } from "../../application/countries/commands/seed-references.handler";
-import type { createSeedUsSeriesHandler } from "../../application/series/commands/seed-us-series.handler";
-import type { createSeedWorldBankSeriesHandler } from "../../application/series/commands/seed-world-bank-series.handler";
-import type { createClaimDueSeriesHandler } from "../../application/series/commands/claim-due-series.handler";
-import type { createCompareSeriesHandler } from "../../application/series/queries/compare-series.handler";
-import type { createComputeFeaturesHandler } from "../../application/feature-observations/commands/compute-features.handler";
-import type { createGetCalendarHandler } from "../../application/release-events/queries/get-calendar.handler";
-import type { createGetCoverageHandler } from "../../application/series/queries/get-coverage.handler";
-import type { createGetOverviewHandler } from "../../application/series/queries/get-overview.handler";
-import type { createGetSeriesHandler } from "../../application/series/queries/get-series.handler";
-import type { createImportReleaseEventsHandler } from "../../application/release-events/commands/import-release-events.handler";
-import type { createIngestSeriesHandler } from "../../application/series/commands/ingest-series.handler";
-import type { createListCountriesHandler } from "../../application/countries/queries/list-countries.handler";
-import type { createListIndicatorsHandler } from "../../application/indicators/queries/list-indicators.handler";
-import type { createListPendingFeatureJobsHandler } from "../../application/feature-observations/queries/list-pending-feature-jobs.handler";
-import type { createListProviderFailuresHandler } from "../../application/series/queries/list-provider-failures.handler";
-import type { createGetTerminalHandler } from "../../application/common/queries/get-terminal.handler";
-import type { createGetMetricHistoryHandler } from "../../application/common/queries/get-metric-history.handler";
-import type { createRefreshSeriesHandler } from "../../application/series/commands/refresh-series.handler";
-import type { createGetCurrencyBoardHandler } from "../../application/countries/queries/get-currency-board.handler";
-import type { createGetCurrencyPairHandler } from "../../application/countries/queries/get-currency-pair.handler";
-import type { createGetYieldCurveHandler } from "../../application/series/queries/get-yield-curve.handler";
-import type { createSeedGlobalSeriesHandler } from "../../application/series/commands/seed-global-series.handler";
-import type { createGetIndicatorBoardHandler } from "../../application/indicators/queries/get-indicator-board.handler";
-import type { createGetPolicyStanceHandler } from "../../application/common/queries/get-policy-stance.handler";
-import type { createGetReleaseReactionsHandler } from "../../application/feature-observations/queries/get-release-reactions.handler";
-import type { createGetSectorPlaybookHandler } from "../../application/feature-observations/queries/get-sector-playbook.handler";
-import type { createGetStockWeatherHandler } from "../../application/feature-observations/queries/get-stock-weather.handler";
-import type { createGetValuationHandler } from "../../application/feature-observations/queries/get-valuation.handler";
-import type { createGetMarketMoodHandler } from "../../application/feature-observations/queries/get-market-mood.handler";
-import type { createGetRecentChangesHandler } from "../../application/indicators/queries/get-recent-changes.handler";
-import type { MacroStocks } from "./macro-stocks";
-import type { MacroCurrencies } from "./macro-currencies";
-import type { MacroTerminal } from "./macro-terminal";
-import type { MacroCatalog } from "./macro-catalog";
-import type { MacroData } from "./macro-data";
-import type { MacroJobs } from "./macro-jobs";
+import type { MacroApi } from "./macro-api";
+import type { MacroHandlers } from "../../application/common/contracts/inbound/macro-handlers";
 
-export function createMacroModule(handlers: {
-  readonly listCountries: ReturnType<typeof createListCountriesHandler>;
-  readonly listIndicators: ReturnType<typeof createListIndicatorsHandler>;
-  readonly getSeries: ReturnType<typeof createGetSeriesHandler>;
-  readonly getOverview: ReturnType<typeof createGetOverviewHandler>;
-  readonly compareSeries: ReturnType<typeof createCompareSeriesHandler>;
-  readonly getCalendar: ReturnType<typeof createGetCalendarHandler>;
-  readonly getCoverage: ReturnType<typeof createGetCoverageHandler>;
-  readonly claimDueSeries: ReturnType<typeof createClaimDueSeriesHandler>;
-  readonly ingestSeries: ReturnType<typeof createIngestSeriesHandler>;
-  readonly listPendingFeatureJobs: ReturnType<typeof createListPendingFeatureJobsHandler>;
-  readonly computeFeatures: ReturnType<typeof createComputeFeaturesHandler>;
-  readonly listProviderFailures: ReturnType<typeof createListProviderFailuresHandler>;
-  readonly importReleaseEvents: ReturnType<typeof createImportReleaseEventsHandler>;
-  readonly seedReferences: ReturnType<typeof createSeedReferencesHandler>;
-  readonly seedUsSeries: ReturnType<typeof createSeedUsSeriesHandler>;
-  readonly seedBlsSeries: ReturnType<typeof createSeedUsSeriesHandler>;
-  readonly getTerminal: ReturnType<typeof createGetTerminalHandler>;
-  readonly getMetricHistory: ReturnType<typeof createGetMetricHistoryHandler>;
-  readonly refreshSeries: ReturnType<typeof createRefreshSeriesHandler>;
-  readonly seedWorldBankSeries: ReturnType<typeof createSeedWorldBankSeriesHandler>;
-  readonly seedGlobalSeries: ReturnType<typeof createSeedGlobalSeriesHandler>;
-  readonly seedOecdSeries: ReturnType<typeof createSeedGlobalSeriesHandler>;
-  readonly seedTreasurySeries: ReturnType<typeof createSeedUsSeriesHandler>;
-  readonly getCurrencyBoard: ReturnType<typeof createGetCurrencyBoardHandler>;
-  readonly getCurrencyPair: ReturnType<typeof createGetCurrencyPairHandler>;
-  readonly getYieldCurve: ReturnType<typeof createGetYieldCurveHandler>;
-  readonly getIndicatorBoard: ReturnType<typeof createGetIndicatorBoardHandler>;
-  readonly getPolicyStance: ReturnType<typeof createGetPolicyStanceHandler>;
-  readonly getStockWeather: ReturnType<typeof createGetStockWeatherHandler>;
-  readonly getSectorPlaybook: ReturnType<typeof createGetSectorPlaybookHandler>;
-  readonly getReleaseReactions: ReturnType<typeof createGetReleaseReactionsHandler>;
-  readonly getValuation: ReturnType<typeof createGetValuationHandler>;
-  readonly getMarketMood: ReturnType<typeof createGetMarketMoodHandler>;
-  readonly getRecentChanges: ReturnType<typeof createGetRecentChangesHandler>;
-}): MacroData & MacroTerminal & MacroStocks & MacroCurrencies & MacroJobs & MacroCatalog {
+export function createMacroModule(handlers: MacroHandlers): MacroApi {
   return {
     listCountriesAsync: (signal) => handlers.listCountries.handleAsync(signal),
     listIndicatorsAsync: (category, signal) =>
@@ -107,6 +37,9 @@ export function createMacroModule(handlers: {
     getSectorPlaybookAsync: (signal) => handlers.getSectorPlaybook.handleAsync(signal),
     getReleaseReactionsAsync: (signal) => handlers.getReleaseReactions.handleAsync(signal),
     getValuationAsync: (signal) => handlers.getValuation.handleAsync(signal),
+    getMarketWeatherAsync: (market, signal) =>
+      handlers.getMarketWeather.handleAsync(market, signal),
+    getFxRatesAsync: (signal) => handlers.getFxRates.handleAsync(signal),
     getMarketMoodAsync: (signal) => handlers.getMarketMood.handleAsync(signal),
     getRecentChangesAsync: (days, signal) => handlers.getRecentChanges.handleAsync(days, signal),
     getYieldCurveAsync: (country, signal) => handlers.getYieldCurve.handleAsync(country, signal),
