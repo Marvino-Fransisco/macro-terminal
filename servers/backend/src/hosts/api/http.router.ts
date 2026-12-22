@@ -28,6 +28,8 @@ import type { WorkspaceModule } from "@/modules/workspace/api/public/workspace-m
 import { createCompaniesController } from "@/modules/equity/api/http/controllers/companies.controller";
 import { createEarningsController } from "@/modules/equity/api/http/controllers/earnings.controller";
 import { createFundsController } from "@/modules/equity/api/http/controllers/funds.controller";
+import { createPricesController } from "@/modules/equity/api/http/controllers/prices.controller";
+import { createScreenerController } from "@/modules/equity/api/http/controllers/screener.controller";
 import type { EquityResearch } from "@/modules/equity/api/public/equity-research";
 import { createProfileController } from "@/modules/workspace/api/http/controllers/profile.controller";
 import { createTradesController } from "@/modules/workspace/api/http/controllers/trades.controller";
@@ -73,6 +75,8 @@ export function createHttpRouter({
     .use(createCompaniesController(equity, access))
     .use(createEarningsController(equity, access))
     .use(createFundsController(equity, access))
+    .use(createPricesController(equity, access))
+    .use(createScreenerController(equity, access))
     .use(createNewsController(news, access))
     .use(createPositioningController(positioning, access))
     .use(createProfileController(workspace, access))

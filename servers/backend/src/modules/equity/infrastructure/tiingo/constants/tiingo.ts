@@ -1,0 +1,10 @@
+export const PRICES_PATH = "/tiingo/daily";
+export const PRICES_FILE = "prices";
+export const START_PARAMETER = "startDate";
+export const HISTORY_DAYS = 400;
+export const TOKEN_SCHEME = "Token";
+export const PRICE_INTERVAL_MS = 250;
+export const PRICE_TIMEOUT_MS = 20_000;
+export const PRICE_RETRIES = 0;
+export const PRICES_LIFETIME_MS = 21_600_000;
+export const RETRY_MS = 900_000;

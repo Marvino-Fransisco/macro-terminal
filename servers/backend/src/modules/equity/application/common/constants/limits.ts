@@ -8,3 +8,4 @@ export const HOLDINGS_SHOWN = 30;
 export const EXITS_SHOWN = 15;
 export const MAX_TICKERS = 50;
 export const INSIDER_WINDOW_DAYS = 365;
+export const PERIODS_COMPARED = 2;

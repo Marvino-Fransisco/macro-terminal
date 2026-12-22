@@ -26,7 +26,13 @@ async function mainAsync() {
       positioning: composePositioningModule(ENV.CFTC_API_URL, clock),
       checker: createAccessChecker(ENV),
       workspace,
-      equity: composeEquityModule(ENV.SEC_DATA_URL, ENV.SEC_ARCHIVE_URL, ENV.SEC_USER_AGENT, clock),
+      equity: composeEquityModule(
+        ENV.SEC_DATA_URL,
+        ENV.SEC_ARCHIVE_URL,
+        ENV.SEC_USER_AGENT,
+        clock,
+        ENV.TIINGO_API_KEY ? { url: ENV.TIINGO_URL, key: ENV.TIINGO_API_KEY } : undefined,
+      ),
     }),
   );
 

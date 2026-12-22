@@ -41,6 +41,8 @@ The worker fetches each series when it is due. The **Fetch data** button asks fo
 | `GET /api/v1/equity/companies/AAPL/insider-trades` | What insiders bought and sold |
 | `GET /api/v1/equity/earnings?tickers=AAPL,MSFT` | Last results day and the expected next one |
 | `GET /api/v1/equity/funds` and `/equity/funds/<id>` | Followed funds and their latest holdings |
+| `GET /api/v1/equity/prices?tickers=AAPL,MSFT` | Last close, returns, averages and the 1-year range |
+| `GET /api/v1/equity/screener` | Growth, margins, debt, valuation and price of the built-in companies |
 | `GET` and `PUT /api/v1/workspace/profile` | The caller's watchlist, dashboard tiles, alerts and news choices |
 | `GET` and `POST /api/v1/workspace/trades`, `POST /workspace/trades/<id>/close`, `DELETE /workspace/trades/<id>` | The caller's trade journal |
 | `POST /api/v1/macro/terminal/USA/refresh` | Fetches again |
@@ -70,6 +72,8 @@ Sector returns come from the Kenneth R. French Data Library and Fed meeting date
 ## Company data, valuation and mood
 
 The `equity` module reads the SEC: company figures and filing dates from `data.sec.gov`, which answers any client. The full ticker list, insider reports and fund holdings come from `www.sec.gov`, which asks for a contact in the request. Set `SEC_USER_AGENT` to your app name and an email address to turn them on. Without it, about 40 large companies in `companies.ts` work and insider trades and fund holdings stay empty. The next results day is a guess: the same quarter's day last year plus 52 weeks.
+
+Share prices come from Tiingo as daily closes. Set `TIINGO_API_KEY` to turn them on; without it prices, price alerts, open-trade results and price-based valuation stay empty. The free plan allows about 50 requests an hour and prices are kept for six hours, so the first screener load after a start uses most of an hour's allowance. Price to earnings uses the last fiscal year's earnings per share and is left empty after a share split until the next annual report.
 
 `valuation.ts` and `market-mood.ts` are scored like the Fed reading. Valuation uses the Fed's quarterly accounts for all non-financial companies (`NCBEILQ027S`, `NFCPATAX`), not the S&P 500.
 

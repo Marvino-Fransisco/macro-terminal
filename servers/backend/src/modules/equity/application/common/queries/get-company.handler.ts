@@ -15,14 +15,17 @@ import {
 import type { CompanyDirectory } from "../contracts/outbound/company-directory";
 import type { CompanyFactSource } from "../contracts/outbound/company-fact-source";
 import type { CompanyFilingSource } from "../contracts/outbound/company-filing-source";
+import type { PriceSource } from "../contracts/outbound/price-source";
 import type { CompanyResponse } from "../dtos/response/company.response";
 import { EquityError } from "../errors/equity.error";
 import { toEarningsResponse, toFilingResponse, toPeriodResponses } from "../mappers/company.mapper";
+import { toPriceResponse, toShareValuationResponse } from "../mappers/price.mapper";
 
 export function createGetCompanyHandler(
   directory: CompanyDirectory,
   filingSource: CompanyFilingSource,
   factSource: CompanyFactSource,
+  priceSource: PriceSource | undefined,
   clock: Clock,
 ) {
   return {
@@ -34,10 +37,13 @@ export function createGetCompanyHandler(
         throw new ErrorException(EquityError.companyNotFound).with({ ticker });
       }
 
-      const [company, facts] = await Promise.all([
+      const [company, facts, bars] = await Promise.all([
         filingSource.getFilingsAsync(cik, signal),
         factSource.listFactsAsync(cik, signal),
+        priceSource?.listBarsAsync(ticker, signal).catch(() => undefined),
       ]);
+
+      const years = buildPeriods(facts, STATEMENT_LINES, true);
 
       const since = addDays(clock.now().toISOString().slice(0, DAY_LENGTH), -INSIDER_WINDOW_DAYS);
 
@@ -47,7 +53,7 @@ export function createGetCompanyHandler(
         industry: company.industry,
         exchange: company.exchange,
         fiscalYearEnd: company.fiscalYearEnd,
-        years: toPeriodResponses(buildPeriods(facts, STATEMENT_LINES, true), 1, YEARS_SHOWN),
+        years: toPeriodResponses(years, 1, YEARS_SHOWN),
         quarters: toPeriodResponses(
           buildPeriods(facts, STATEMENT_LINES, false),
           QUARTERS_PER_YEAR,
@@ -61,6 +67,8 @@ export function createGetCompanyHandler(
           .filter(({ form }) => NOTABLE_FORMS.has(form))
           .slice(0, FILINGS_SHOWN)
           .map((filing) => toFilingResponse(cik, filing)),
+        price: toPriceResponse(ticker, bars),
+        valuation: toShareValuationResponse(bars, years.at(-1)),
       };
     },
   };

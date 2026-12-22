@@ -37,6 +37,8 @@ const envSchema = z.object({
     .url({ error: "SEC_ARCHIVE_URL must be a valid URL" })
     .default("https://www.sec.gov"),
   SEC_USER_AGENT: z.string().optional(),
+  TIINGO_URL: z.url({ error: "TIINGO_URL must be a valid URL" }).default("https://api.tiingo.com"),
+  TIINGO_API_KEY: z.string().optional(),
   SUPABASE_URL: z.url({ error: "SUPABASE_URL must be a valid URL" }).optional(),
   LOCAL_ACCESS: z.stringbool().default(false),
   FRED_API_KEY: z.string().optional(),

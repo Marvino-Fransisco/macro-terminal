@@ -1,6 +1,8 @@
 import type { CompanyPeriodResponse } from "./company-period.response";
 import type { EarningsResponse } from "./earnings.response";
 import type { FilingResponse } from "./filing.response";
+import type { PriceResponse } from "./price.response";
+import type { ShareValuationResponse } from "./share-valuation.response";
 
 export type CompanyResponse = {
   readonly ticker: string;
@@ -13,4 +15,6 @@ export type CompanyResponse = {
   readonly earnings: EarningsResponse;
   readonly insiderReports: number;
   readonly filings: readonly FilingResponse[];
+  readonly price: PriceResponse;
+  readonly valuation: ShareValuationResponse;
 };

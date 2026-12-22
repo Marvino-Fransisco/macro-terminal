@@ -10,6 +10,8 @@ export const otherModules = {
       throw new Error("No insider trade is expected in this test");
     },
     listFundsAsync: async () => [],
+    listPricesAsync: async () => ({ isConnected: false, prices: [] }),
+    getScreenerAsync: async () => ({ isConnected: false, rows: [] }),
     getFundHoldingsAsync: async () => {
       throw new Error("No fund is expected in this test");
     },
