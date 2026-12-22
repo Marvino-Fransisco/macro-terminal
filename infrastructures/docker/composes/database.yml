@@ -1,6 +1,6 @@
 services:
   database:
-    image: postgres:18.4-trixie
+    image: postgres:18
     volumes:
       - db_data:/var/lib/postgresql
 
