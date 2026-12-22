@@ -1,0 +1,9 @@
+export const DAY_MS = 86_400_000;
+export const PERCENT = 100;
+export const DAY_LENGTH = 10;
+export const QUARTERS_PER_YEAR = 4;
+export const DAYS_PER_YEAR = 364;
+export const DAYS_PER_QUARTER = 91;
+export const SAME_QUARTER_DAYS = 45;
+export const YEAR_SPAN = { minDays: 330, maxDays: 400 };
+export const QUARTER_SPAN = { minDays: 80, maxDays: 100 };

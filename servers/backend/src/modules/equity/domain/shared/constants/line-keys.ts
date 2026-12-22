@@ -1,0 +1,17 @@
+export const LineKey = {
+  revenue: "revenue",
+  grossProfit: "grossProfit",
+  operatingIncome: "operatingIncome",
+  netIncome: "netIncome",
+  earningsPerShare: "earningsPerShare",
+  operatingCashFlow: "operatingCashFlow",
+  capitalSpending: "capitalSpending",
+  dividends: "dividends",
+  buybacks: "buybacks",
+  shares: "shares",
+  assets: "assets",
+  liabilities: "liabilities",
+  equity: "equity",
+  cash: "cash",
+  debt: "debt",
+} as const;

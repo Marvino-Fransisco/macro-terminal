@@ -1,0 +1,10 @@
+export const YEARS_SHOWN = 10;
+export const QUARTERS_SHOWN = 8;
+export const QUARTERS_READ = 12;
+export const FILINGS_SHOWN = 12;
+export const REPORTS_SHOWN = 8;
+export const INSIDER_REPORTS_READ = 12;
+export const HOLDINGS_SHOWN = 30;
+export const EXITS_SHOWN = 15;
+export const MAX_TICKERS = 50;
+export const INSIDER_WINDOW_DAYS = 365;

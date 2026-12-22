@@ -1,0 +1,26 @@
+export type CompanyPeriodResponse = {
+  readonly start: string | null;
+  readonly end: string;
+  readonly revenue: number | null;
+  readonly grossProfit: number | null;
+  readonly operatingIncome: number | null;
+  readonly netIncome: number | null;
+  readonly earningsPerShare: number | null;
+  readonly operatingCashFlow: number | null;
+  readonly capitalSpending: number | null;
+  readonly freeCashFlow: number | null;
+  readonly dividends: number | null;
+  readonly buybacks: number | null;
+  readonly shares: number | null;
+  readonly assets: number | null;
+  readonly liabilities: number | null;
+  readonly equity: number | null;
+  readonly cash: number | null;
+  readonly debt: number | null;
+  readonly grossMargin: number | null;
+  readonly operatingMargin: number | null;
+  readonly netMargin: number | null;
+  readonly revenueGrowth: number | null;
+  readonly debtToEquity: number | null;
+  readonly returnOnEquity: number | null;
+};
