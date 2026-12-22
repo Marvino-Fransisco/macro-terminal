@@ -29,7 +29,7 @@ import type { createGetSectorPlaybookHandler } from "../../../feature-observatio
 import type { createGetStockWeatherHandler } from "../../../feature-observations/queries/get-stock-weather.handler";
 import type { createGetValuationHandler } from "../../../feature-observations/queries/get-valuation.handler";
 import type { createGetMarketWeatherHandler } from "../../../feature-observations/queries/get-market-weather.handler";
-import type { createGetFxRatesHandler } from "../../../series/queries/get-fx-rates.handler";
+import type { createGetPriceMovesHandler } from "../../../series/queries/get-price-moves.handler";
 import type { createGetMarketMoodHandler } from "../../../feature-observations/queries/get-market-mood.handler";
 import type { createGetRecentChangesHandler } from "../../../indicators/queries/get-recent-changes.handler";
 
@@ -67,7 +67,7 @@ export type MacroHandlers = {
   readonly getReleaseReactions: ReturnType<typeof createGetReleaseReactionsHandler>;
   readonly getValuation: ReturnType<typeof createGetValuationHandler>;
   readonly getMarketWeather: ReturnType<typeof createGetMarketWeatherHandler>;
-  readonly getFxRates: ReturnType<typeof createGetFxRatesHandler>;
+  readonly getPriceMoves: ReturnType<typeof createGetPriceMovesHandler>;
   readonly listAuctions: ReturnType<typeof createListAuctionsHandler>;
   readonly getMarketMood: ReturnType<typeof createGetMarketMoodHandler>;
   readonly getRecentChanges: ReturnType<typeof createGetRecentChangesHandler>;

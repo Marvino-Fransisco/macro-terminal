@@ -1,0 +1,145 @@
+import type { Gauge } from "../../../domain/feature-observations/value-objects/gauge";
+import { HALF_YEAR_WEEKLY_TREND, LEVEL, LONG_TREND, QUARTER_CHANGE } from "./gauge-measures";
+import { MetricCode } from "./metric-codes";
+
+const POINTS = "pts";
+const PERCENT_UNIT = "%";
+
+export const CRYPTO_WEATHER: Gauge = {
+  bands: [
+    {
+      from: null,
+      label: "Headwind",
+      tone: "bad",
+      meaning: "Tight money, rising yields or a falling price are working against bitcoin.",
+    },
+    {
+      from: -40,
+      label: "Slight headwind",
+      tone: "bad",
+      meaning: "More things weigh on it than help it.",
+    },
+    {
+      from: -10,
+      label: "Neutral",
+      tone: "neutral",
+      meaning: "The forces on bitcoin roughly cancel out.",
+    },
+    {
+      from: 10,
+      label: "Slight tailwind",
+      tone: "good",
+      meaning: "More things help it than weigh on it.",
+    },
+    {
+      from: 40,
+      label: "Tailwind",
+      tone: "good",
+      meaning: "Easy money, falling yields or a rising price are working for bitcoin.",
+    },
+  ],
+  parts: [
+    {
+      key: "liquidity",
+      name: "Dollars in the system against the 6-month average",
+      code: MetricCode.netLiquidity,
+      measure: HALF_YEAR_WEEKLY_TREND,
+      unit: PERCENT_UNIT,
+      decimals: 1,
+      weight: 2,
+      high: 2,
+      low: -2,
+      highVote: 1,
+      reasons: {
+        high: "More dollars are looking for a home, which has lifted crypto before",
+        middle: "Liquidity is steady",
+        low: "Dollars are being drained, which has hurt crypto before",
+      },
+    },
+    {
+      key: "real-yield-change",
+      name: "Real yield, 3-month change",
+      code: MetricCode.yieldReal10y,
+      measure: QUARTER_CHANGE,
+      unit: POINTS,
+      decimals: 2,
+      weight: 2,
+      high: 0.25,
+      low: -0.25,
+      highVote: -1,
+      reasons: {
+        high: "Safe bonds pay more, so fewer people reach for crypto",
+        middle: "Real yields are steady",
+        low: "Safe bonds pay less, so more people reach for crypto",
+      },
+    },
+    {
+      key: "dollar-trend",
+      name: "Dollar against its 200-day average",
+      code: MetricCode.dollarIndexDxy,
+      measure: LONG_TREND,
+      unit: PERCENT_UNIT,
+      decimals: 1,
+      weight: 1,
+      high: 2,
+      low: -2,
+      highVote: -1,
+      reasons: {
+        high: "A rising dollar has usually gone with falling crypto",
+        middle: "The dollar is near its average",
+        low: "A falling dollar has usually gone with rising crypto",
+      },
+    },
+    {
+      key: "conditions",
+      name: "Financial conditions (Chicago Fed)",
+      code: MetricCode.financialConditions,
+      measure: LEVEL,
+      unit: "",
+      decimals: 2,
+      weight: 1,
+      high: 0,
+      low: -0.4,
+      highVote: -1,
+      reasons: {
+        high: "Money is tight, which hurts risky assets",
+        middle: "Financial conditions are normal",
+        low: "Money is easy to get, which helps risky assets",
+      },
+    },
+    {
+      key: "tech",
+      name: "Nasdaq against its 200-day average",
+      code: MetricCode.nasdaqComposite,
+      measure: LONG_TREND,
+      unit: PERCENT_UNIT,
+      decimals: 1,
+      weight: 1,
+      high: 5,
+      low: -5,
+      highVote: 1,
+      reasons: {
+        high: "Tech stocks are in an uptrend, and crypto tends to follow",
+        middle: "Tech stocks are near their average",
+        low: "Tech stocks are in a downtrend, and crypto tends to follow",
+      },
+    },
+    {
+      key: "trend",
+      name: "Bitcoin against its 200-day average",
+      code: MetricCode.bitcoin,
+      measure: LONG_TREND,
+      unit: PERCENT_UNIT,
+      decimals: 1,
+      weight: 2,
+      high: 10,
+      low: -10,
+      highVote: 1,
+      reasons: {
+        high: "Bitcoin is in an uptrend",
+        middle: "Bitcoin is near its average",
+        low: "Bitcoin is in a downtrend",
+      },
+    },
+  ],
+};

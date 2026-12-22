@@ -15,7 +15,7 @@ import type { PolicyMeetingSource } from "../application/common/contracts/outbou
 import type { ReleaseHistorySource } from "../application/common/contracts/outbound/release-history-source";
 import { createGetValuationHandler } from "../application/feature-observations/queries/get-valuation.handler";
 import { createGetMarketWeatherHandler } from "../application/feature-observations/queries/get-market-weather.handler";
-import { createGetFxRatesHandler } from "../application/series/queries/get-fx-rates.handler";
+import { createGetPriceMovesHandler } from "../application/series/queries/get-price-moves.handler";
 import { createGetMarketMoodHandler } from "../application/feature-observations/queries/get-market-mood.handler";
 import { createGetRecentChangesHandler } from "../application/indicators/queries/get-recent-changes.handler";
 import { createRecentUpdatesQuery } from "./postgresql/series/queries/recent-updates.query";
@@ -166,7 +166,7 @@ function createMarketHandlers(
     getStockWeather: createGetStockWeatherHandler(metricHistories, clock),
     getValuation: createGetValuationHandler(metricHistories, clock),
     getMarketWeather: createGetMarketWeatherHandler(metricHistories, clock),
-    getFxRates: createGetFxRatesHandler(metricHistories, clock),
+    getPriceMoves: createGetPriceMovesHandler(metricHistories, clock),
     listAuctions: createListAuctionsHandler(auctions),
     getMarketMood: createGetMarketMoodHandler(metricHistories, industryReturns, clock),
     getRecentChanges: createGetRecentChangesHandler(

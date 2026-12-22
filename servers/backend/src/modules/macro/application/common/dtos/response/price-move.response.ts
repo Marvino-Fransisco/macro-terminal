@@ -1,4 +1,4 @@
-export type FxRateResponse = {
+export type PriceMoveResponse = {
   readonly code: string;
   readonly name: string;
   readonly decimals: number;
