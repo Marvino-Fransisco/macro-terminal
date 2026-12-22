@@ -11,7 +11,7 @@ export type Auction = {
   demand: "strong" | "normal" | "weak" | null;
 };
 export type Auctions = { isAvailable: boolean; upcoming: Auction[]; results: Auction[] };
-export type FxRate = {
+export type PriceMove = {
   code: string;
   name: string;
   decimals: number;

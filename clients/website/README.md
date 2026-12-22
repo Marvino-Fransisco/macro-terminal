@@ -52,6 +52,8 @@ Without the two variables the terminal is open, which only works with an API sta
 | `/stocks/earnings` | Results days of the watchlist |
 | `/stocks/funds` | What large funds hold and what they changed |
 | `/bonds` | Whether conditions help or hurt Treasury prices, with coming auctions and their results |
+| `/commodities` | Whether demand and the dollar help or hurt oil, with energy prices |
+| `/crypto` | Whether money conditions help or hurt bitcoin, with coin prices |
 | `/gold` | Whether rates, the dollar and fear help or hurt gold, with the price chart |
 | `/dollar` | The same for the dollar, with daily exchange rates |
 | `/stocks/screener` | Filter the built-in companies by growth, profit, valuation and trend |

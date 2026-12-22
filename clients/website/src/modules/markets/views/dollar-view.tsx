@@ -1,10 +1,10 @@
 import { TradingViewWidget } from "@/components/shared/trading-view-widget";
 import { GaugeCard } from "@/modules/macro";
-import { getFxRates, getMarketWeather } from "../api/get-market-weather";
-import { FxRateTable } from "../components/fx-rate-table";
+import { getMarketWeather, getPriceMoves } from "../api/get-market-weather";
+import { PriceMoveTable } from "../components/price-move-table";
 
 export async function DollarView() {
-  const [gauge, rates] = await Promise.all([getMarketWeather("dollar"), getFxRates().catch(() => [])]);
+  const [gauge, rates] = await Promise.all([getMarketWeather("dollar"), getPriceMoves("fx")]);
 
   return (
     <div className="flex flex-col gap-8">
@@ -28,7 +28,7 @@ export async function DollarView() {
               Daily rates published by the Fed. EUR/USD up means a weaker dollar; USD/JPY up means a stronger one.
             </p>
           </div>
-          <FxRateTable rates={rates} />
+          <PriceMoveTable label="Exchange rates" heading="Rate" rates={rates} />
         </section>
       )}
       <section className="flex flex-col gap-3">

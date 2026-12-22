@@ -4,16 +4,16 @@ import { TableCell } from "bokman-ui/table-cell";
 import { TableHead } from "bokman-ui/table-head";
 import { TableRow } from "bokman-ui/table-row";
 import { formatChange } from "@/modules/prices";
-import type { FxRate } from "../api/types";
+import type { PriceMove } from "../api/types";
 
-type FxRateTableProps = { rates: FxRate[] };
+type PriceMoveTableProps = { label: string; heading: string; rates: PriceMove[] };
 
-export function FxRateTable({ rates }: FxRateTableProps) {
+export function PriceMoveTable({ label, heading, rates }: PriceMoveTableProps) {
   return (
-    <Table aria-label="Exchange rates">
+    <Table aria-label={label}>
       <thead>
         <TableRow>
-          <TableHead>Rate</TableHead>
+          <TableHead>{heading}</TableHead>
           <TableHead>Last</TableHead>
           <TableHead>Day</TableHead>
           <TableHead>1 month</TableHead>
@@ -30,7 +30,12 @@ export function FxRateTable({ rates }: FxRateTableProps) {
               <p className="text-xs text-muted-foreground">{rate.periodDate ?? "No data"}</p>
             </TableCell>
             <TableCell className="whitespace-nowrap tabular-nums">
-              {rate.value === null ? "–" : rate.value.toFixed(rate.decimals)}
+              {rate.value === null
+                ? "–"
+                : rate.value.toLocaleString("en-US", {
+                    minimumFractionDigits: rate.decimals,
+                    maximumFractionDigits: rate.decimals,
+                  })}
             </TableCell>
             <TableCell className="whitespace-nowrap tabular-nums">{formatChange(rate.dayChange)}</TableCell>
             <TableCell className="whitespace-nowrap tabular-nums">{formatChange(rate.monthChange)}</TableCell>

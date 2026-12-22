@@ -6,6 +6,8 @@ const PRIVATE_PATHS = [
   "/positioning",
   "/gold",
   "/bonds",
+  "/commodities",
+  "/crypto",
   "/dollar",
   "/stocks",
   "/markets",

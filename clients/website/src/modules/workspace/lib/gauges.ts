@@ -8,4 +8,6 @@ export const GAUGES = [
   { key: "gold", name: "Gold weather", href: "/gold", path: "/macro/market-weather/gold", isNested: false },
   { key: "dollar", name: "Dollar weather", href: "/dollar", path: "/macro/market-weather/dollar", isNested: false },
   { key: "bonds", name: "Bond weather", href: "/bonds", path: "/macro/market-weather/bonds", isNested: false },
+  { key: "oil", name: "Oil weather", href: "/commodities", path: "/macro/market-weather/oil", isNested: false },
+  { key: "crypto", name: "Crypto weather", href: "/crypto", path: "/macro/market-weather/crypto", isNested: false },
 ] as const;
