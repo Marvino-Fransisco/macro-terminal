@@ -51,6 +51,8 @@ Without the two variables the terminal is open, which only works with an API sta
 | `/stocks/company?ticker=AAPL` | A company's figures, results days, insider trades and filings |
 | `/stocks/earnings` | Results days of the watchlist |
 | `/stocks/funds` | What large funds hold and what they changed |
+| `/stocks/screener` | Filter the built-in companies by growth, profit, valuation and trend |
+| `/stocks/position-size` | Shares to trade for a chosen risk, entry and stop |
 | `/currencies` | Currency strength, widest gaps and interest rate gaps |
 | `/currencies/compare?base=USA&quote=DEU` | Any two countries side by side, with a TradingView chart |
 | `/central-banks` | Policy rates and their direction |

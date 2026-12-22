@@ -31,4 +31,14 @@ export function summarizeTrades(trades: Trade[], labelOf: (trade: Trade) => stri
   return [...groups.entries()].map(([label, returns]) => summarize(label, returns));
 }
 
+export function openReturn({ side, entryPrice }: Trade, price: number | null | undefined): number | null {
+  if (price === null || price === undefined || entryPrice <= 0) {
+    return null;
+  }
+
+  const move = (PERCENT * (price - entryPrice)) / entryPrice;
+
+  return side === "long" ? move : -move;
+}
+
 export const formatReturn = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(2)}%`;

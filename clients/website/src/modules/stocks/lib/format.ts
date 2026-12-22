@@ -15,6 +15,7 @@ const OUTCOMES: Record<string, string> = {
 
 export const outcomeLabel = (outcome: string) => OUTCOMES[outcome] ?? outcome;
 
+const TRILLION = 1_000_000_000_000;
 const BILLION = 1_000_000_000;
 const MILLION = 1_000_000;
 const DAY_MS = 86_400_000;
@@ -28,6 +29,10 @@ export function formatMoney(value: number | null): string {
   const size = Math.abs(value);
   const sign = value < 0 ? "-" : "";
 
+  if (size >= TRILLION) {
+    return `${sign}$${(size / TRILLION).toFixed(2)} tn`;
+  }
+
   if (size >= BILLION) {
     return `${sign}$${(size / BILLION).toFixed(1)} bn`;
   }
@@ -38,6 +43,7 @@ export function formatMoney(value: number | null): string {
 }
 
 export const formatShare = (value: number | null) => (value === null ? "–" : `${value.toFixed(1)}%`);
+export const formatMultiple = (value: number | null) => (value === null ? "–" : `${value.toFixed(1)}×`);
 export const formatCount = (value: number) => value.toLocaleString("en-US", { maximumFractionDigits: 0 });
 export const companyPath = (ticker: string) => `/stocks/company?${new URLSearchParams({ ticker }).toString()}`;
 

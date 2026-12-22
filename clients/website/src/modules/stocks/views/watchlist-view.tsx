@@ -1,8 +1,10 @@
 import { EmptyState } from "bokman-ui/empty-state";
 import { TradingViewWidget } from "@/components/shared/trading-view-widget";
+import { getPrices, PriceNotice } from "@/modules/prices";
 import { ActionButton, ActionError, addTicker, getProfile, PinButton, removeTicker } from "@/modules/workspace";
 import { getEarnings } from "../api/get-equity";
 import { EarningsTable } from "../components/earnings-table";
+import { PriceTable } from "../components/price-table";
 import { TickerForm } from "../components/ticker-form";
 import { chartSymbol } from "../lib/format";
 
@@ -12,7 +14,11 @@ type WatchlistViewProps = { error?: string | undefined };
 
 export async function WatchlistView({ error }: WatchlistViewProps) {
   const { watchlist, pins } = await getProfile();
-  const earnings = await getEarnings(watchlist).catch(() => []);
+
+  const [earnings, { isConnected, prices }] = await Promise.all([
+    getEarnings(watchlist).catch(() => []),
+    getPrices(watchlist),
+  ]);
 
   const rows = watchlist.map(
     (ticker) =>
@@ -50,6 +56,8 @@ export async function WatchlistView({ error }: WatchlistViewProps) {
             }}
             className="h-[28rem]"
           />
+          <PriceNotice isConnected={isConnected} />
+          {prices.length > 0 && <PriceTable prices={prices} />}
           <EarningsTable
             rows={rows}
             actions={(ticker) => (

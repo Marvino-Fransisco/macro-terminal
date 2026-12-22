@@ -4,15 +4,19 @@ import { Input } from "bokman-ui/input";
 import { TableCell } from "bokman-ui/table-cell";
 import { TableRow } from "bokman-ui/table-row";
 import { closeTrade, deleteTrade } from "../api/actions";
+import { formatPrice, type Price } from "@/modules/prices";
 import type { Trade } from "../api/types";
-import { formatReturn } from "../lib/journal";
+import { formatReturn, openReturn } from "../lib/journal";
 import { ActionButton } from "./action-button";
 
-type TradeRowProps = { trade: Trade; back: string; today: string };
+type TradeRowProps = { trade: Trade; back: string; today: string; price?: Price | undefined };
 
-export function TradeRow({ trade, back, today }: TradeRowProps) {
+export function TradeRow({ trade, back, today, price }: TradeRowProps) {
   const { id, symbol, side, quantity, entryPrice, enteredOn, exitPrice, exitedOn, note, conditions, returnPercent } =
     trade;
+
+  const last = price?.price ?? null;
+  const running = returnPercent === null ? openReturn(trade, last) : null;
 
   return (
     <TableRow>
@@ -55,7 +59,14 @@ export function TradeRow({ trade, back, today }: TradeRowProps) {
       </TableCell>
       <TableCell className="whitespace-nowrap tabular-nums">
         {returnPercent === null ? (
-          <Badge>Open</Badge>
+          <>
+            <Badge>{running === null ? "Open" : `Open ${formatReturn(running)}`}</Badge>
+            {price && last !== null && (
+              <p className="text-xs text-muted-foreground">
+                {formatPrice(last)} on {price.day}
+              </p>
+            )}
+          </>
         ) : (
           <Badge variant={returnPercent > 0 ? "success" : "destructive"}>{formatReturn(returnPercent)}</Badge>
         )}

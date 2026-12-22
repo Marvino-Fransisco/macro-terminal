@@ -2,7 +2,9 @@ import { EmptyState } from "bokman-ui/empty-state";
 import { TradingViewWidget } from "@/components/shared/trading-view-widget";
 import { ActionButton, ActionError, addTicker, getProfile, PinButton, removeTicker } from "@/modules/workspace";
 import { getCompany, getInsiderTrades } from "../api/get-equity";
+import { PriceNotice } from "@/modules/prices";
 import { CompanyFacts } from "../components/company-facts";
+import { CompanyValuation } from "../components/company-valuation";
 import { FilingList } from "../components/filing-list";
 import { InsiderSection } from "../components/insider-section";
 import { PeriodTable } from "../components/period-table";
@@ -68,6 +70,7 @@ export async function CompanyView({ ticker, error }: CompanyViewProps) {
       </div>
       <ActionError error={error} />
       <CompanyFacts company={company} />
+      {company.price.isAvailable ? <CompanyValuation company={company} /> : <PriceNotice isConnected={false} />}
       <TradingViewWidget
         name="advanced-chart"
         label={`${company.ticker} price chart`}

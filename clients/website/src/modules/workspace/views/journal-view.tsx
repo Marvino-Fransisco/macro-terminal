@@ -3,6 +3,7 @@ import { Table } from "bokman-ui/table";
 import { TableBody } from "bokman-ui/table-body";
 import { TableHead } from "bokman-ui/table-head";
 import { TableRow } from "bokman-ui/table-row";
+import { getPrices, PriceNotice } from "@/modules/prices";
 import { getTrades } from "../api/get-trades";
 import { ActionError } from "../components/action-error";
 import { StatsTable } from "../components/stats-table";
@@ -17,6 +18,8 @@ type JournalViewProps = { error?: string | undefined };
 
 export async function JournalView({ error }: JournalViewProps) {
   const trades = await getTrades();
+  const open = [...new Set(trades.filter(({ exitPrice }) => exitPrice === null).map(({ symbol }) => symbol))];
+  const { isConnected, prices } = await getPrices(open);
   const today = new Date().toISOString().slice(0, DAY_LENGTH);
   const overall = summarizeTrades(trades, () => "All closed trades");
   const byWeather = summarizeTrades(trades, ({ conditions }) => conditions?.weatherLabel);
@@ -33,6 +36,7 @@ export async function JournalView({ error }: JournalViewProps) {
       </div>
       <ActionError error={error} />
       <TradeForm back={BACK} today={today} />
+      {open.length > 0 && <PriceNotice isConnected={isConnected} />}
       {overall.length > 0 && (
         <section className="grid gap-6 xl:grid-cols-2">
           <div className="flex flex-col gap-3">
@@ -60,7 +64,13 @@ export async function JournalView({ error }: JournalViewProps) {
           </thead>
           <TableBody>
             {trades.map((trade) => (
-              <TradeRow key={trade.id} trade={trade} back={BACK} today={today} />
+              <TradeRow
+                key={trade.id}
+                trade={trade}
+                back={BACK}
+                today={today}
+                price={prices.find(({ ticker }) => ticker === trade.symbol)}
+              />
             ))}
           </TableBody>
         </Table>
@@ -68,8 +78,8 @@ export async function JournalView({ error }: JournalViewProps) {
         <EmptyState title="No trades yet" description="Log your first trade with the form above." />
       )}
       <p className="text-xs text-muted-foreground">
-        Results are the price change from entry to exit, before fees and dividends. A few trades prove nothing: look for
-        patterns only after many.
+        Results are the price change from entry to exit, before fees and dividends. An open trade shows its result at
+        the last daily close. A few trades prove nothing: look for patterns only after many.
       </p>
     </div>
   );

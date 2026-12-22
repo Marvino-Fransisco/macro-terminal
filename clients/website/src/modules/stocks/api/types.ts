@@ -1,4 +1,5 @@
 import type { Gauge } from "@/modules/macro";
+import type { Price } from "@/modules/prices";
 
 export type Sector = { code: string; name: string; examples: string; excess: number; beatShare: number };
 export type RegimePlaybook = {
@@ -86,7 +87,29 @@ export type Company = {
   earnings: Earnings;
   insiderReports: number;
   filings: Filing[];
+  price: Price;
+  valuation: ShareValuation;
 };
+export type ShareValuation = {
+  isPriced: boolean;
+  yearEnd: string | null;
+  marketValue: number | null;
+  priceToEarnings: number | null;
+  priceToSales: number | null;
+  cashFlowYield: number | null;
+};
+export type ScreenerRow = {
+  ticker: string;
+  yearEnd: string | null;
+  revenueGrowth: number | null;
+  grossMargin: number | null;
+  netMargin: number | null;
+  returnOnEquity: number | null;
+  debtToEquity: number | null;
+  valuation: ShareValuation;
+  price: Price;
+};
+export type Screener = { isConnected: boolean; rows: ScreenerRow[] };
 export type InsiderTrade = {
   filedOn: string;
   tradedOn: string;
