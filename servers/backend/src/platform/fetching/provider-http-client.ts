@@ -43,6 +43,7 @@ export function createProviderHttpClient(options: HttpClientOptions = {}) {
   const clock = options.clock ?? createSystemClock();
   const interval = options.minIntervalMs ?? DEFAULT_INTERVAL_MS;
   const retries = options.retries ?? DEFAULT_RETRIES;
+  const headers = { ...REQUEST_HEADERS, ...options.headers };
   const currentMs = () => clock.now().getTime();
   let tail: Promise<unknown> = Promise.resolve();
   let lastRequest = 0;
@@ -53,7 +54,7 @@ export function createProviderHttpClient(options: HttpClientOptions = {}) {
 
     try {
       return await request(url, {
-        headers: REQUEST_HEADERS,
+        headers,
         signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
       });
     } catch {
@@ -61,11 +62,15 @@ export function createProviderHttpClient(options: HttpClientOptions = {}) {
     }
   }
 
-  async function sendWithRetriesAsync(url: URL, attempt = 0): Promise<unknown> {
+  async function sendWithRetriesAsync<T>(
+    url: URL,
+    readAsync: (response: Response, host: string) => Promise<T>,
+    attempt = 0,
+  ): Promise<T> {
     const response = await sendAsync(url);
 
     if (response?.ok) {
-      return readJsonAsync(response, url.hostname);
+      return readAsync(response, url.hostname);
     }
 
     await response?.body?.cancel();
@@ -82,21 +87,33 @@ export function createProviderHttpClient(options: HttpClientOptions = {}) {
       Math.max(SECOND_MS * BACKOFF_BASE ** attempt, retryAfterMs(response, currentMs())),
     );
 
-    return sendWithRetriesAsync(url, attempt + 1);
+    return sendWithRetriesAsync(url, readAsync, attempt + 1);
+  }
+
+  async function enqueueAsync<T>(
+    url: URL,
+    readAsync: (response: Response, host: string) => Promise<T>,
+  ): Promise<T> {
+    const operation = tail.then(() => sendWithRetriesAsync(url, readAsync));
+
+    tail = operation.catch(() => undefined);
+
+    return operation;
   }
 
   return {
-    async jsonAsync(url: URL): Promise<unknown> {
-      const operation = tail.then(() => sendWithRetriesAsync(url));
-
-      tail = operation.catch(() => undefined);
-
-      return operation;
-    },
+    jsonAsync: (url: URL): Promise<unknown> => enqueueAsync(url, readJsonAsync),
+    textAsync: (url: URL): Promise<string> =>
+      enqueueAsync(url, async (response) => response.text()),
+    bytesAsync: (url: URL): Promise<Uint8Array> =>
+      enqueueAsync(url, async (response) => new Uint8Array(await response.arrayBuffer())),
   };
 }
 
-export type ProviderHttpClient = ReturnType<typeof createProviderHttpClient>;
+export type ProviderHttpClient = Pick<ReturnType<typeof createProviderHttpClient>, "jsonAsync">;
+export type ProviderTextClient = Pick<ReturnType<typeof createProviderHttpClient>, "textAsync">;
+
+export type ProviderBytesClient = Pick<ReturnType<typeof createProviderHttpClient>, "bytesAsync">;
 
 export function parseProviderNumber(value: string | number | null | undefined): number | undefined {
   const text = String(value ?? "").trim();

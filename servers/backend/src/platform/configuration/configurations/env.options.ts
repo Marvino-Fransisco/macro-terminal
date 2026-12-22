@@ -15,6 +15,29 @@ const envSchema = z.object({
   BLS_API_URL: z
     .url({ error: "BLS_API_URL must be a valid URL" })
     .default("https://api.bls.gov/publicAPI/v2"),
+  BIS_API_URL: z
+    .url({ error: "BIS_API_URL must be a valid URL" })
+    .default("https://stats.bis.org/api/v2"),
+  TREASURY_API_URL: z
+    .url({ error: "TREASURY_API_URL must be a valid URL" })
+    .default("https://home.treasury.gov/resource-center/data-chart-center/interest-rates"),
+  CFTC_API_URL: z
+    .url({ error: "CFTC_API_URL must be a valid URL" })
+    .default("https://publicreporting.cftc.gov"),
+  FEDERAL_RESERVE_URL: z
+    .url({ error: "FEDERAL_RESERVE_URL must be a valid URL" })
+    .default("https://www.federalreserve.gov"),
+  KEN_FRENCH_URL: z
+    .url({ error: "KEN_FRENCH_URL must be a valid URL" })
+    .default("https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp"),
+  SEC_DATA_URL: z
+    .url({ error: "SEC_DATA_URL must be a valid URL" })
+    .default("https://data.sec.gov"),
+  SEC_ARCHIVE_URL: z
+    .url({ error: "SEC_ARCHIVE_URL must be a valid URL" })
+    .default("https://www.sec.gov"),
+  SEC_USER_AGENT: z.string().optional(),
+  SUPABASE_URL: z.url({ error: "SUPABASE_URL must be a valid URL" }).optional(),
   LOCAL_ACCESS: z.stringbool().default(false),
   FRED_API_KEY: z.string().optional(),
   BLS_API_KEY: z.string().optional(),
