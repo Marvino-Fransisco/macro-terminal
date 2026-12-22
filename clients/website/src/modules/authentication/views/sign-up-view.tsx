@@ -1,7 +1,11 @@
-import Link from "next/link";
-import { EmailEntry } from "../components/email-entry";
+import { signUp } from "../api/actions";
+import { AuthForm } from "../components/auth-form";
+import { EmailField } from "../components/email-field";
 import { FormHeader } from "../components/form-header";
+import { GoogleForm } from "../components/google-form";
 import { MainWrapper } from "../components/main-wrapper";
+import { PasswordField } from "../components/password-field";
+import { TextLink } from "../components/text-link";
 
 export function SignUpView() {
   return (
@@ -9,15 +13,16 @@ export function SignUpView() {
       <FormHeader>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Create your free account</h1>
         <p className="leading-relaxed text-muted">
-          Track economic signals and explore how new data could change the outlook.
+          Compare economies, follow central banks and see what supports each currency.
         </p>
       </FormHeader>
-      <EmailEntry />
+      <GoogleForm />
+      <AuthForm action={signUp} submit="Create account">
+        <EmailField />
+        <PasswordField isNew />
+      </AuthForm>
       <p className="border-t pt-5 text-muted">
-        Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-primary underline-offset-4 hover:underline">
-          Log in
-        </Link>
+        Already have an account? <TextLink href="/login">Log in</TextLink>
       </p>
     </MainWrapper>
   );
