@@ -4,16 +4,31 @@ import { createSupabaseConnectionAsync } from "@/platform/persistence/supabase/s
 import { composeMacroModule } from "@/modules/macro/infrastructure/macro.registration";
 import { createProviders } from "../providers";
 import { LOOPBACK_ADDRESS } from "@/platform/http/constants/loopback";
-import { createLocalAccessChecker } from "@/platform/http/local-access-checker";
-import { createDenyAllAccessChecker } from "@/platform/http/deny-all-access-checker";
+import { composeNewsModule } from "@/modules/news/infrastructure/news.registration";
+import { composePositioningModule } from "@/modules/positioning/infrastructure/positioning.registration";
+import { composeEquityModule } from "@/modules/equity/infrastructure/equity.registration";
+import { createAccessChecker } from "./access-checker";
 import { createSystemClock } from "@/platform/time/system-clock";
 import { createHttpRouter } from "./http.router";
+import { composeWorkspaceModule } from "@/modules/workspace/infrastructure/workspace.registration";
 
 async function mainAsync() {
   const db = await createSupabaseConnectionAsync();
-  const macro = composeMacroModule(db, createProviders(ENV), createSystemClock());
-  const checker = ENV.LOCAL_ACCESS ? createLocalAccessChecker() : createDenyAllAccessChecker();
-  const app = new Elysia().use(createHttpRouter({ prefix: ENV.API_PREFIX, macro, checker }));
+  const clock = createSystemClock();
+
+  const workspace = composeWorkspaceModule(db, clock);
+
+  const app = new Elysia().use(
+    createHttpRouter({
+      prefix: ENV.API_PREFIX,
+      macro: composeMacroModule(db, createProviders(ENV, clock), clock),
+      news: composeNewsModule(clock),
+      positioning: composePositioningModule(ENV.CFTC_API_URL, clock),
+      checker: createAccessChecker(ENV),
+      workspace,
+      equity: composeEquityModule(ENV.SEC_DATA_URL, ENV.SEC_ARCHIVE_URL, ENV.SEC_USER_AGENT, clock),
+    }),
+  );
 
   try {
     app.listen(ENV.LOCAL_ACCESS ? { port: ENV.PORT, hostname: LOOPBACK_ADDRESS } : ENV.PORT);

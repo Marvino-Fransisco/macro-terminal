@@ -13,7 +13,7 @@ const STOP_SIGNALS = ["SIGTERM", "SIGINT"] as const;
 async function mainAsync() {
   const db = await createSupabaseConnectionAsync();
   const clock = createSystemClock();
-  const jobs = composeMacroModule(db, createProviders(ENV), clock);
+  const jobs = composeMacroModule(db, createProviders(ENV, clock), clock);
   const tick = createIngestWorker(jobs);
   const features = createFeatureWorker(jobs);
   const alerts = createProviderAlertWorker(jobs);

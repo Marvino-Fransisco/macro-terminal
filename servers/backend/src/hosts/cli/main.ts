@@ -4,7 +4,16 @@ import { createSupabaseConnectionAsync } from "@/platform/persistence/supabase/s
 import { createSystemClock } from "@/platform/time/system-clock";
 import { createProviders } from "../providers";
 import { backfillAsync, calendarAsync, coverageAsync } from "./commands/operate";
-import { seedAsync, seedBlsAsync, seedFredAsync, seedWorldBankAsync } from "./commands/seed";
+import {
+  seedAllAsync,
+  seedAsync,
+  seedBlsAsync,
+  seedFredAsync,
+  seedGlobalAsync,
+  seedOecdAsync,
+  seedTreasuryAsync,
+  seedWorldBankAsync,
+} from "./commands/seed";
 import { validateFredAsync, validateWorldBankAsync } from "./commands/validate";
 import type { CliContext, CliProviders } from "./context";
 
@@ -21,6 +30,10 @@ const DATABASE: Readonly<
   seed: seedAsync,
   "seed-fred": seedFredAsync,
   "seed-bls": seedBlsAsync,
+  "seed-all": seedAllAsync,
+  "seed-global": seedGlobalAsync,
+  "seed-oecd": seedOecdAsync,
+  "seed-treasury": seedTreasuryAsync,
   "seed-worldbank": seedWorldBankAsync,
   backfill: backfillAsync,
   calendar: calendarAsync,
@@ -28,7 +41,8 @@ const DATABASE: Readonly<
 };
 
 async function mainAsync([command = "", ...args]: readonly string[]) {
-  const providers = { ...createProviders(ENV), clock: createSystemClock() };
+  const clock = createSystemClock();
+  const providers = { ...createProviders(ENV, clock), clock };
   const offline = OFFLINE[command];
 
   if (offline) {
