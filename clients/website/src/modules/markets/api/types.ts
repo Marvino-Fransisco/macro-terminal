@@ -1,3 +1,16 @@
+export type Auction = {
+  auctionDate: string;
+  issueDate: string;
+  kind: string;
+  term: string;
+  isReopening: boolean;
+  amount: number | null;
+  yield: number | null;
+  bidToCover: number | null;
+  usualBidToCover: number | null;
+  demand: "strong" | "normal" | "weak" | null;
+};
+export type Auctions = { isAvailable: boolean; upcoming: Auction[]; results: Auction[] };
 export type FxRate = {
   code: string;
   name: string;

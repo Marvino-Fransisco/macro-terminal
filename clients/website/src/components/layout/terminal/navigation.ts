@@ -1,4 +1,5 @@
 import {
+  Banknote,
   Bell,
   Bird,
   BookOpen,
@@ -82,6 +83,7 @@ export const NAVIGATION = [
   {
     label: "Markets",
     items: [
+      { href: "/bonds", label: "Bond weather", icon: Banknote },
       { href: "/markets", label: "Price charts", icon: CandlestickChart },
       { href: "/calendar", label: "Economic calendar", icon: CalendarDays },
       { href: "/news", label: "News", icon: Newspaper },

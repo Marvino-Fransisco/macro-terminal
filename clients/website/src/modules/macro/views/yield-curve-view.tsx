@@ -5,6 +5,7 @@ import { StatDescription } from "bokman-ui/stat-description";
 import { StatLabel } from "bokman-ui/stat-label";
 import { StatValue } from "bokman-ui/stat-value";
 import { getYieldCurve } from "../api/get-yield-curve";
+import { CurveMoveCard } from "../components/curve-move-card";
 import { YieldCurveChart } from "../components/yield-curve-chart";
 import { describeCurve, yieldSpread } from "../lib/curve-shape";
 
@@ -49,6 +50,7 @@ export async function YieldCurveView() {
               );
             })}
           </div>
+          <CurveMoveCard latest={latest} earlier={lines[1]} />
           <Card>
             <YieldCurveChart lines={drawn} />
           </Card>

@@ -51,6 +51,7 @@ Without the two variables the terminal is open, which only works with an API sta
 | `/stocks/company?ticker=AAPL` | A company's figures, results days, insider trades and filings |
 | `/stocks/earnings` | Results days of the watchlist |
 | `/stocks/funds` | What large funds hold and what they changed |
+| `/bonds` | Whether conditions help or hurt Treasury prices, with coming auctions and their results |
 | `/gold` | Whether rates, the dollar and fear help or hurt gold, with the price chart |
 | `/dollar` | The same for the dollar, with daily exchange rates |
 | `/stocks/screener` | Filter the built-in companies by growth, profit, valuation and trend |

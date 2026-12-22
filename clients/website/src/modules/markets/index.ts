@@ -1,3 +1,4 @@
+export { BondsView } from "./views/bonds-view";
 export { CalendarView } from "./views/calendar-view";
 export { DollarView } from "./views/dollar-view";
 export { GoldView } from "./views/gold-view";
