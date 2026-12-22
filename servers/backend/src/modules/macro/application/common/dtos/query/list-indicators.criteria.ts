@@ -1,3 +1,3 @@
-export type IndicatorCriteria = {
+export type ListIndicatorsCriteria = {
   readonly category?: string | undefined;
 };

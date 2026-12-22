@@ -10,7 +10,7 @@ import {
 } from "../constants/input-lengths";
 
 export function createSeriesController(macro: MacroData, access: AccessPlugin) {
-  return new Elysia({ prefix: "/series" })
+  return new Elysia({ prefix: "/macro/series" })
     .use(access)
     .get(
       "/:country/:indicator",

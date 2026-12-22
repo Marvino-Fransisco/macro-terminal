@@ -8,7 +8,7 @@ import { COUNTRY_LENGTH, DATE_LENGTH, METRIC_LENGTH } from "../constants/input-l
 const countryParams = t.Object({ country: t.String({ maxLength: COUNTRY_LENGTH }) });
 
 export function createTerminalController(macro: MacroTerminal, access: AccessPlugin) {
-  return new Elysia({ prefix: "/terminal" })
+  return new Elysia({ prefix: "/macro/terminal" })
     .use(access)
     .get(
       "/:country",
@@ -28,6 +28,18 @@ export function createTerminalController(macro: MacroTerminal, access: AccessPlu
           from: t.Optional(t.String({ maxLength: DATE_LENGTH })),
         }),
       },
+    )
+    .get(
+      "/:country/indicators",
+      async ({ params, request }) =>
+        apiResponses.of(await macro.getIndicatorBoardAsync(params.country, request.signal)),
+      { access: hasPermission(MacroTerminalPermissions.read), params: countryParams },
+    )
+    .get(
+      "/:country/yield-curve",
+      async ({ params, request }) =>
+        apiResponses.of(await macro.getYieldCurveAsync(params.country, request.signal)),
+      { access: hasPermission(MacroTerminalPermissions.read), params: countryParams },
     )
     .post(
       "/:country/refresh",

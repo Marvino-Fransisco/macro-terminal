@@ -5,6 +5,7 @@ import {
   GROWTH_TREND,
   IMPULSE_LAG,
   INFLATION_DIVIDE,
+  MILLIONS_PER_BILLION,
   MONTHLY,
   PERCENT,
   SAHM_THRESHOLD,
@@ -28,6 +29,9 @@ const AVG_HOURLY_EARNINGS = "AVG_HOURLY_EARNINGS";
 const CPI_CORE = "CPI_CORE";
 const CPI_HEADLINE = "CPI_HEADLINE";
 const GDP_POTENTIAL = "GDP_POTENTIAL";
+const GDP_NOMINAL = "GDP_NOMINAL";
+const EQUITY_MARKET_VALUE = "EQUITY_MARKET_VALUE";
+const CORPORATE_PROFITS = "CORPORATE_PROFITS";
 const GDP_REAL = "GDP_REAL";
 const GROWTH_IMPULSE = "GROWTH_IMPULSE";
 const INDUSTRIAL_PRODUCTION = "INDUSTRIAL_PRODUCTION";
@@ -202,6 +206,24 @@ export const FEATURE_DEFINITIONS: readonly FeatureDefinition[] = [
       combine(
         Object.keys(DOLLAR_INDEX_WEIGHTS).map((code) => i[code]!),
         dollarIndex,
+      ),
+  },
+  {
+    code: "EQUITY_VALUE_TO_GDP",
+    inputs: [EQUITY_MARKET_VALUE, GDP_NOMINAL],
+    frequencies: quarterly(EQUITY_MARKET_VALUE, GDP_NOMINAL),
+    compute: (i) =>
+      combine([i.EQUITY_MARKET_VALUE!, i.GDP_NOMINAL!], ([shares, output]) =>
+        output! > 0 ? (PERCENT * shares!) / MILLIONS_PER_BILLION / output! : undefined,
+      ),
+  },
+  {
+    code: "PROFIT_YIELD",
+    inputs: [CORPORATE_PROFITS, EQUITY_MARKET_VALUE],
+    frequencies: quarterly(CORPORATE_PROFITS, EQUITY_MARKET_VALUE),
+    compute: (i) =>
+      combine([i.CORPORATE_PROFITS!, i.EQUITY_MARKET_VALUE!], ([profits, shares]) =>
+        shares! > 0 ? (PERCENT * profits! * MILLIONS_PER_BILLION) / shares! : undefined,
       ),
   },
   {

@@ -4,6 +4,7 @@ type Change = { readonly lag: number; readonly annualize?: boolean };
 
 export const MONTHLY: Frequency = "monthly";
 export const PERCENT = 100;
+export const MILLIONS_PER_BILLION = 1000;
 export const MAX_WINDOW = 10_000;
 export const MIN_SAMPLE = 2;
 export const MIN_COUNTRIES = 2;

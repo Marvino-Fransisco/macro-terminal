@@ -8,14 +8,14 @@ import type { SeriesRepository } from "../../../domain/series/series-repository"
 import { createSeries, type Series } from "../../../domain/series/series.entity";
 import { createPriority } from "../../../domain/series/value-objects/priority";
 import type { MacroDataProviderResolver } from "../../common/contracts/outbound/macro-data-provider-resolver";
-import type { IndicatorCriteria } from "../../common/dtos/query/indicator.criteria";
+import type { ListIndicatorsCriteria } from "../../common/dtos/query/list-indicators.criteria";
 import { WORLD_BANK_CATALOG } from "../../../domain/indicators/constants/world-bank-catalog";
-import { FALLBACK_PRIORITY } from "../../../domain/shared/constants/priorities";
+import { LAST_PRIORITY } from "../../../domain/shared/constants/priorities";
 import { WORLD_BANK_PROVIDER } from "../../../domain/indicators/constants/world-bank-provider";
 
 export function createSeedWorldBankSeriesHandler(
   countries: Query<void, Country[]>,
-  indicators: Query<IndicatorCriteria, Indicator[]>,
+  listIndicators: Query<ListIndicatorsCriteria, Indicator[]>,
   repository: SeriesRepository,
   resolve: MacroDataProviderResolver,
   clock: Clock,
@@ -26,7 +26,7 @@ export function createSeedWorldBankSeriesHandler(
       const known = await countries.executeAsync(undefined, signal);
 
       const ids = new Map<string, string>(
-        (await indicators.executeAsync({}, signal)).map(({ code, id }) => [code, id]),
+        (await listIndicators.executeAsync({}, signal)).map(({ code, id }) => [code, id]),
       );
 
       const rows: Series[] = [];
@@ -46,7 +46,7 @@ export function createSeedWorldBankSeriesHandler(
         const shared = {
           indicatorId,
           provider: WORLD_BANK_PROVIDER,
-          priority: createPriority(FALLBACK_PRIORITY),
+          priority: createPriority(LAST_PRIORITY),
           frequency,
           unit,
           seasonalAdjustment,

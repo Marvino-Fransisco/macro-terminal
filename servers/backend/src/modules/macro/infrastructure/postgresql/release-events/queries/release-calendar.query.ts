@@ -3,11 +3,13 @@ import type { Query } from "@/shared-kernel/application/contracts/outbound/query
 import type { Database } from "@/platform/persistence/supabase/supabase.connection";
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
 import type { ReleaseEvent } from "../../../../domain/release-events/release-event.entity";
-import type { CalendarCriteria } from "../../../../application/common/dtos/query/calendar.criteria";
+import type { ReleaseCalendarCriteria } from "../../../../application/common/dtos/query/release-calendar.criteria";
 import { releaseEventsTable } from "../../release-events/configurations/release-event.schema";
 import { seriesTable } from "../../series/configurations/series.schema";
 
-export function createReleaseCalendarQuery(db: Database): Query<CalendarCriteria, ReleaseEvent[]> {
+export function createReleaseCalendarQuery(
+  db: Database,
+): Query<ReleaseCalendarCriteria, ReleaseEvent[]> {
   return {
     async executeAsync({ from, to, countryId }) {
       return getConnection(db)

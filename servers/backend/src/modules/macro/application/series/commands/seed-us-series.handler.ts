@@ -1,3 +1,4 @@
+import type { FindCountryCriteria } from "../../common/dtos/query/find-country.criteria";
 import type { Clock } from "@/shared-kernel/application/contracts/outbound/clock";
 import type { Query } from "@/shared-kernel/application/contracts/outbound/query";
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
@@ -8,17 +9,14 @@ import type { SeriesRepository } from "../../../domain/series/series-repository"
 import { createSeries, type Series } from "../../../domain/series/series.entity";
 import { createPriority } from "../../../domain/series/value-objects/priority";
 import type { MacroDataProviderResolver } from "../../common/contracts/outbound/macro-data-provider-resolver";
-import type { IndicatorCriteria } from "../../common/dtos/query/indicator.criteria";
+import type { ListIndicatorsCriteria } from "../../common/dtos/query/list-indicators.criteria";
 import { US_ISO3 } from "../../../domain/shared/constants/priorities";
-import {
-  createCountryIso3,
-  type CountryIso3,
-} from "@/shared-kernel/domain/value-objects/country-iso3";
+import { createCountryIso3 } from "@/shared-kernel/domain/value-objects/country-iso3";
 import type { SeriesSource } from "../../../domain/indicators/value-objects/series-source";
 
 export function createSeedUsSeriesHandler(
-  countries: Query<CountryIso3, Country | undefined>,
-  indicators: Query<IndicatorCriteria, Indicator[]>,
+  findCountry: Query<FindCountryCriteria, Country | undefined>,
+  listIndicators: Query<ListIndicatorsCriteria, Indicator[]>,
   repository: SeriesRepository,
   resolve: MacroDataProviderResolver,
   clock: Clock,
@@ -27,10 +25,10 @@ export function createSeedUsSeriesHandler(
   return {
     async handleAsync(signal?: AbortSignal): Promise<number> {
       const source = resolve(provider);
-      const country = await countries.executeAsync(createCountryIso3(US_ISO3), signal);
+      const country = await findCountry.executeAsync({ iso3: createCountryIso3(US_ISO3) }, signal);
 
       const ids = new Map<string, string>(
-        (await indicators.executeAsync({}, signal)).map(({ code, id }) => [code, id]),
+        (await listIndicators.executeAsync({}, signal)).map(({ code, id }) => [code, id]),
       );
 
       const rows: Series[] = [];

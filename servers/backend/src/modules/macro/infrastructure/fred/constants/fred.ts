@@ -3,6 +3,10 @@ import type { SeasonalAdjustment } from "../../../domain/shared/enumerations/sea
 
 export const OBSERVATIONS_PAGE_SIZE = 100_000;
 export const RELEASES_PAGE_SIZE = 1000;
+export const SCHEDULE_PAGE_SIZE = 10_000;
+export const RELEASE_CACHE_MS = 43_200_000;
+export const RELEASE_RETRY_MS = 600_000;
+export const ALL_VINTAGES = { realtime_start: "1776-07-04", realtime_end: "9999-12-31" } as const;
 
 const WEEKLY = "weekly";
 

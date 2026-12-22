@@ -30,6 +30,7 @@ import {
 } from "@/modules/macro/domain/release-events/release-event.entity";
 import type { MacroDataProvider } from "@/modules/macro/application/common/contracts/outbound/macro-data-provider";
 import { createMacroStore, type MacroStore } from "./macro-store";
+import { otherModules } from "./other-modules";
 import { createDenyAllAccessChecker } from "@/platform/http/deny-all-access-checker";
 import { createHttpRouter } from "@/hosts/api/http.router";
 
@@ -50,7 +51,7 @@ const releaseSource = (events: ReleaseEventInput[]): MacroDataProvider => ({
 });
 
 const pendingJobsOfAsync = async (repository: MacroStore, countryId: string) =>
-  (await repository.pendingJobs.executeAsync(1000)).filter(
+  (await repository.pendingJobs.executeAsync({ limit: 1000 })).filter(
     (pending) => pending.countryId === countryId,
   );
 
@@ -157,7 +158,7 @@ integration(
       now = new Date("2024-02-02T12:00:00Z");
       value = 102;
       expect((await ingesting.ingestSeriesAsync({ seriesId: series.id })).rowsInserted).toBe(1);
-      expect((await repository.vintages.executeAsync(series.id)).length).toBe(2);
+      expect((await repository.vintages.executeAsync({ seriesId: series.id })).length).toBe(2);
 
       expect(
         (await repository.history.executeAsync({
@@ -182,7 +183,7 @@ integration(
         "Conflicting same-day revision",
       );
 
-      expect((await repository.vintages.executeAsync(series.id)).length).toBe(2);
+      expect((await repository.vintages.executeAsync({ seriesId: series.id })).length).toBe(2);
 
       const failures = await getConnection(db)
         .select()
@@ -216,6 +217,8 @@ integration(
       });
 
       const app = createHttpRouter({
+        ...otherModules,
+
         prefix: API_PREFIX,
         macro: repository.module(),
         checker: createDenyAllAccessChecker(),
@@ -691,7 +694,7 @@ integration(
       )!;
 
       const storedSeries = (await repository.series.getByIdAsync(series.id))!;
-      const observation = (await repository.vintages.executeAsync(series.id))[0]!;
+      const observation = (await repository.vintages.executeAsync({ seriesId: series.id }))[0]!;
 
       await repository.releases.addAsync([
         createReleaseEvent(
@@ -714,7 +717,7 @@ integration(
         })
       ).find((row) => row.releaseId === "metadata-test")!;
 
-      const job = (await repository.pendingJobs.executeAsync(1000)).find(
+      const job = (await repository.pendingJobs.executeAsync({ limit: 1000 })).find(
         (row) => row.countryId === series.countryId,
       )!;
 
@@ -759,7 +762,9 @@ integration(
         }),
       ).toBe(0);
 
-      expect((await repository.vintages.executeAsync(series.id))[0]!.id).toBe(observation.id);
+      expect((await repository.vintages.executeAsync({ seriesId: series.id }))[0]!.id).toBe(
+        observation.id,
+      );
     });
   },
 );
@@ -852,7 +857,7 @@ integration("same-millisecond ingestions advance feature job tokens monotonicall
       nextPollAt: now,
     });
 
-    const firstJob = (await repository.pendingJobs.executeAsync(1000)).find(
+    const firstJob = (await repository.pendingJobs.executeAsync({ limit: 1000 })).find(
       (job) => job.countryId === series.countryId,
     )!;
 
@@ -866,7 +871,7 @@ integration("same-millisecond ingestions advance feature job tokens monotonicall
       nextPollAt: now,
     });
 
-    const secondJob = (await repository.pendingJobs.executeAsync(1000)).find(
+    const secondJob = (await repository.pendingJobs.executeAsync({ limit: 1000 })).find(
       (job) => job.countryId === series.countryId,
     )!;
 
@@ -880,7 +885,7 @@ integration("same-millisecond ingestions advance feature job tokens monotonicall
     });
 
     expect(
-      (await repository.pendingJobs.executeAsync(1000)).some(
+      (await repository.pendingJobs.executeAsync({ limit: 1000 })).some(
         (job) => job.countryId === series.countryId,
       ),
     ).toBe(true);

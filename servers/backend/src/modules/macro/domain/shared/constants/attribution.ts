@@ -14,6 +14,14 @@ export function providerAttributions(providers: Provider[], derived = false) {
         "Source: U.S. Bureau of Labor Statistics. BLS.gov cannot vouch for data or analyses derived from its data.",
       termsUrl: "https://www.bls.gov/developers/termsOfService.htm",
     },
+    treasury: {
+      notice: "Source: U.S. Department of the Treasury",
+      termsUrl: null,
+    },
+    bis: {
+      notice: "Source: Bank for International Settlements and national central banks",
+      termsUrl: "https://data.bis.org/help/legal",
+    },
     worldbank: {
       notice: "Source: The World Bank and its data providers",
       termsUrl: "https://data.worldbank.org/summary-terms-of-use",
@@ -22,7 +30,11 @@ export function providerAttributions(providers: Provider[], derived = false) {
 
   return [...new Set(providers)].map((provider) => {
     const attribution =
-      provider === "fred" || provider === "bls" || provider === "worldbank"
+      provider === "fred" ||
+      provider === "bls" ||
+      provider === "bis" ||
+      provider === "treasury" ||
+      provider === "worldbank"
         ? notices[provider]
         : { notice: `Source: ${provider}`, termsUrl: null };
 

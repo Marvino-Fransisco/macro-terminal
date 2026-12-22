@@ -4,7 +4,7 @@ import { apiResponses } from "@/platform/http/api-responses";
 import type { MacroData } from "../../public/macro-data";
 
 export function createCountriesController(macro: MacroData, access: AccessPlugin) {
-  return new Elysia({ prefix: "/countries" })
+  return new Elysia({ prefix: "/macro/countries" })
     .use(access)
     .get(
       "",

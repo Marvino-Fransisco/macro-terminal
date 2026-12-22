@@ -4,13 +4,13 @@ import { computeCountryFeatures } from "../../../domain/feature-observations/val
 import type { Series } from "../../../domain/series/series.entity";
 import type { FeatureStore } from "../../common/contracts/outbound/feature-store";
 import type { CountrySeriesCriteria } from "../../common/dtos/query/country-series.criteria";
-import type { HistoryCriteria } from "../../common/dtos/query/history.criteria";
+import type { SeriesHistoryCriteria } from "../../common/dtos/query/series-history.criteria";
 import type { ComputeFeaturesRequest } from "../../common/dtos/request/compute-features.request";
 import type { SeriesHistoryModel } from "../../common/dtos/result/series-history.model";
 
 export function createComputeFeaturesHandler(
   countrySeries: Query<CountrySeriesCriteria, Series[]>,
-  histories: Query<HistoryCriteria, SeriesHistoryModel | undefined>,
+  seriesHistory: Query<SeriesHistoryCriteria, SeriesHistoryModel | undefined>,
   store: FeatureStore,
   clock: Clock,
 ) {
@@ -23,7 +23,7 @@ export function createComputeFeaturesHandler(
       const loaded: SeriesHistoryModel[] = [];
 
       for (const indicatorId of new Set(series.map((item) => item.indicatorId))) {
-        const history = await histories.executeAsync(
+        const history = await seriesHistory.executeAsync(
           { countryId, indicatorId, publicOnly: false },
           signal,
         );

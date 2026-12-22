@@ -1,10 +1,9 @@
+import type { PendingFeatureJobsCriteria } from "../dtos/query/pending-feature-jobs.criteria";
+import type { FindCountryCriteria } from "../dtos/query/find-country.criteria";
 import type { Query } from "@/shared-kernel/application/contracts/outbound/query";
 import type { Clock } from "@/shared-kernel/application/contracts/outbound/clock";
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
-import {
-  createCountryIso3,
-  type CountryIso3,
-} from "@/shared-kernel/domain/value-objects/country-iso3";
+import { createCountryIso3 } from "@/shared-kernel/domain/value-objects/country-iso3";
 import type { Country } from "../../../domain/countries/country.entity";
 import { METRICS } from "../constants/metrics";
 import { ScenarioError } from "../../../domain/shared/errors/scenario.error";
@@ -19,16 +18,16 @@ import type { LatestPointModel } from "../dtos/result/latest-point.model";
 import { toTerminalResponse } from "../mappers/terminal.mapper";
 
 export function createGetTerminalHandler(
-  countries: Query<CountryIso3, Country | undefined>,
+  findCountry: Query<FindCountryCriteria, Country | undefined>,
   countrySeries: Query<CountrySeriesCriteria, Series[]>,
   latestPoints: Query<LatestPointsCriteria, LatestPointModel[]>,
-  pendingJobs: Query<number, FeatureJobModel[]>,
+  pendingFeatureJobs: Query<PendingFeatureJobsCriteria, FeatureJobModel[]>,
   clock: Clock,
 ) {
   return {
     async handleAsync(countryCode: string, signal?: AbortSignal): Promise<TerminalResponse> {
       const iso3 = createCountryIso3(countryCode);
-      const country = await countries.executeAsync(iso3, signal);
+      const country = await findCountry.executeAsync({ iso3 }, signal);
 
       if (!country) {
         throw new ErrorException(ScenarioError.countryNotFound);
@@ -40,7 +39,7 @@ export function createGetTerminalHandler(
           { countryId: country.id, codes: METRICS.map(({ code }) => code) },
           signal,
         ),
-        pendingJobs.executeAsync(MAX_PENDING_JOBS, signal),
+        pendingFeatureJobs.executeAsync({ limit: MAX_PENDING_JOBS }, signal),
       ]);
 
       const latest = new Map(points.map((point) => [point.code, toPoint(point)]));

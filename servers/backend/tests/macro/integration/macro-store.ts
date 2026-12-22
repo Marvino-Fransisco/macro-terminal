@@ -13,6 +13,7 @@ import { createSeriesHistoryQuery } from "@/modules/macro/infrastructure/postgre
 import { createDrizzleIngestionLog } from "@/modules/macro/infrastructure/postgresql/series/repositories/drizzle-ingestion-log";
 import { createSeriesRepository } from "@/modules/macro/infrastructure/postgresql/series/repositories/series-repository";
 import type { MacroDataProviderResolver } from "@/modules/macro/application/common/contracts/outbound/macro-data-provider-resolver";
+import { marketSources } from "./market-sources";
 import type { Database } from "@/platform/persistence/supabase/supabase.connection";
 
 const unusedResolver: MacroDataProviderResolver = () => {
@@ -37,7 +38,7 @@ export function createMacroStore(db: Database) {
     module: (resolve = unusedResolver, now = () => new Date()) =>
       composeMacroModule(
         db,
-        { resolve, countrySource: { fetchCountriesAsync: async () => [] } },
+        { ...marketSources, resolve, countrySource: { fetchCountriesAsync: async () => [] } },
         { now },
       ),
   };

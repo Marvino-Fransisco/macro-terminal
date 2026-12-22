@@ -5,7 +5,7 @@ import type { MacroData } from "../../public/macro-data";
 import { COUNTRY_LENGTH } from "../constants/input-lengths";
 
 export function createOverviewController(macro: MacroData, access: AccessPlugin) {
-  return new Elysia({ prefix: "/overview" })
+  return new Elysia({ prefix: "/macro/overview" })
     .use(access)
     .get(
       "/:country",

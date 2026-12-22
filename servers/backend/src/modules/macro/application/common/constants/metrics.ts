@@ -1,3 +1,4 @@
+import { INDICATOR_METRICS } from "./indicator-metrics";
 import { MetricCode } from "./metric-codes";
 import type { Metric } from "../../../domain/shared/value-objects/metric";
 
@@ -74,4 +75,8 @@ export const METRICS: readonly Metric[] = [
   },
   { code: MetricCode.miseryIndex, name: "Misery index", unit: INDEX, decimals: 1 },
   { code: MetricCode.growthInflationRegime, name: "Regime", unit: "regime", decimals: 0 },
+  { code: MetricCode.centralBankRate, name: "Central bank rate", unit: "%", decimals: 2 },
+  { code: MetricCode.cpiInflationYoy, name: "Inflation over a year", unit: "%", decimals: 1 },
+  { code: MetricCode.govYield10y, name: "10-year government yield", unit: "%", decimals: 2 },
+  ...INDICATOR_METRICS,
 ];

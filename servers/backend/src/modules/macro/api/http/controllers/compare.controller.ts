@@ -10,7 +10,7 @@ import {
 } from "../constants/input-lengths";
 
 export function createCompareController(macro: MacroData, access: AccessPlugin) {
-  return new Elysia({ prefix: "/compare" })
+  return new Elysia({ prefix: "/macro/compare" })
     .use(access)
     .get(
       "",

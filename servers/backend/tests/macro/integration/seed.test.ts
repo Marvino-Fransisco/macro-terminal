@@ -6,6 +6,7 @@ import { BLS_CATALOG } from "@/modules/macro/domain/indicators/constants/bls-cat
 import { US_CATALOG } from "@/modules/macro/domain/indicators/constants/us-catalog";
 import { WORLD_BANK_CATALOG } from "@/modules/macro/domain/indicators/constants/world-bank-catalog";
 import { composeMacroModule } from "@/modules/macro/infrastructure/macro.registration";
+import { marketSources } from "./market-sources";
 import { createDrizzleUnitOfWork } from "@/platform/persistence/drizzle-unit-of-work";
 import type { Database } from "@/platform/persistence/supabase/supabase.connection";
 import { createCountryIso2 } from "@/shared-kernel/domain/value-objects/country-iso2";
@@ -59,7 +60,7 @@ test.skipIf(!url)("seeding stores references and series, and can run again", asy
 
   const macro = composeMacroModule(
     db,
-    { resolve: () => provider, countrySource },
+    { ...marketSources, resolve: () => provider, countrySource },
     { now: () => new Date("2026-01-01") },
   );
 

@@ -20,7 +20,10 @@ import type { Database } from "@/platform/persistence/supabase/supabase.connecti
 import { createCountryIso2 } from "@/shared-kernel/domain/value-objects/country-iso2";
 import { createCountryIso3 } from "@/shared-kernel/domain/value-objects/country-iso3";
 import { createName } from "@/shared-kernel/domain/value-objects/name";
+import { createPeriodDate } from "@/modules/macro/domain/shared/value-objects/period-date";
+import { createRecentUpdatesQuery } from "@/modules/macro/infrastructure/postgresql/series/queries/recent-updates.query";
 import { createMacroStore } from "./macro-store";
+import { otherModules } from "./other-modules";
 
 const url = process.env.TEST_DATABASE_URL;
 let client: ReturnType<typeof postgres>;
@@ -129,9 +132,16 @@ test.skipIf(!url)(
       const countryId = await seedUnemploymentAsync();
       const store = createMacroStore(db);
       const macro = store.module(undefined, () => now);
-      const open = createHttpRouter({ prefix: "/api", macro, checker: createLocalAccessChecker() });
+
+      const open = createHttpRouter({
+        ...otherModules,
+        prefix: "/api",
+        macro,
+        checker: createLocalAccessChecker(),
+      });
 
       const closed = createHttpRouter({
+        ...otherModules,
         prefix: "/api",
         macro,
         checker: createDenyAllAccessChecker(),
@@ -194,3 +204,24 @@ test.skipIf(!url)(
     await expect(work).rejects.toBe(rollback);
   },
 );
+
+test.skipIf(!url)("recent updates name the numbers that got a value since a day", async () => {
+  const rollback = new Error("test rollback");
+
+  const work = createDrizzleUnitOfWork(db).runAsync(async () => {
+    await seedUnemploymentAsync();
+
+    const query = createRecentUpdatesQuery(db);
+    const since = (day: string) => ({ countryIso3: "TST", since: createPeriodDate(day) });
+
+    expect<unknown>(await query.executeAsync(since("2026-12-19"))).toEqual([
+      { code: "UNEMPLOYMENT_RATE", updatedOn: "2026-12-19" },
+    ]);
+
+    expect(await query.executeAsync(since("2026-12-20"))).toEqual([]);
+
+    throw rollback;
+  });
+
+  await expect(work).rejects.toBe(rollback);
+});

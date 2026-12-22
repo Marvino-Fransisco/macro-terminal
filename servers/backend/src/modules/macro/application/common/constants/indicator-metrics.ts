@@ -1,0 +1,275 @@
+import type { Metric } from "../../../domain/shared/value-objects/metric";
+import { MetricCode } from "./metric-codes";
+
+const PERCENT_UNIT = "%";
+const INDEX = "index";
+const THOUSAND = "thousand";
+const PEOPLE = "people";
+const DOLLAR_MILLIONS = "$ million";
+const DOLLAR_BILLIONS = "$ billion";
+const POINTS = "pts";
+
+export const INDICATOR_METRICS: readonly Metric[] = [
+  { code: MetricCode.gdpRealYoy, name: "Real GDP over a year", unit: PERCENT_UNIT, decimals: 1 },
+  {
+    code: MetricCode.gdpNowcast,
+    name: "GDP estimate for this quarter",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.industrialProductionYoy,
+    name: "Industrial production over a year",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.capacityUtilization,
+    name: "Factory capacity in use",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.durableGoodsYoy,
+    name: "Durable goods orders over a year",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.activityIndexChicago,
+    name: "Chicago Fed activity index, 3-month average",
+    unit: INDEX,
+    decimals: 2,
+  },
+  {
+    code: MetricCode.mfgSurveyEmpire,
+    name: "New York Fed factory index",
+    unit: INDEX,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.recessionProbability,
+    name: "Recession probability",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.retailSalesMom,
+    name: "Retail sales over a month",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.retailSalesYoy,
+    name: "Retail sales over a year",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.consumptionRealYoy,
+    name: "Real consumer spending over a year",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.incomeRealYoy,
+    name: "Real income after tax over a year",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  { code: MetricCode.savingRate, name: "Household saving rate", unit: PERCENT_UNIT, decimals: 1 },
+  { code: MetricCode.consumerSentiment, name: "Consumer sentiment", unit: INDEX, decimals: 1 },
+  {
+    code: MetricCode.consumerCreditYoy,
+    name: "Consumer credit over a year",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.cardDelinquency,
+    name: "Credit card delinquency rate",
+    unit: PERCENT_UNIT,
+    decimals: 2,
+  },
+  { code: MetricCode.cpiHeadlineMom, name: "CPI over a month", unit: PERCENT_UNIT, decimals: 2 },
+  {
+    code: MetricCode.cpiCoreAnn3m,
+    name: "Core CPI, 3-month pace",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  { code: MetricCode.pcePriceYoy, name: "PCE inflation", unit: PERCENT_UNIT, decimals: 1 },
+  { code: MetricCode.cpiMedian, name: "Median CPI, yearly rate", unit: PERCENT_UNIT, decimals: 1 },
+  {
+    code: MetricCode.cpiStickyCore,
+    name: "Sticky core CPI over a year",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  { code: MetricCode.ppiYoy, name: "Producer prices over a year", unit: PERCENT_UNIT, decimals: 1 },
+  {
+    code: MetricCode.inflationExpectations1y,
+    name: "Inflation households expect in a year",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.breakeven5y5y,
+    name: "5-year inflation, 5 years from now",
+    unit: PERCENT_UNIT,
+    decimals: 2,
+  },
+  { code: MetricCode.payrollsChange, name: "Nonfarm payrolls (NFP)", unit: THOUSAND, decimals: 0 },
+  {
+    code: MetricCode.unemploymentRateU6,
+    name: "Broad unemployment (U-6)",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.hourlyEarningsYoy,
+    name: "Wage growth over a year",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.employmentCostYoy,
+    name: "Employment cost index over a year",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  { code: MetricCode.joblessClaims, name: "New jobless claims", unit: PEOPLE, decimals: 0 },
+  {
+    code: MetricCode.joblessClaimsContinuing,
+    name: "Continuing jobless claims",
+    unit: PEOPLE,
+    decimals: 0,
+  },
+  { code: MetricCode.jobOpenings, name: "Job openings (JOLTS)", unit: THOUSAND, decimals: 0 },
+  { code: MetricCode.quitsRate, name: "Quits rate", unit: PERCENT_UNIT, decimals: 1 },
+  {
+    code: MetricCode.laborParticipation,
+    name: "Labor force participation",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.productivityYoy,
+    name: "Productivity over a year",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  { code: MetricCode.spread10y3m, name: "Yield curve, 10y - 3m", unit: POINTS, decimals: 2 },
+  {
+    code: MetricCode.mortgageRate30y,
+    name: "30-year mortgage rate",
+    unit: PERCENT_UNIT,
+    decimals: 2,
+  },
+  { code: MetricCode.netLiquidity, name: "Net liquidity", unit: DOLLAR_BILLIONS, decimals: 0 },
+  {
+    code: MetricCode.centralBankAssets,
+    name: "Fed balance sheet",
+    unit: DOLLAR_MILLIONS,
+    decimals: 0,
+  },
+  {
+    code: MetricCode.moneySupplyM2Yoy,
+    name: "M2 money supply over a year",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.financialConditions,
+    name: "Financial conditions (Chicago Fed)",
+    unit: INDEX,
+    decimals: 2,
+  },
+  {
+    code: MetricCode.financialStress,
+    name: "Financial stress (St. Louis Fed)",
+    unit: INDEX,
+    decimals: 2,
+  },
+  {
+    code: MetricCode.creditSpreadIg,
+    name: "Investment-grade credit spread",
+    unit: POINTS,
+    decimals: 2,
+  },
+  {
+    code: MetricCode.lendingStandards,
+    name: "Banks tightening business loans",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.housingStarts,
+    name: "Housing starts, yearly rate",
+    unit: THOUSAND,
+    decimals: 0,
+  },
+  {
+    code: MetricCode.buildingPermits,
+    name: "Building permits, yearly rate",
+    unit: THOUSAND,
+    decimals: 0,
+  },
+  {
+    code: MetricCode.newHomeSales,
+    name: "New home sales, yearly rate",
+    unit: THOUSAND,
+    decimals: 0,
+  },
+  {
+    code: MetricCode.homePriceYoy,
+    name: "Home prices over a year",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  { code: MetricCode.tradeBalance, name: "Trade balance", unit: DOLLAR_MILLIONS, decimals: 0 },
+  {
+    code: MetricCode.govDebtToGdp,
+    name: "Government debt to GDP",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.govBalanceToGdp,
+    name: "Budget balance to GDP",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.govInterest,
+    name: "Federal interest payments, yearly rate",
+    unit: DOLLAR_BILLIONS,
+    decimals: 0,
+  },
+  {
+    code: MetricCode.policyUncertainty,
+    name: "Economic policy uncertainty",
+    unit: INDEX,
+    decimals: 0,
+  },
+  { code: MetricCode.naturalGas, name: "Natural gas", unit: "$ per MMBtu", decimals: 2 },
+  { code: MetricCode.copper, name: "Copper", unit: "$ per ton", decimals: 0 },
+  {
+    code: MetricCode.equityVolatility3m,
+    name: "VIX for the next 3 months",
+    unit: INDEX,
+    decimals: 1,
+  },
+  {
+    code: MetricCode.equityValueToGdp,
+    name: "Share values against GDP",
+    unit: PERCENT_UNIT,
+    decimals: 0,
+  },
+  {
+    code: MetricCode.profitYield,
+    name: "Profits per dollar of share value",
+    unit: PERCENT_UNIT,
+    decimals: 1,
+  },
+];

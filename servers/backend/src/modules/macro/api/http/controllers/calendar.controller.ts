@@ -5,7 +5,7 @@ import type { MacroData } from "../../public/macro-data";
 import { COUNTRY_LENGTH, DATE_LENGTH } from "../constants/input-lengths";
 
 export function createCalendarController(macro: MacroData, access: AccessPlugin) {
-  return new Elysia({ prefix: "/calendar" })
+  return new Elysia({ prefix: "/macro/calendar" })
     .use(access)
     .get(
       "",

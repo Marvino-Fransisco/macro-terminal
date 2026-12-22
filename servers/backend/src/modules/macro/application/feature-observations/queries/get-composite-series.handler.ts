@@ -1,9 +1,7 @@
+import type { FindCountryCriteria } from "../../common/dtos/query/find-country.criteria";
 import type { Query } from "@/shared-kernel/application/contracts/outbound/query";
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
-import {
-  createCountryIso3,
-  type CountryIso3,
-} from "@/shared-kernel/domain/value-objects/country-iso3";
+import { createCountryIso3 } from "@/shared-kernel/domain/value-objects/country-iso3";
 import type { Country } from "../../../domain/countries/country.entity";
 import { FeatureError } from "../../../domain/feature-observations/errors/feature.error";
 import type { FeatureObservation } from "../../../domain/feature-observations/feature-observation.entity";
@@ -13,15 +11,15 @@ import { SeriesError } from "../../../domain/series/errors/series.error";
 import type { Series } from "../../../domain/series/series.entity";
 import { createPeriodRange } from "../../../domain/shared/value-objects/period-range";
 import type { CountrySeriesCriteria } from "../../common/dtos/query/country-series.criteria";
-import type { FeatureCriteria } from "../../common/dtos/query/feature.criteria";
+import type { FeatureHistoryCriteria } from "../../common/dtos/query/feature-history.criteria";
 import type { GetSeriesRequest } from "../../common/dtos/request/get-series.request";
 import type { GetSeriesResponse } from "../../common/dtos/response/get-series.response";
 import { toCompositeSeriesResponse } from "../../common/mappers/series.mapper";
 
 export function createGetCompositeSeriesHandler(
-  countries: Query<CountryIso3, Country | undefined>,
+  findCountry: Query<FindCountryCriteria, Country | undefined>,
   countrySeries: Query<CountrySeriesCriteria, Series[]>,
-  features: Query<FeatureCriteria, FeatureObservation[]>,
+  featureHistory: Query<FeatureHistoryCriteria, FeatureObservation[]>,
 ) {
   return {
     async handleAsync(request: GetSeriesRequest, signal?: AbortSignal): Promise<GetSeriesResponse> {
@@ -33,7 +31,7 @@ export function createGetCompositeSeriesHandler(
         throw new ErrorException(FeatureError.pointInTimeComposite);
       }
 
-      const country = await countries.executeAsync(iso3, signal);
+      const country = await findCountry.executeAsync({ iso3 }, signal);
 
       if (!country) {
         throw new ErrorException(SeriesError.notFound);
@@ -46,7 +44,7 @@ export function createGetCompositeSeriesHandler(
 
       const allowed = new Set(visible.map((series) => series.id));
 
-      const stored = await features.executeAsync(
+      const stored = await featureHistory.executeAsync(
         { countryId: country.id, code: createFeatureCode(indicator), ...range },
         signal,
       );

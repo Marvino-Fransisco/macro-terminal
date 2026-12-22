@@ -5,7 +5,7 @@ import type { MacroData } from "../../public/macro-data";
 import { CATEGORY_LENGTH } from "../constants/input-lengths";
 
 export function createIndicatorsController(macro: MacroData, access: AccessPlugin) {
-  return new Elysia({ prefix: "/indicators" })
+  return new Elysia({ prefix: "/macro/indicators" })
     .use(access)
     .get(
       "",

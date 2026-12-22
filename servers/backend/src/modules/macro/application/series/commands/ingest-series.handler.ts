@@ -12,14 +12,14 @@ import { createPeriodRange } from "../../../domain/shared/value-objects/period-r
 import { normalizePoints } from "../../../domain/shared/value-objects/point";
 import type { IngestionLog } from "../../common/contracts/outbound/ingestion-log";
 import type { MacroDataProviderResolver } from "../../common/contracts/outbound/macro-data-provider-resolver";
-import type { HistoryCriteria } from "../../common/dtos/query/history.criteria";
+import type { SeriesHistoryCriteria } from "../../common/dtos/query/series-history.criteria";
 import type { IngestSeriesRequest } from "../../common/dtos/request/ingest-series.request";
 import type { IngestSeriesResponse } from "../../common/dtos/response/ingest-series.response";
 import type { SeriesHistoryModel } from "../../common/dtos/result/series-history.model";
 
 export function createIngestSeriesHandler(
   repository: SeriesRepository,
-  histories: Query<HistoryCriteria, SeriesHistoryModel | undefined>,
+  seriesHistory: Query<SeriesHistoryCriteria, SeriesHistoryModel | undefined>,
   log: IngestionLog,
   resolve: MacroDataProviderResolver,
   clock: Clock,
@@ -44,7 +44,7 @@ export function createIngestSeriesHandler(
           !range.from && !range.to && frequency === "daily" && series.lastPolledAt !== null;
 
         const history = isIncremental
-          ? await histories.executeAsync({ countryId, indicatorId, publicOnly: false }, signal)
+          ? await seriesHistory.executeAsync({ countryId, indicatorId, publicOnly: false }, signal)
           : undefined;
 
         const latest = history?.series.id === seriesId ? history.observations.at(-1) : undefined;

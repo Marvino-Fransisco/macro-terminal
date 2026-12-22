@@ -1,3 +1,23 @@
+import { createGetCurrencyBoardHandler } from "../application/countries/queries/get-currency-board.handler";
+import { createGetCurrencyPairHandler } from "../application/countries/queries/get-currency-pair.handler";
+import { createSeedGlobalSeriesHandler } from "../application/series/commands/seed-global-series.handler";
+import { createGetYieldCurveHandler } from "../application/series/queries/get-yield-curve.handler";
+import { createGetPolicyStanceHandler } from "../application/common/queries/get-policy-stance.handler";
+import { createGetReleaseReactionsHandler } from "../application/feature-observations/queries/get-release-reactions.handler";
+import { createGetSectorPlaybookHandler } from "../application/feature-observations/queries/get-sector-playbook.handler";
+import { createGetStockWeatherHandler } from "../application/feature-observations/queries/get-stock-weather.handler";
+import { createGetIndicatorBoardHandler } from "../application/indicators/queries/get-indicator-board.handler";
+import type { IndustryReturnsSource } from "../application/common/contracts/outbound/industry-returns-source";
+import type { PolicyMeetingSource } from "../application/common/contracts/outbound/policy-meeting-source";
+import type { ReleaseHistorySource } from "../application/common/contracts/outbound/release-history-source";
+import { createGetValuationHandler } from "../application/feature-observations/queries/get-valuation.handler";
+import { createGetMarketMoodHandler } from "../application/feature-observations/queries/get-market-mood.handler";
+import { createGetRecentChangesHandler } from "../application/indicators/queries/get-recent-changes.handler";
+import { createRecentUpdatesQuery } from "./postgresql/series/queries/recent-updates.query";
+import { createMetricHistoriesQuery } from "./postgresql/series/queries/metric-histories.query";
+import type { MacroStocks } from "../api/public/macro-stocks";
+import type { MacroCurrencies } from "../api/public/macro-currencies";
+import { createPanelPointsQuery } from "./postgresql/series/queries/panel-points.query";
 import { createSeedReferencesHandler } from "../application/countries/commands/seed-references.handler";
 import { createSeedUsSeriesHandler } from "../application/series/commands/seed-us-series.handler";
 import { createSeedWorldBankSeriesHandler } from "../application/series/commands/seed-world-bank-series.handler";
@@ -5,6 +25,8 @@ import { createRefreshSeriesHandler } from "../application/series/commands/refre
 import { createGetMetricHistoryHandler } from "../application/common/queries/get-metric-history.handler";
 import { createGetTerminalHandler } from "../application/common/queries/get-terminal.handler";
 import { BLS_SOURCE } from "../domain/indicators/constants/bls-source";
+import { TREASURY_SOURCE } from "../domain/indicators/constants/treasury-source";
+import { US_PROVIDER } from "../domain/indicators/constants/us-provider";
 import { FRED_SOURCE } from "../domain/indicators/constants/fred-source";
 import type { MacroTerminal } from "../api/public/macro-terminal";
 import { createLatestPointsQuery } from "./postgresql/series/queries/latest-points.query";
@@ -88,6 +110,30 @@ function createSeedHandlers(
       clock,
       BLS_SOURCE,
     ),
+    seedGlobalSeries: createSeedGlobalSeriesHandler(
+      countries,
+      indicators,
+      seriesRepository,
+      resolve,
+      clock,
+      "bis",
+    ),
+    seedOecdSeries: createSeedGlobalSeriesHandler(
+      countries,
+      indicators,
+      seriesRepository,
+      resolve,
+      clock,
+      US_PROVIDER,
+    ),
+    seedTreasurySeries: createSeedUsSeriesHandler(
+      country,
+      indicators,
+      seriesRepository,
+      resolve,
+      clock,
+      TREASURY_SOURCE,
+    ),
     seedWorldBankSeries: createSeedWorldBankSeriesHandler(
       countries,
       indicators,
@@ -98,11 +144,53 @@ function createSeedHandlers(
   };
 }
 
+function createMarketHandlers(
+  db: Database,
+  {
+    industryReturns,
+    policyMeetings,
+    releaseHistory,
+  }: {
+    readonly industryReturns: IndustryReturnsSource;
+    readonly policyMeetings: PolicyMeetingSource;
+    readonly releaseHistory?: ReleaseHistorySource | undefined;
+  },
+  clock: Clock,
+) {
+  const metricHistories = createMetricHistoriesQuery(db);
+
+  return {
+    getIndicatorBoard: createGetIndicatorBoardHandler(metricHistories, clock),
+    getPolicyStance: createGetPolicyStanceHandler(metricHistories, policyMeetings, clock),
+    getStockWeather: createGetStockWeatherHandler(metricHistories, clock),
+    getValuation: createGetValuationHandler(metricHistories, clock),
+    getMarketMood: createGetMarketMoodHandler(metricHistories, industryReturns, clock),
+    getRecentChanges: createGetRecentChangesHandler(
+      metricHistories,
+      createRecentUpdatesQuery(db),
+      clock,
+    ),
+    getSectorPlaybook: createGetSectorPlaybookHandler(metricHistories, industryReturns),
+    getReleaseReactions: createGetReleaseReactionsHandler(
+      metricHistories,
+      policyMeetings,
+      releaseHistory,
+      clock,
+    ),
+  };
+}
+
 export function composeMacroModule(
   db: Database,
-  sources: { readonly resolve: MacroDataProviderResolver; readonly countrySource: CountrySource },
+  sources: {
+    readonly resolve: MacroDataProviderResolver;
+    readonly countrySource: CountrySource;
+    readonly industryReturns: IndustryReturnsSource;
+    readonly policyMeetings: PolicyMeetingSource;
+    readonly releaseHistory?: ReleaseHistorySource | undefined;
+  },
   clock: Clock,
-): MacroData & MacroTerminal & MacroJobs & MacroCatalog {
+): MacroData & MacroTerminal & MacroStocks & MacroCurrencies & MacroJobs & MacroCatalog {
   const { resolve } = sources;
   const countries = createListCountriesQuery(db);
   const indicators = createListIndicatorsQuery(db);
@@ -115,6 +203,7 @@ export function composeMacroModule(
   const seriesRepository = createSeriesRepository(db);
   const unitOfWork = createDrizzleUnitOfWork(db);
   const features = createFeatureHistoryQuery(db);
+  const panel = createPanelPointsQuery(db);
   const composite = createGetCompositeSeriesHandler(country, countrySeries, features);
 
   return createMacroModule({
@@ -161,8 +250,12 @@ export function composeMacroModule(
       createPendingFeatureJobsQuery(db),
       clock,
     ),
+    getCurrencyBoard: createGetCurrencyBoardHandler(countries, panel, clock),
+    getCurrencyPair: createGetCurrencyPairHandler(countries, panel, clock),
+    getYieldCurve: createGetYieldCurveHandler(panel, clock),
     getMetricHistory: createGetMetricHistoryHandler(country, indicator, features, history),
     refreshSeries: createRefreshSeriesHandler(country, seriesRepository, unitOfWork, clock),
+    ...createMarketHandlers(db, sources, clock),
     ...createSeedHandlers(db, sources, clock),
   });
 }

@@ -1,4 +1,4 @@
-import { ISO_DATE_LENGTH } from "../constants/time";
+import { DAY_MS, ISO_DATE_LENGTH } from "../constants/time";
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
 import { MacroError } from "../errors/macro.error";
 
@@ -19,6 +19,10 @@ export function createPeriodDate(value: string): PeriodDate {
   }
 
   return value as PeriodDate;
+}
+
+export function daysBefore(date: PeriodDate, days: number): PeriodDate {
+  return toPeriodDate(new Date(Date.parse(date) - days * DAY_MS));
 }
 
 export function toPeriodDate(moment: Date): PeriodDate {

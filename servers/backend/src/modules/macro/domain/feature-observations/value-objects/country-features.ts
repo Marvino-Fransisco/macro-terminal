@@ -9,6 +9,7 @@ import {
   NET_LIQUIDITY,
   OUTPUT_GAP,
   QUARTERLY_FEATURES,
+  TRANSFORM_MARK,
 } from "../constants/feature-names";
 import { FeatureError } from "../errors/feature.error";
 import type { FeatureObservationInput } from "../feature-observation.entity";
@@ -124,6 +125,15 @@ export function computeCountryFeatures(
   }
 
   return result;
+}
+
+export function sourceIndicators(code: string): string[] {
+  const [base] = code.split(TRANSFORM_MARK);
+  const inputs = FEATURE_DEFINITIONS.filter((definition) => definition.code === base);
+
+  return inputs.length === 0
+    ? [base ?? code]
+    : [...new Set(inputs.flatMap((definition) => definition.inputs.flatMap(sourceIndicators)))];
 }
 
 export const isDerivedFeature = (code: string) => code.includes(":") || isCompositeFeature(code);
