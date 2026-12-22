@@ -1,3 +1,4 @@
+import type { createListAuctionsHandler } from "../../queries/list-auctions.handler";
 import type { createSeedReferencesHandler } from "../../../countries/commands/seed-references.handler";
 import type { createSeedUsSeriesHandler } from "../../../series/commands/seed-us-series.handler";
 import type { createSeedWorldBankSeriesHandler } from "../../../series/commands/seed-world-bank-series.handler";
@@ -67,6 +68,7 @@ export type MacroHandlers = {
   readonly getValuation: ReturnType<typeof createGetValuationHandler>;
   readonly getMarketWeather: ReturnType<typeof createGetMarketWeatherHandler>;
   readonly getFxRates: ReturnType<typeof createGetFxRatesHandler>;
+  readonly listAuctions: ReturnType<typeof createListAuctionsHandler>;
   readonly getMarketMood: ReturnType<typeof createGetMarketMoodHandler>;
   readonly getRecentChanges: ReturnType<typeof createGetRecentChangesHandler>;
 };

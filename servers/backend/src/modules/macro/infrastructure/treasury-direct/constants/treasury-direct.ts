@@ -1,0 +1,13 @@
+export const UPCOMING_PATH = "/TA_WS/securities/upcoming";
+export const RESULTS_PATH = "/TA_WS/securities/auctioned";
+export const FORMAT_PARAMETER = "format";
+export const JSON_FORMAT = "json";
+export const DAYS_PARAMETER = "days";
+export const TYPE_PARAMETER = "type";
+export const RESULT_DAYS = "400";
+export const COUPON_TYPES = ["Note", "Bond"] as const;
+export const AUCTIONS_LIFETIME_MS = 10_800_000;
+export const AUCTIONS_RETRY_MS = 600_000;
+export const YES = "Yes";
+export const DAY_LENGTH = 10;
+export const COUPON_KINDS: readonly string[] = COUPON_TYPES;

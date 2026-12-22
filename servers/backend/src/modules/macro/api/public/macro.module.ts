@@ -40,6 +40,7 @@ export function createMacroModule(handlers: MacroHandlers): MacroApi {
     getMarketWeatherAsync: (market, signal) =>
       handlers.getMarketWeather.handleAsync(market, signal),
     getFxRatesAsync: (signal) => handlers.getFxRates.handleAsync(signal),
+    listAuctionsAsync: (signal) => handlers.listAuctions.handleAsync(signal),
     getMarketMoodAsync: (signal) => handlers.getMarketMood.handleAsync(signal),
     getRecentChangesAsync: (days, signal) => handlers.getRecentChanges.handleAsync(days, signal),
     getYieldCurveAsync: (country, signal) => handlers.getYieldCurve.handleAsync(country, signal),

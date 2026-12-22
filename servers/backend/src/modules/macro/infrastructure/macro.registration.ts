@@ -1,4 +1,6 @@
 import { createGetCurrencyBoardHandler } from "../application/countries/queries/get-currency-board.handler";
+import { createListAuctionsHandler } from "../application/common/queries/list-auctions.handler";
+import type { AuctionSource } from "../application/common/contracts/outbound/auction-source";
 import type { MacroApi } from "../api/public/macro-api";
 import { createGetCurrencyPairHandler } from "../application/countries/queries/get-currency-pair.handler";
 import { createSeedGlobalSeriesHandler } from "../application/series/commands/seed-global-series.handler";
@@ -147,10 +149,12 @@ function createMarketHandlers(
     industryReturns,
     policyMeetings,
     releaseHistory,
+    auctions,
   }: {
     readonly industryReturns: IndustryReturnsSource;
     readonly policyMeetings: PolicyMeetingSource;
     readonly releaseHistory?: ReleaseHistorySource | undefined;
+    readonly auctions?: AuctionSource | undefined;
   },
   clock: Clock,
 ) {
@@ -163,6 +167,7 @@ function createMarketHandlers(
     getValuation: createGetValuationHandler(metricHistories, clock),
     getMarketWeather: createGetMarketWeatherHandler(metricHistories, clock),
     getFxRates: createGetFxRatesHandler(metricHistories, clock),
+    listAuctions: createListAuctionsHandler(auctions),
     getMarketMood: createGetMarketMoodHandler(metricHistories, industryReturns, clock),
     getRecentChanges: createGetRecentChangesHandler(
       metricHistories,
@@ -187,6 +192,7 @@ export function composeMacroModule(
     readonly industryReturns: IndustryReturnsSource;
     readonly policyMeetings: PolicyMeetingSource;
     readonly releaseHistory?: ReleaseHistorySource | undefined;
+    readonly auctions?: AuctionSource | undefined;
   },
   clock: Clock,
 ): MacroApi {

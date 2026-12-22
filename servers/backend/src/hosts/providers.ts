@@ -7,6 +7,7 @@ import { createWorldBankMacroDataProvider } from "@/modules/macro/infrastructure
 import { createFederalReservePolicyMeetingSource } from "@/modules/macro/infrastructure/federal-reserve/v1/federal-reserve-policy-meeting-source";
 import { createFredReleaseHistorySource } from "@/modules/macro/infrastructure/fred/v1/fred-release-history-source";
 import { createKenFrenchIndustryReturnsSource } from "@/modules/macro/infrastructure/ken-french/v1/ken-french-industry-returns-source";
+import { createTreasuryDirectAuctionSource } from "@/modules/macro/infrastructure/treasury-direct/v1/treasury-direct-auction-source";
 import type { Clock } from "@/shared-kernel/application/contracts/outbound/clock";
 import type { Env } from "@/platform/configuration/configurations/env.options";
 
@@ -25,6 +26,7 @@ export function createProviders(env: Env, clock: Clock) {
     countrySource: worldbank,
     industryReturns: createKenFrenchIndustryReturnsSource(env.KEN_FRENCH_URL, clock),
     policyMeetings: createFederalReservePolicyMeetingSource(env.FEDERAL_RESERVE_URL, clock),
+    auctions: createTreasuryDirectAuctionSource(env.TREASURY_DIRECT_URL, clock),
     releaseHistory: env.FRED_API_KEY
       ? createFredReleaseHistorySource(env.FRED_API_KEY, env.FRED_API_URL, clock)
       : undefined,

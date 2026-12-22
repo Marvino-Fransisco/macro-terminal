@@ -21,6 +21,9 @@ const envSchema = z.object({
   TREASURY_API_URL: z
     .url({ error: "TREASURY_API_URL must be a valid URL" })
     .default("https://home.treasury.gov/resource-center/data-chart-center/interest-rates"),
+  TREASURY_DIRECT_URL: z
+    .url({ error: "TREASURY_DIRECT_URL must be a valid URL" })
+    .default("https://www.treasurydirect.gov"),
   CFTC_API_URL: z
     .url({ error: "CFTC_API_URL must be a valid URL" })
     .default("https://publicreporting.cftc.gov"),

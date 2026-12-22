@@ -3,6 +3,7 @@ import type { MacroData } from "@/modules/macro/api/public/macro-data";
 import type { MacroCurrencies } from "@/modules/macro/api/public/macro-currencies";
 import type { MacroStocks } from "@/modules/macro/api/public/macro-stocks";
 import type { MacroMarkets } from "@/modules/macro/api/public/macro-markets";
+import { createAuctionsController } from "@/modules/macro/api/http/controllers/auctions.controller";
 import { createFxRatesController } from "@/modules/macro/api/http/controllers/fx-rates.controller";
 import { createMarketWeatherController } from "@/modules/macro/api/http/controllers/market-weather.controller";
 import { createPolicyStanceController } from "@/modules/macro/api/http/controllers/policy-stance.controller";
@@ -71,6 +72,7 @@ export function createHttpRouter({
     .use(createValuationController(macro, access))
     .use(createMarketWeatherController(macro, access))
     .use(createFxRatesController(macro, access))
+    .use(createAuctionsController(macro, access))
     .use(createMarketMoodController(macro, access))
     .use(createRecentChangesController(macro, access))
     .use(createSectorPlaybookController(macro, access))

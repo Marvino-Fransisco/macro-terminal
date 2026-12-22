@@ -1,0 +1,145 @@
+import type { Gauge } from "../../../domain/feature-observations/value-objects/gauge";
+import { HALF_YEAR_CHANGE, LEVEL, LONG_TREND, QUARTER_CHANGE } from "./gauge-measures";
+import { MetricCode } from "./metric-codes";
+
+const POINTS = "pts";
+const PERCENT_UNIT = "%";
+
+export const BOND_WEATHER: Gauge = {
+  bands: [
+    {
+      from: null,
+      label: "Headwind",
+      tone: "bad",
+      meaning: "Rate hikes, inflation fears or rising yields are working against Treasury prices.",
+    },
+    {
+      from: -40,
+      label: "Slight headwind",
+      tone: "bad",
+      meaning: "More things weigh on it than help it.",
+    },
+    {
+      from: -10,
+      label: "Neutral",
+      tone: "neutral",
+      meaning: "The forces on Treasury prices roughly cancel out.",
+    },
+    {
+      from: 10,
+      label: "Slight tailwind",
+      tone: "good",
+      meaning: "More things help it than weigh on it.",
+    },
+    {
+      from: 40,
+      label: "Tailwind",
+      tone: "good",
+      meaning: "Rate cuts, easing inflation or fear are working for Treasury prices.",
+    },
+  ],
+  parts: [
+    {
+      key: "fed-direction",
+      name: "Fed rate, 6-month change",
+      code: MetricCode.policyRate,
+      measure: HALF_YEAR_CHANGE,
+      unit: POINTS,
+      decimals: 2,
+      weight: 2,
+      high: 0.25,
+      low: -0.25,
+      highVote: -1,
+      reasons: {
+        high: "The Fed is raising rates, which pushes bond prices down",
+        middle: "The Fed is on hold",
+        low: "The Fed is cutting rates, which lifts bond prices",
+      },
+    },
+    {
+      key: "inflation-expectations",
+      name: "Expected inflation, 3-month change",
+      code: MetricCode.breakeven10y,
+      measure: QUARTER_CHANGE,
+      unit: POINTS,
+      decimals: 2,
+      weight: 2,
+      high: 0.15,
+      low: -0.15,
+      highVote: -1,
+      reasons: {
+        high: "Markets expect more inflation, so buyers want higher yields",
+        middle: "Inflation expectations are steady",
+        low: "Markets expect less inflation, so buyers accept lower yields",
+      },
+    },
+    {
+      key: "jobs",
+      name: "Unemployment rate, 3-month change",
+      code: MetricCode.unemploymentRate,
+      measure: QUARTER_CHANGE,
+      unit: POINTS,
+      decimals: 1,
+      weight: 1,
+      high: 0.2,
+      low: -0.2,
+      highVote: 1,
+      reasons: {
+        high: "Unemployment is rising, which brings rate cuts closer",
+        middle: "Unemployment is steady",
+        low: "Unemployment is falling, which keeps rates high",
+      },
+    },
+    {
+      key: "real-yield",
+      name: "10-year real yield",
+      code: MetricCode.yieldReal10y,
+      measure: LEVEL,
+      unit: PERCENT_UNIT,
+      decimals: 2,
+      weight: 1,
+      high: 2,
+      low: 0.5,
+      highVote: 1,
+      reasons: {
+        high: "Bonds pay well after inflation, which draws buyers",
+        middle: "Bonds pay a moderate amount after inflation",
+        low: "Bonds pay little after inflation",
+      },
+    },
+    {
+      key: "fear",
+      name: "Stock market fear (VIX)",
+      code: MetricCode.equityVolatility,
+      measure: LEVEL,
+      unit: "",
+      decimals: 1,
+      weight: 1,
+      high: 25,
+      low: 15,
+      highVote: 1,
+      reasons: {
+        high: "Nervous investors move into Treasuries",
+        middle: "Fear is normal",
+        low: "Calm investors prefer stocks to Treasuries",
+      },
+    },
+    {
+      key: "trend",
+      name: "10-year yield against its 200-day average",
+      code: MetricCode.yield10y,
+      measure: LONG_TREND,
+      unit: PERCENT_UNIT,
+      decimals: 1,
+      weight: 1,
+      high: 3,
+      low: -3,
+      highVote: -1,
+      reasons: {
+        high: "Yields are in an uptrend, so prices are falling",
+        middle: "Yields are near their average",
+        low: "Yields are in a downtrend, so prices are rising",
+      },
+    },
+  ],
+};

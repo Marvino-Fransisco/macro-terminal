@@ -38,6 +38,8 @@ The worker fetches each series when it is due. The **Fetch data** button asks fo
 | `GET /api/v1/macro/market-mood` | Fear or greed, and how many sectors take part |
 | `GET /api/v1/macro/recent-changes?days=7` | Indicators that got a new or revised value |
 | `GET /api/v1/macro/market-weather/gold` and `/dollar` | Whether rates, the dollar and fear help or hurt gold or the dollar |
+| `GET /api/v1/macro/market-weather/bonds` | Whether the Fed, inflation and fear help or hurt Treasury prices |
+| `GET /api/v1/macro/auctions` | Coming Treasury note and bond auctions and how the latest ones went |
 | `GET /api/v1/macro/fx-rates` | Dollar index and six exchange rates with their changes |
 | `GET /api/v1/equity/companies/AAPL` | Yearly and quarterly figures, results days and filings of a company |
 | `GET /api/v1/equity/companies/AAPL/insider-trades` | What insiders bought and sold |

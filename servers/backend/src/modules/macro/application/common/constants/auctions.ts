@@ -1,0 +1,2 @@
+export const AUCTION_RESULTS_SHOWN = 12;
+export const AUCTIONS_UPCOMING_SHOWN = 12;
