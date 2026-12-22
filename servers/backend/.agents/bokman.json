@@ -1,5 +1,5 @@
 {
-  "version": "0.3.1",
+  "version": "0.4.0",
   "files": {
     ".agents/skills/bokman-check/SKILL.md": "7fe3825a3a76a2ea405c4b83aef0a5e9d77eb9b67562fc5fb81d41ce7a157814",
     ".agents/skills/bokman-rules/SKILL.md": "56816c2d8edb426896d2ed64e4828ec3b20a3c391390dc80bc23edabbb8b7d40",
