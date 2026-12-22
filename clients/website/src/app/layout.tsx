@@ -10,7 +10,7 @@ const interSans = Inter({
 
 export const metadata: Metadata = {
   title: "Macro Terminal",
-  description: "Track U.S. economic signals, explore historical trends and compare macroeconomic scenarios.",
+  description: "Compare economies and currencies, follow central banks and track U.S. economic signals.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

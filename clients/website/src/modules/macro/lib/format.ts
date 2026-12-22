@@ -1,7 +1,8 @@
 import type { Range, Reading } from "../api/types";
 
-const PREFIXES = ["$", "$ per barrel"];
-const SUFFIXES: Record<string, string> = { "%": "%", pts: " pts", thousand: "k" };
+const SUFFIXES: Record<string, string> = { "%": "%", pts: " pts", thousand: "k", "$ billion": " bn" };
+const MILLIONS = "$ million";
+const MILLIONS_PER_BILLION = 1000;
 const REGIMES = ["", "Overheating", "Goldilocks", "Stagflation", "Slowdown"];
 
 type Format = { unit: string; decimals: number };
@@ -11,11 +12,25 @@ export function formatValue(value: number, { unit, decimals }: Format): string {
     return REGIMES[Math.round(value)] ?? "";
   }
 
-  const rounded = Number(value.toFixed(decimals)) || 0;
-  const number = rounded.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  if (unit === MILLIONS) {
+    return formatValue(value / MILLIONS_PER_BILLION, { unit: "$ billion", decimals: 1 });
+  }
 
-  return `${PREFIXES.includes(unit) ? "$" : ""}${number}${SUFFIXES[unit] ?? ""}`;
+  const rounded = Number(value.toFixed(decimals)) || 0;
+
+  const number = Math.abs(rounded).toLocaleString("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+
+  return `${rounded < 0 ? "-" : ""}${unit.startsWith("$") ? "$" : ""}${number}${SUFFIXES[unit] ?? ""}`;
 }
+
+export const formatSigned = (value: number, format: Format) => {
+  const text = formatValue(value, format);
+
+  return value > 0 && /[1-9]/.test(text) ? `+${text}` : text;
+};
 
 export const formatReading = (reading: Reading) =>
   reading.latest ? formatValue(reading.latest.value, reading) : "No data";

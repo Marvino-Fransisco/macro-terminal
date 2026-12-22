@@ -46,4 +46,25 @@ export type Terminal = {
   refresh: { total: number; waiting: number; isCalculating: boolean; lastPolledAt: string | null };
   attributions: { provider: string; notice: string }[];
 };
+export type YieldCurveLine = { name: string; asOf: string | null; points: { maturity: string; value: number }[] };
+export type YieldCurve = { lines: YieldCurveLine[] };
+export type IndicatorReading = Reading & {
+  previous: Point | null;
+  yearAgo: Point | null;
+  upIs: Tone;
+  meaning: string;
+  trend: Point[];
+};
+export type IndicatorGroup = { name: string; indicators: IndicatorReading[] };
+export type GaugePart = Omit<Metric, "name"> & {
+  key: string;
+  name: string;
+  weight: number;
+  point: Point | null;
+  vote: number | null;
+  reason: string | null;
+};
+export type Gauge = { score: number | null; band: Band | null; parts: GaugePart[] };
+export type PolicyStance = { gauge: Gauge; rate: Reading; nextMeeting: string | null; projections: Point[] };
 export type MetricHistory = { metric: Metric; observations: Point[] };
+export type RecentChange = { updatedOn: string; group: string; indicator: IndicatorReading };

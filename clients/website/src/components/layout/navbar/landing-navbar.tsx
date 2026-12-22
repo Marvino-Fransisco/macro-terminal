@@ -18,7 +18,10 @@ export function LandingNavbar() {
           </NavbarBrand>
           <NavbarContent>
             <NavbarLink asChild className="h-10">
-              <Link href="/macro">Macro</Link>
+              <Link href="/macro">Terminal</Link>
+            </NavbarLink>
+            <NavbarLink asChild className="hidden h-10 sm:inline-flex">
+              <Link href="/currencies">Currencies</Link>
             </NavbarLink>
             <NavbarLink asChild className="h-10">
               <Link href="/pricing">Pricing</Link>

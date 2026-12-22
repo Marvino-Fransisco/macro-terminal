@@ -10,7 +10,7 @@ export function PricingView() {
         <p className="mb-5 font-mono text-xs uppercase tracking-widest">Pricing</p>
         <h1 className="text-5xl font-semibold tracking-tighter sm:text-6xl">Explore the terminal for free.</h1>
         <p className="mt-5 max-w-sm text-lg leading-relaxed text-muted-foreground">
-          Start with the latest U.S. economic signals or create a free account.
+          Create a free account to use every page.
         </p>
         <Link href="/macro" className="mt-6 inline-flex items-center gap-2 font-medium hover:underline">
           Open terminal <ArrowRight size={17} aria-hidden="true" />
@@ -22,7 +22,8 @@ export function PricingView() {
         <ul className="my-7 space-y-4 border-t pt-6 text-sm">
           {[
             "U.S. economic signals and outlooks",
-            "Interactive charts and historical readings",
+            "Currency strength and country comparisons",
+            "Price charts, economic calendar and news",
             "Economic scenarios and supporting evidence",
           ].map((feature) => (
             <li key={feature} className="flex items-center gap-3">

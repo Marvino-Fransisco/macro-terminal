@@ -1,5 +1,6 @@
 import { Card } from "bokman-ui/card";
 import { notFound } from "next/navigation";
+import { getIndicators } from "../api/get-indicators";
 import { getMetricHistory } from "../api/get-metric-history";
 import { getTerminal } from "../api/get-terminal";
 import type { MetricHistory } from "../api/types";
@@ -23,7 +24,10 @@ export async function MetricView({ code, range }: MetricViewProps) {
   const { signals, outlooks } = await getTerminal();
   const signal = signals.find(({ reading }) => reading.code === code);
   const outlook = outlooks.find(({ reading }) => reading.code === code);
-  const reading = signal?.reading ?? outlook?.reading;
+  const known = signal?.reading ?? outlook?.reading;
+  const groups = known ? [] : await getIndicators();
+  const indicator = groups.flatMap(({ indicators }) => indicators).find((item) => item.code === code);
+  const reading = known ?? indicator;
 
   if (!reading) {
     notFound();
@@ -56,6 +60,7 @@ export async function MetricView({ code, range }: MetricViewProps) {
           bands={bands}
         />
       </Card>
+      {indicator && <p>{indicator.meaning}</p>}
       {signal && <SignalMeaning signal={signal} />}
       {outlook && (
         <Card className="flex flex-col gap-3">
