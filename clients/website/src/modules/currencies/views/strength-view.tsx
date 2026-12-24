@@ -1,3 +1,4 @@
+import { DeskSnapshot } from "@/components/shared/desk-snapshot";
 import { cn } from "bokman-ui/util";
 import Link from "next/link";
 import { getCurrencies } from "../api/get-currencies";
@@ -20,6 +21,12 @@ export async function StrengthView({ show }: StrengthViewProps) {
   const majors = byScore(currencies.filter(({ isMajor }) => isMajor));
   const current = show === "all" ? "all" : "majors";
   const rateOf = (item: (typeof majors)[number]) => findFactor(item, "policy-rate")?.latest?.value;
+
+  const visible = current === "all" ? byScore(currencies) : majors;
+  const scored = visible.filter(({ score }) => score !== null);
+  const highest = scored[0];
+  const lowest = scored.at(-1);
+  const pairs = widestPairs(majors);
 
   const gaps = majors.map((base) => ({
     label: base.currency ?? base.name,
@@ -51,7 +58,19 @@ export async function StrengthView({ show }: StrengthViewProps) {
             ))}
           </nav>
         </div>
-        <StrengthTable currencies={current === "all" ? byScore(currencies) : majors} />
+        <DeskSnapshot
+          items={[
+            { label: "Scored", value: `${scored.length} / ${visible.length}` },
+            { label: "Highest score", value: highest?.score ?? "—", detail: highest?.name ?? "No data" },
+            { label: "Lowest score", value: lowest?.score ?? "—", detail: lowest?.name ?? "No data" },
+            {
+              label: "Major spread",
+              value: pairs[0] ? `${pairs[0].gap} pts` : "—",
+              detail: pairs[0] ? `${pairs[0].strong.currency} / ${pairs[0].weak.currency}` : "Not enough data",
+            },
+          ]}
+        />
+        <StrengthTable currencies={visible} />
         {currencies[0] && <ScoreMethod factors={currencies[0].factors} />}
       </section>
       <section className="flex flex-col gap-4">
@@ -59,7 +78,11 @@ export async function StrengthView({ show }: StrengthViewProps) {
           <h2>Widest gaps between majors</h2>
           <p className="text-muted-foreground">Open a pair to see what is behind the gap.</p>
         </div>
-        <PairList pairs={widestPairs(majors)} />
+        {pairs.length ? (
+          <PairList pairs={pairs} />
+        ) : (
+          <p className="text-muted">Two scored majors are needed to compare strength.</p>
+        )}
       </section>
       <section className="flex flex-col gap-4">
         <div>

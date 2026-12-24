@@ -1,49 +1,51 @@
-import { Badge } from "bokman-ui/badge";
-import { Table } from "bokman-ui/table";
-import { TableBody } from "bokman-ui/table-body";
-import { TableCell } from "bokman-ui/table-cell";
-import { TableHead } from "bokman-ui/table-head";
-import { TableRow } from "bokman-ui/table-row";
+"use client";
+
+import { DataGrid, type DataGridColumn } from "bokman-ui/data-grid";
+import { StatusIndicator } from "bokman-ui/status-indicator";
+import { useMemo } from "react";
+import { numberColumn } from "@/lib/grid-column";
 import type { Position } from "../api/types";
 import { formatCount, formatMoney, formatMove, formatShare } from "../lib/format";
 
-const CHANGES = {
-  new: { label: "New", variant: "success" },
-  added: { label: "Added", variant: "success" },
-  trimmed: { label: "Trimmed", variant: "destructive" },
-  unchanged: { label: "No change", variant: "neutral" },
+const changes = {
+  new: { label: "New", tone: "success" },
+  added: { label: "Added", tone: "success" },
+  trimmed: { label: "Trimmed", tone: "error" },
+  unchanged: { label: "No change", tone: "default" },
 } as const;
+
+const columns: DataGridColumn[] = [
+  { key: "issuer", label: "Company", pin: true, width: 220 },
+  numberColumn("value", "Value ($)", formatMoney),
+  numberColumn("weight", "Share of the fund (%)", formatShare),
+  numberColumn("shares", "Shares", formatCount),
+  {
+    key: "status",
+    label: "Against the quarter before",
+    group: true,
+    filter: true,
+    width: 250,
+    render: ({ status, tone }) => (
+      <StatusIndicator tone={tone === "success" || tone === "error" ? tone : "default"}>
+        {String(status)}
+      </StatusIndicator>
+    ),
+  },
+  numberColumn("sharesChange", "Share change (%)", formatMove),
+];
 
 type HoldingsTableProps = { positions: Position[] };
 
 export function HoldingsTable({ positions }: HoldingsTableProps) {
-  return (
-    <Table aria-label="Fund holdings">
-      <thead>
-        <TableRow>
-          <TableHead>Company</TableHead>
-          <TableHead>Value</TableHead>
-          <TableHead>Share of the fund</TableHead>
-          <TableHead>Shares</TableHead>
-          <TableHead>Against the quarter before</TableHead>
-        </TableRow>
-      </thead>
-      <TableBody>
-        {positions.map(({ issuer, cusip, value, weight, shares, change, sharesChange }) => (
-          <TableRow key={cusip}>
-            <TableCell className="font-medium">{issuer}</TableCell>
-            <TableCell className="whitespace-nowrap tabular-nums">{formatMoney(value)}</TableCell>
-            <TableCell className="tabular-nums">{formatShare(weight)}</TableCell>
-            <TableCell className="tabular-nums">{formatCount(shares)}</TableCell>
-            <TableCell className="whitespace-nowrap">
-              <Badge variant={CHANGES[change].variant}>
-                {CHANGES[change].label}
-                {sharesChange !== null && sharesChange !== 0 && ` ${formatMove(sharesChange)}`}
-              </Badge>
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+  const rows = useMemo(
+    () =>
+      positions.map((position) => {
+        const { label, tone } = changes[position.change];
+
+        return { ...position, id: position.cusip, status: label, tone };
+      }),
+    [positions],
   );
+
+  return <DataGrid label="Fund holdings" columns={columns} rows={rows} exportName="holdings.csv" />;
 }

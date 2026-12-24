@@ -1,5 +1,5 @@
 import { createDrizzleUnitOfWork } from "@/platform/persistence/drizzle-unit-of-work";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import type { Clock } from "@/shared-kernel/application/contracts/outbound/clock";
 import type { IdentityAccounts } from "../api/public/identity-accounts";
 import { createIdentityModule } from "../api/public/identity.module";

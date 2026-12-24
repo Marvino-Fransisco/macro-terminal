@@ -1,3 +1,4 @@
+import { DeskSnapshot } from "@/components/shared/desk-snapshot";
 import { getTerminal } from "../api/get-terminal";
 import { OutlookCard } from "../components/outlook-card";
 import { SignalCard } from "../components/signal-card";
@@ -9,7 +10,15 @@ export async function SignalsView() {
     <div className="flex flex-col gap-10 py-8">
       <section className="flex flex-col gap-4">
         <h1>Signals right now</h1>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <DeskSnapshot
+          items={[
+            { label: "Favorable", value: signals.filter(({ current }) => current?.tone === "good").length },
+            { label: "Neutral", value: signals.filter(({ current }) => current?.tone === "neutral").length },
+            { label: "Adverse", value: signals.filter(({ current }) => current?.tone === "bad").length },
+            { label: "Unrated", value: signals.filter(({ current }) => !current).length },
+          ]}
+        />
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {signals.map((signal) => (
             <SignalCard key={signal.reading.code} signal={signal} />
           ))}

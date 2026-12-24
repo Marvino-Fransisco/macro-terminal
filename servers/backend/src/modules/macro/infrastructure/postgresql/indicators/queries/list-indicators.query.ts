@@ -1,6 +1,6 @@
 import { asc, sql } from "drizzle-orm";
 import type { Query } from "@/shared-kernel/application/contracts/outbound/query";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
 import type { Indicator } from "../../../../domain/indicators/indicator.entity";
 import type { ListIndicatorsCriteria } from "../../../../application/common/dtos/query/list-indicators.criteria";

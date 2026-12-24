@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { composeWorkspaceModule } from "@/modules/workspace/infrastructure/workspace.registration";
 import { createDrizzleUnitOfWork } from "@/platform/persistence/drizzle-unit-of-work";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 
 const url = process.env.TEST_DATABASE_URL;
 const integration = test.skipIf(!url);

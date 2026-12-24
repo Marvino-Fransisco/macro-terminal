@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Query } from "@/shared-kernel/application/contracts/outbound/query";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
 import type { LatestPointsCriteria } from "../../../../application/common/dtos/query/latest-points.criteria";
 import type { LatestPointModel } from "../../../../application/common/dtos/result/latest-point.model";

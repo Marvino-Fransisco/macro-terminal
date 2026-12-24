@@ -1,3 +1,4 @@
+import { RelativeTime } from "bokman-ui/relative-time";
 import type { Article } from "../api/types";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
@@ -17,7 +18,8 @@ export function ArticleList({ articles }: ArticleListProps) {
       {articles.map(({ url, title, summary, source, publishedAt }) => (
         <li key={`${source}-${url}-${title}`} className="flex flex-col gap-1 py-3">
           <span className="text-xs text-muted-foreground">
-            {source} · <time dateTime={publishedAt}>{dateFormat.format(new Date(publishedAt))} UTC</time>
+            {source} · <RelativeTime date={publishedAt} locale="en" /> ·{" "}
+            <time dateTime={publishedAt}>{dateFormat.format(new Date(publishedAt))} UTC</time>
           </span>
           <a
             href={url}

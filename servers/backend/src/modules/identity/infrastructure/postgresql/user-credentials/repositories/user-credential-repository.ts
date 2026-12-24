@@ -1,5 +1,5 @@
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import type { UserCredentialRepository } from "../../../../domain/user-credentials/user-credential-repository";
 import { userCredentialsTable } from "../configurations/user-credential.schema";
 

@@ -13,7 +13,7 @@ import { featureObservationsTable } from "@/modules/macro/infrastructure/postgre
 import { indicatorsTable } from "@/modules/macro/infrastructure/postgresql/indicators/configurations/indicator.schema";
 import { ingestionRunsTable } from "@/modules/macro/infrastructure/postgresql/configurations/ingestion-run.schema";
 import { seriesTable } from "@/modules/macro/infrastructure/postgresql/series/configurations/series.schema";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import type { Series } from "@/modules/macro/domain/series/series.entity";
 import type { BaseEntity } from "@/shared-kernel/domain/entities/base-entity";
 import { createCountryIso3 } from "@/shared-kernel/domain/value-objects/country-iso3";
@@ -441,6 +441,21 @@ integration(
     });
   },
 );
+
+integration("leases only series belonging to the requested provider", async () => {
+  await scenario(async (repository, series) => {
+    const now = new Date("2024-01-01");
+    const until = new Date("2024-01-01T00:30:00Z");
+
+    const bis = await repository.series.getDueAsync(now, until, 1, "bis");
+
+    expect(bis).toHaveLength(0);
+
+    expect(await repository.series.getDueAsync(now, until, 1, "fred")).toMatchObject([
+      { id: series.id },
+    ]);
+  });
+});
 
 integration("due-series leasing and repeated failure reporting", async () => {
   await scenario(async (repository, series) => {

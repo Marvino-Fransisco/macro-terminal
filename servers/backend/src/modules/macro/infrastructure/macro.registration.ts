@@ -37,7 +37,7 @@ import type { CountrySource } from "../application/common/contracts/outbound/cou
 import { createCountryRepository } from "./postgresql/countries/repositories/country-repository";
 import { createIndicatorRepository } from "./postgresql/indicators/repositories/indicator-repository";
 import type { Clock } from "@/shared-kernel/application/contracts/outbound/clock";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import { createMacroModule } from "../api/public/macro.module";
 import type { MacroDataProviderResolver } from "../application/common/contracts/outbound/macro-data-provider-resolver";
 import { createClaimDueSeriesHandler } from "../application/series/commands/claim-due-series.handler";

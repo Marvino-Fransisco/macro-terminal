@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
 import type { TradeRepository } from "../../../../domain/trades/trade-repository";
 import { tradesTable } from "../configurations/trade.schema";

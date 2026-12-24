@@ -60,6 +60,68 @@
   }
 }
 
+.terminal-workspace {
+  --bg-dark: light-dark(#edf1f5, #080e16);
+  --bg-background: var(--bg-dark);
+  --bg: light-dark(#ffffff, #101923);
+  --bg-light: light-dark(#e4ebf2, #192837);
+  --border: light-dark(#cbd6e0, #253546);
+  --primary: light-dark(#132331, #e7f0f8);
+  --muted: light-dark(#526678, #93a8bc);
+  --text-success: light-dark(#007462, #45e4be);
+  --bg-success: light-dark(#d6f7ef, #0d332f);
+  --text-confirmation: light-dark(#5742b9, #b29aff);
+  --bg-confirmation: light-dark(#ede9ff, #292441);
+  --bg-warning: light-dark(#fff4d8, #302617);
+  --text-warning: light-dark(#835100, #ffc267);
+}
+
+.terminal-desk > div {
+  @apply min-w-0 gap-4 py-0;
+}
+
+.terminal-desk h1 {
+  @apply font-mono text-xl leading-tight tracking-tight sm:text-2xl;
+}
+
+.terminal-desk h1 + p {
+  @apply mt-1 text-sm text-muted;
+}
+
+.terminal-desk :where(h2, h3) {
+  @apply font-mono text-sm font-semibold;
+}
+
+.terminal-desk > div > section:has(h2) {
+  @apply min-w-0 gap-3 border bg-base p-3 sm:p-4;
+}
+
+.terminal-desk section h2 {
+  @apply border-s-2 border-s-success ps-2;
+}
+
+.terminal-desk table {
+  @apply text-sm tabular-nums;
+}
+
+.terminal-desk thead th {
+  @apply bg-light font-mono text-xs font-medium text-muted;
+}
+
+.terminal-desk nav a[aria-current="true"] {
+  @apply bg-success text-success;
+}
+
+.fx-history {
+  --primary: var(--text-success);
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--border) 40%, transparent) 1px, transparent 1px);
+  background-size: 10% 100%;
+}
+
+.fx-history.fx-quote {
+  --primary: var(--text-confirmation);
+}
+
 .logo-light {
   display: block;
 }

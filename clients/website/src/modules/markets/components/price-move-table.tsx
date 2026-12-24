@@ -1,50 +1,43 @@
-import { Table } from "bokman-ui/table";
-import { TableBody } from "bokman-ui/table-body";
-import { TableCell } from "bokman-ui/table-cell";
-import { TableHead } from "bokman-ui/table-head";
-import { TableRow } from "bokman-ui/table-row";
-import { formatChange } from "@/modules/prices";
+"use client";
+
+import { DataGrid, type DataGridColumn } from "bokman-ui/data-grid";
+import { useMemo } from "react";
+import { numberColumn } from "@/lib/grid-column";
+import { formatChange } from "@/lib/price-format";
 import type { PriceMove } from "../api/types";
+
+const metrics: DataGridColumn[] = [
+  { key: "periodDate", label: "Date", render: ({ periodDate }) => String(periodDate ?? "No data") },
+  {
+    key: "value",
+    label: "Last",
+    align: "end",
+    render: ({ value, decimals }) => {
+      if (typeof value !== "number" || typeof decimals !== "number") {
+        return "–";
+      }
+
+      return value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    },
+  },
+  numberColumn("dayChange", "Day (%)", formatChange),
+  numberColumn("monthChange", "1 month (%)", formatChange),
+  numberColumn("quarterChange", "3 months (%)", formatChange),
+  numberColumn("yearChange", "1 year (%)", formatChange),
+  numberColumn("againstAverage", "Against 200-day average (%)", formatChange),
+];
 
 type PriceMoveTableProps = { label: string; heading: string; rates: PriceMove[] };
 
 export function PriceMoveTable({ label, heading, rates }: PriceMoveTableProps) {
+  const rows = useMemo(() => rates.map((rate) => ({ ...rate, id: rate.code })), [rates]);
+
   return (
-    <Table aria-label={label}>
-      <thead>
-        <TableRow>
-          <TableHead>{heading}</TableHead>
-          <TableHead>Last</TableHead>
-          <TableHead>Day</TableHead>
-          <TableHead>1 month</TableHead>
-          <TableHead>3 months</TableHead>
-          <TableHead>1 year</TableHead>
-          <TableHead>Against 200-day average</TableHead>
-        </TableRow>
-      </thead>
-      <TableBody>
-        {rates.map((rate) => (
-          <TableRow key={rate.code}>
-            <TableCell>
-              <span className="font-medium">{rate.name}</span>
-              <p className="text-xs text-muted-foreground">{rate.periodDate ?? "No data"}</p>
-            </TableCell>
-            <TableCell className="whitespace-nowrap tabular-nums">
-              {rate.value === null
-                ? "–"
-                : rate.value.toLocaleString("en-US", {
-                    minimumFractionDigits: rate.decimals,
-                    maximumFractionDigits: rate.decimals,
-                  })}
-            </TableCell>
-            <TableCell className="whitespace-nowrap tabular-nums">{formatChange(rate.dayChange)}</TableCell>
-            <TableCell className="whitespace-nowrap tabular-nums">{formatChange(rate.monthChange)}</TableCell>
-            <TableCell className="whitespace-nowrap tabular-nums">{formatChange(rate.quarterChange)}</TableCell>
-            <TableCell className="whitespace-nowrap tabular-nums">{formatChange(rate.yearChange)}</TableCell>
-            <TableCell className="whitespace-nowrap tabular-nums">{formatChange(rate.againstAverage)}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataGrid
+      label={label}
+      columns={[{ key: "name", label: heading, pin: true }, ...metrics]}
+      rows={rows}
+      exportName={`${label}.csv`}
+    />
   );
 }

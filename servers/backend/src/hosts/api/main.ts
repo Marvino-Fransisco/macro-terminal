@@ -1,6 +1,6 @@
 import { Elysia } from "elysia";
 import { ENV } from "@/platform/configuration/configurations/env.options";
-import { createSupabaseConnectionAsync } from "@/platform/persistence/supabase/supabase.connection";
+import { createPostgresConnectionAsync } from "@/platform/persistence/postgres/postgres.connection";
 import { composeMacroModule } from "@/modules/macro/infrastructure/macro.registration";
 import { createProviders } from "../providers";
 import { LOOPBACK_ADDRESS } from "@/platform/http/constants/loopback";
@@ -13,7 +13,7 @@ import { createHttpRouter } from "./http.router";
 import { composeWorkspaceModule } from "@/modules/workspace/infrastructure/workspace.registration";
 
 async function mainAsync() {
-  const db = await createSupabaseConnectionAsync();
+  const db = await createPostgresConnectionAsync();
   const clock = createSystemClock();
 
   const workspace = composeWorkspaceModule(db, clock);

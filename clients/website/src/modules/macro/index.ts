@@ -1,6 +1,7 @@
 export { getIndicators } from "./api/get-indicators";
 export { getRecentChanges } from "./api/get-recent-changes";
 export { getPolicyStance } from "./api/get-policy-stance";
+export { ScoreMeter } from "./components/score-meter";
 export { GaugeCard } from "./components/gauge-card";
 export { IndicatorTable } from "./components/indicator-table";
 export { MacroHeader } from "./components/macro-header";

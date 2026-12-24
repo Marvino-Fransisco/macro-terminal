@@ -7,7 +7,11 @@ import type { IngestSeriesResponse } from "../../application/common/dtos/respons
 import type { ProviderFailureResponse } from "../../application/common/dtos/response/provider-failure.response";
 
 export interface MacroJobs {
-  claimDueSeriesAsync(limit: number, signal?: AbortSignal): Promise<DueSeriesResponse[]>;
+  claimDueSeriesAsync(
+    limit: number,
+    provider: DueSeriesResponse["provider"],
+    signal?: AbortSignal,
+  ): Promise<DueSeriesResponse[]>;
   ingestSeriesAsync(
     request: IngestSeriesRequest,
     signal?: AbortSignal,

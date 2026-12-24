@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import { featureJobsTable } from "../../configurations/feature-job.schema";
 
 export const requestFeaturesAsync = async (

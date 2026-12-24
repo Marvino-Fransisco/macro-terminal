@@ -41,9 +41,23 @@ export function CommandMenu() {
       <Command
         label="Search pages"
         items={COMMANDS}
-        onItemSelect={({ id }) => {
+        footer={<span className="text-xs text-muted-foreground">⌘ / Ctrl + Enter opens a new tab</span>}
+        onItemSelect={({ id }, { modifier }) => {
+          const destination = COMMANDS.find((item) => item.id === id);
+
+          if (!destination) {
+            return;
+          }
+
           setIsOpen(false);
-          router.push(id);
+
+          if (modifier) {
+            window.open(destination.id, "_blank", "noopener,noreferrer");
+
+            return;
+          }
+
+          router.push(destination.id);
         }}
       />
     </Dialog>

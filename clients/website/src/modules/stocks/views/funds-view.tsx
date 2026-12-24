@@ -49,7 +49,7 @@ export async function FundsView({ fund }: FundsViewProps) {
               ? ` Changes are against ${holdings.comparedWith}.`
               : " The quarter before could not be read, so changes are not shown."}
           </p>
-          <HoldingsTable positions={holdings.positions} />
+          <HoldingsTable key={current?.id} positions={holdings.positions} />
           {holdings.exits.length > 0 && (
             <section className="flex flex-col gap-2">
               <h2>Sold completely</h2>

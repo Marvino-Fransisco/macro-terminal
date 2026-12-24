@@ -1,52 +1,46 @@
-import { Table } from "bokman-ui/table";
-import { TableBody } from "bokman-ui/table-body";
-import { TableCell } from "bokman-ui/table-cell";
-import { TableHead } from "bokman-ui/table-head";
-import { TableRow } from "bokman-ui/table-row";
+"use client";
+
+import { DataGrid, type DataGridColumn } from "bokman-ui/data-grid";
 import Link from "next/link";
-import { againstAverage, formatChange, formatPrice, type Price } from "@/modules/prices";
-import { companyPath } from "../lib/format";
+import { useMemo } from "react";
+import { numberColumn } from "@/lib/grid-column";
+import { againstAverage, formatChange, formatPrice } from "@/lib/price-format";
+import type { Price } from "@/modules/prices";
+import { companyPath, formatShare } from "../lib/format";
+
+const columns: DataGridColumn[] = [
+  {
+    key: "ticker",
+    label: "Ticker",
+    pin: true,
+    render: ({ id }) => (
+      <Link href={companyPath(id)} className="font-medium underline-offset-4 hover:underline">
+        {id}
+      </Link>
+    ),
+  },
+  { key: "day", label: "Date", render: ({ day }) => String(day ?? "No price") },
+  numberColumn("price", "Last close", formatPrice),
+  numberColumn("changePercent", "Day (%)", formatChange),
+  numberColumn("monthReturn", "1 month (%)", formatChange),
+  numberColumn("quarterReturn", "3 months (%)", formatChange),
+  numberColumn("yearReturn", "1 year (%)", formatChange),
+  numberColumn("againstAverage", "Against 200-day average (%)", formatChange),
+  numberColumn("belowHighPercent", "Below 1-year high (%)", formatShare),
+];
 
 type PriceTableProps = { prices: Price[] };
 
 export function PriceTable({ prices }: PriceTableProps) {
-  return (
-    <Table aria-label="Watchlist prices">
-      <thead>
-        <TableRow>
-          <TableHead>Ticker</TableHead>
-          <TableHead>Last close</TableHead>
-          <TableHead>Day</TableHead>
-          <TableHead>1 month</TableHead>
-          <TableHead>3 months</TableHead>
-          <TableHead>1 year</TableHead>
-          <TableHead>Against 200-day average</TableHead>
-          <TableHead>Below 1-year high</TableHead>
-        </TableRow>
-      </thead>
-      <TableBody>
-        {prices.map((item) => (
-          <TableRow key={item.ticker}>
-            <TableCell>
-              <Link href={companyPath(item.ticker)} className="font-medium underline-offset-4 hover:underline">
-                {item.ticker}
-              </Link>
-              <p className="text-xs text-muted-foreground">{item.day ?? "No price"}</p>
-            </TableCell>
-            <TableCell className="whitespace-nowrap tabular-nums">{formatPrice(item.price)}</TableCell>
-            <TableCell className="whitespace-nowrap tabular-nums">{formatChange(item.changePercent)}</TableCell>
-            <TableCell className="whitespace-nowrap tabular-nums">{formatChange(item.monthReturn)}</TableCell>
-            <TableCell className="whitespace-nowrap tabular-nums">{formatChange(item.quarterReturn)}</TableCell>
-            <TableCell className="whitespace-nowrap tabular-nums">{formatChange(item.yearReturn)}</TableCell>
-            <TableCell className="whitespace-nowrap tabular-nums">
-              {formatChange(againstAverage(item.price, item.longAverage))}
-            </TableCell>
-            <TableCell className="whitespace-nowrap tabular-nums">
-              {item.belowHighPercent === null ? "–" : `${item.belowHighPercent.toFixed(1)}%`}
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+  const rows = useMemo(
+    () =>
+      prices.map((item) => ({
+        ...item,
+        id: item.ticker,
+        againstAverage: againstAverage(item.price, item.longAverage),
+      })),
+    [prices],
   );
+
+  return <DataGrid label="Watchlist prices" columns={columns} rows={rows} exportName="watchlist.csv" />;
 }

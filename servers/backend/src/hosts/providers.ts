@@ -1,3 +1,4 @@
+import { createProviderHttpClient } from "@/platform/fetching/provider-http-client";
 import { createFredMacroDataProvider } from "@/modules/macro/infrastructure/fred/v1/fred-macro-data-provider";
 import { createBisMacroDataProvider } from "@/modules/macro/infrastructure/bis/v2/bis-macro-data-provider";
 import { createBlsMacroDataProvider } from "@/modules/macro/infrastructure/bls/v2/bls-macro-data-provider";
@@ -11,14 +12,29 @@ import { createTreasuryDirectAuctionSource } from "@/modules/macro/infrastructur
 import type { Clock } from "@/shared-kernel/application/contracts/outbound/clock";
 import type { Env } from "@/platform/configuration/configurations/env.options";
 
+const REQUEST_INTERVAL_MS = { bis: 2000, bls: 2000, treasury: 1000, worldbank: 1000, fred: 1000 };
+
 export function createProviders(env: Env, clock: Clock) {
-  const worldbank = createWorldBankMacroDataProvider(env.WORLD_BANK_API_URL);
+  const http = (provider: keyof typeof REQUEST_INTERVAL_MS) =>
+    createProviderHttpClient({ clock, minIntervalMs: REQUEST_INTERVAL_MS[provider] });
+
+  const worldbank = createWorldBankMacroDataProvider(
+    env.WORLD_BANK_API_URL,
+    http("worldbank"),
+    clock,
+  );
 
   const fred = env.FRED_API_KEY
-    ? createFredMacroDataProvider(env.FRED_API_KEY, env.FRED_API_URL)
+    ? createFredMacroDataProvider(env.FRED_API_KEY, env.FRED_API_URL, http("fred"))
     : undefined;
 
-  const bls = createBlsMacroDataProvider(env.BLS_API_URL, env.BLS_API_KEY);
+  const adapters = {
+    worldbank,
+    bls: createBlsMacroDataProvider(env.BLS_API_URL, env.BLS_API_KEY, http("bls"), clock),
+    treasury: createTreasuryMacroDataProvider(env.TREASURY_API_URL, http("treasury"), clock),
+    bis: createBisMacroDataProvider(env.BIS_API_URL, http("bis")),
+    ...(fred ? { fred } : {}),
+  };
 
   return {
     worldbank,
@@ -30,12 +46,7 @@ export function createProviders(env: Env, clock: Clock) {
     releaseHistory: env.FRED_API_KEY
       ? createFredReleaseHistorySource(env.FRED_API_KEY, env.FRED_API_URL, clock)
       : undefined,
-    resolve: createConfiguredMacroDataProviderResolver({
-      worldbank,
-      bls,
-      treasury: createTreasuryMacroDataProvider(env.TREASURY_API_URL),
-      bis: createBisMacroDataProvider(env.BIS_API_URL),
-      ...(fred ? { fred } : {}),
-    }),
+    ingestionProviders: Object.keys(adapters) as (keyof typeof adapters)[],
+    resolve: createConfiguredMacroDataProviderResolver(adapters),
   };
 }

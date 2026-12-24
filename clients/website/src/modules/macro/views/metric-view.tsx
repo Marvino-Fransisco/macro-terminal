@@ -53,6 +53,7 @@ export async function MetricView({ code, range }: MetricViewProps) {
       </div>
       <Card>
         <MetricChart
+          key={`${code}:${current}`}
           label={reading.name}
           unit={reading.unit}
           decimals={reading.decimals}
@@ -68,7 +69,7 @@ export async function MetricView({ code, range }: MetricViewProps) {
           <p className="text-sm text-muted-foreground">{outlook.reason}</p>
         </Card>
       )}
-      <HistoryTable metric={reading} points={histories[0]?.observations ?? []} />
+      <HistoryTable key={`${code}:${current}`} metric={reading} points={histories[0]?.observations ?? []} />
     </div>
   );
 }

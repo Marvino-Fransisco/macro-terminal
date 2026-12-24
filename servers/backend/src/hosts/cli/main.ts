@@ -1,6 +1,6 @@
 import { composeMacroModule } from "@/modules/macro/infrastructure/macro.registration";
 import { ENV } from "@/platform/configuration/configurations/env.options";
-import { createSupabaseConnectionAsync } from "@/platform/persistence/supabase/supabase.connection";
+import { createPostgresConnectionAsync } from "@/platform/persistence/postgres/postgres.connection";
 import { createSystemClock } from "@/platform/time/system-clock";
 import { createProviders } from "../providers";
 import { backfillAsync, calendarAsync, coverageAsync } from "./commands/operate";
@@ -55,7 +55,7 @@ async function mainAsync([command = "", ...args]: readonly string[]) {
     throw new Error(`Commands: ${[...Object.keys(OFFLINE), ...Object.keys(DATABASE)].join(", ")}`);
   }
 
-  const db = await createSupabaseConnectionAsync();
+  const db = await createPostgresConnectionAsync();
 
   try {
     await run({ ...providers, macro: composeMacroModule(db, providers, providers.clock) }, args);

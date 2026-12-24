@@ -1,3 +1,4 @@
+import { DeskSnapshot } from "@/components/shared/desk-snapshot";
 import { EmptyState } from "bokman-ui/empty-state";
 import { getIndicators } from "@/modules/macro";
 import { ActionError, GAUGE_PREFIX, getGauges, getProfile, getReadings } from "@/modules/workspace";
@@ -26,6 +27,14 @@ export async function DashboardView({ error }: DashboardViewProps) {
         <h1>My dashboard</h1>
         <p className="text-muted-foreground">The numbers, scores and charts you chose to see every day.</p>
       </div>
+      <DeskSnapshot
+        items={[
+          { label: "Pinned items", value: pins.length },
+          { label: "Scores", value: pins.filter(({ kind }) => kind === "gauge").length },
+          { label: "Indicators", value: pins.filter(({ kind }) => kind === "indicator").length },
+          { label: "Charts", value: pins.filter(({ kind }) => kind === "chart").length },
+        ]}
+      />
       <ActionError error={error} />
       {pins.length > 0 ? (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

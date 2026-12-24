@@ -8,7 +8,7 @@ import { WORLD_BANK_CATALOG } from "@/modules/macro/domain/indicators/constants/
 import { composeMacroModule } from "@/modules/macro/infrastructure/macro.registration";
 import { marketSources } from "./market-sources";
 import { createDrizzleUnitOfWork } from "@/platform/persistence/drizzle-unit-of-work";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import { createCountryIso2 } from "@/shared-kernel/domain/value-objects/country-iso2";
 import { createCountryIso3 } from "@/shared-kernel/domain/value-objects/country-iso3";
 import { createName } from "@/shared-kernel/domain/value-objects/name";

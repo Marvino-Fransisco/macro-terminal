@@ -1,6 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
 import type { Query } from "@/shared-kernel/application/contracts/outbound/query";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
 import type { Series } from "../../../../domain/series/series.entity";
 import type { CountrySeriesCriteria } from "../../../../application/common/dtos/query/country-series.criteria";

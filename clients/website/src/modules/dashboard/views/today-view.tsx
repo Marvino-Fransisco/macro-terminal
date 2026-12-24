@@ -1,3 +1,4 @@
+import { DeskSnapshot } from "@/components/shared/desk-snapshot";
 import { Badge } from "bokman-ui/badge";
 import { Card } from "bokman-ui/card";
 import Link from "next/link";
@@ -43,9 +44,17 @@ export async function TodayView() {
         <h1>Today</h1>
         <p className="text-muted-foreground">The short version: where things stand, what changed and what is coming.</p>
       </div>
+      <DeskSnapshot
+        items={[
+          { label: "Next Fed meeting", value: stance?.nextMeeting ?? "—" },
+          { label: "Triggered alerts", value: `${triggered.length} / ${profile.alerts.length}` },
+          { label: "Watchlist", value: profile.watchlist.length },
+          { label: "Results · 30 days", value: earnings.length },
+        ]}
+      />
       <section className="flex flex-col gap-3">
         <h2>Where things stand</h2>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {gauges.map((reading) => (
             <li key={reading.key} className="min-w-0">
               <GaugeTile reading={reading} />

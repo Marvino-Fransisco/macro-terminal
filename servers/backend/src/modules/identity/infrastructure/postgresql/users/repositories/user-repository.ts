@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import type { UserRepository } from "../../../../domain/users/user-repository";
 import { usersTable } from "../configurations/user.schema";
 import { toUserEntity } from "../mappers/user.mapper";

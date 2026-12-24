@@ -5,7 +5,7 @@ import { type PgAsyncTransaction } from "drizzle-orm/pg-core";
 import { drizzle, type PostgresJsQueryResultHKT } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-export async function createSupabaseConnectionAsync() {
+export async function createPostgresConnectionAsync() {
   const client = postgres(ENV.DATABASE_URL, { prepare: false });
   const db = drizzle({ client });
 
@@ -14,6 +14,6 @@ export async function createSupabaseConnectionAsync() {
   return db;
 }
 
-export type Database = Awaited<ReturnType<typeof createSupabaseConnectionAsync>>;
+export type Database = Awaited<ReturnType<typeof createPostgresConnectionAsync>>;
 export type Transaction = PgAsyncTransaction<PostgresJsQueryResultHKT, EmptyRelations>;
 export type DatabaseContext = Database | Transaction;

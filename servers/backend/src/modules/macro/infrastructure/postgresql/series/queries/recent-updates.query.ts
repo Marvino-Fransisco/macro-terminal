@@ -1,7 +1,7 @@
 import { and, eq, gte, max } from "drizzle-orm";
 import type { Query } from "@/shared-kernel/application/contracts/outbound/query";
 import { createCountryIso3 } from "@/shared-kernel/domain/value-objects/country-iso3";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
 import type { RecentUpdatesCriteria } from "../../../../application/common/dtos/query/recent-updates.criteria";
 import type { RecentUpdateModel } from "../../../../application/common/dtos/result/recent-update.model";

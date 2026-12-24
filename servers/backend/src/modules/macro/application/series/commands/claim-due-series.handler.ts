@@ -5,9 +5,13 @@ import type { DueSeriesResponse } from "../../common/dtos/response/due-series.re
 
 export function createClaimDueSeriesHandler(repository: SeriesRepository, clock: Clock) {
   return {
-    async handleAsync(limit: number, signal?: AbortSignal): Promise<DueSeriesResponse[]> {
+    async handleAsync(
+      limit: number,
+      provider: DueSeriesResponse["provider"],
+      signal?: AbortSignal,
+    ): Promise<DueSeriesResponse[]> {
       const now = clock.now();
-      const due = await repository.getDueAsync(now, leaseUntil(now), limit, signal);
+      const due = await repository.getDueAsync(now, leaseUntil(now), limit, provider, signal);
 
       return due.map(({ id, provider }) => ({ seriesId: id, provider }));
     },

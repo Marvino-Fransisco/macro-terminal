@@ -6,7 +6,7 @@ include:
 
 services:
   database:
-    container_name: database
+    container_name: macro-terminal-db
     environment:
       POSTGRES_DB: macro-terminal
       POSTGRES_USER: postgres

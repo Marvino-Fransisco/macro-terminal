@@ -11,7 +11,8 @@ export function createMacroModule(handlers: MacroHandlers): MacroApi {
     compareSeriesAsync: (request, signal) => handlers.compareSeries.handleAsync(request, signal),
     getCalendarAsync: (request, signal) => handlers.getCalendar.handleAsync(request, signal),
     getCoverageAsync: (signal) => handlers.getCoverage.handleAsync(signal),
-    claimDueSeriesAsync: (limit, signal) => handlers.claimDueSeries.handleAsync(limit, signal),
+    claimDueSeriesAsync: (limit, provider, signal) =>
+      handlers.claimDueSeries.handleAsync(limit, provider, signal),
     ingestSeriesAsync: (request, signal) => handlers.ingestSeries.handleAsync(request, signal),
     listPendingFeatureJobsAsync: (limit, signal) =>
       handlers.listPendingFeatureJobs.handleAsync(limit, signal),

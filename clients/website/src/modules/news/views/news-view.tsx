@@ -1,3 +1,4 @@
+import { DeskSnapshot } from "@/components/shared/desk-snapshot";
 import { EmptyState } from "bokman-ui/empty-state";
 import { TradingViewWidget } from "@/components/shared/trading-view-widget";
 import { ActionError, getProfile } from "@/modules/workspace";
@@ -33,10 +34,18 @@ export async function NewsView({ region = ALL, feed = STOCKS, error }: NewsViewP
         <h1>News</h1>
         <p className="text-muted-foreground">Releases from central banks and US agencies, next to market headlines.</p>
       </div>
+      <DeskSnapshot
+        items={[
+          { label: "Releases shown", value: shown.length },
+          { label: "Sources", value: sources.length },
+          { label: "Unavailable", value: unavailableSources.length },
+          { label: "Headlines", value: feeds.includes(feed) ? feed : "—" },
+        ]}
+      />
       <ActionError error={error} />
       <PreferencesForm sources={sources} profile={profile} back={path(region, feed)} />
-      <div className="grid gap-8 xl:grid-cols-[1.2fr_1fr]">
-        <section className="flex min-w-0 flex-col gap-4">
+      <div className="grid items-start gap-3 xl:grid-cols-[1.2fr_1fr]">
+        <section className="flex min-w-0 flex-col gap-3 border bg-base p-3">
           <h2>Official releases</h2>
           <LinkTabs label="Region" current={region} items={regions.map((name) => ({ name, href: path(name, feed) }))} />
           {shown.length > 0 ? (
@@ -48,7 +57,7 @@ export async function NewsView({ region = ALL, feed = STOCKS, error }: NewsViewP
             <p className="text-xs text-muted-foreground">Not answering right now: {unavailableSources.join(", ")}.</p>
           )}
         </section>
-        <section className="flex min-w-0 flex-col gap-4">
+        <section className="flex min-w-0 flex-col gap-3 border bg-base p-3">
           <h2>Market headlines</h2>
           <LinkTabs
             label="Headlines for"

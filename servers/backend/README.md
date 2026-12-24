@@ -4,56 +4,63 @@ A TypeScript modular monolith: Bun, Elysia, Drizzle on PostgreSQL (Supabase), Zo
 
 ## Commands
 
-| Command | Use |
-| --- | --- |
-| `bun run start` | HTTP API |
-| `bun run local` | API and worker together for the local web app, without sign-in, on 127.0.0.1 only |
-| `bun run worker` | Ingestion, feature and alert workers |
-| `bun run macro <command>` | Seeding, validation, backfill, calendar import and coverage |
-| `bun run typecheck`, `bun run test`, `bun run lint` | Checks before a commit |
-| `bun run db:generate`, `bun run db:migrate` | Create and apply migrations |
-| `bokman explain BKM023` | Why a rule exists and how to fix it |
+| Command                                             | Use                                                                               |
+| --------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `bun run start`                                     | HTTP API                                                                          |
+| `bun run local`                                     | API and worker together for the local web app, without sign-in, on 127.0.0.1 only |
+| `bun run worker`                                    | Ingestion, feature and alert workers                                              |
+| `bun run macro <command>`                           | Seeding, validation, backfill, calendar import and coverage                       |
+| `bun run typecheck`, `bun run test`, `bun run lint` | Checks before a commit                                                            |
+| `bun run db:generate`, `bun run db:migrate`         | Create and apply migrations                                                       |
+| `bokman explain BKM023`                             | Why a rule exists and how to fix it                                               |
 
 Database tests run only when `TEST_DATABASE_URL` points to a migrated database; use a throwaway one.
 
 ## Local macro terminal
 
-1. Set `DATABASE_URL`, `FRED_API_URL`, `WORLD_BANK_API_URL` and `FRED_API_KEY` in `.env`. `BLS_API_KEY` is optional: without it BLS gives the last 10 years and 25 requests a day.
+1. In `.env`, set `DATABASE_PROVIDER=local` and `LOCAL_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/macro-terminal` for Docker, or `DATABASE_PROVIDER=supabase` and `DATABASE_URL` for Supabase. Omitting the provider keeps using `DATABASE_URL`. The API, CLI, worker and Drizzle use the same selection. Restart running processes after switching. Supabase Auth is independent.
+
+   Set `FRED_API_URL`, `WORLD_BANK_API_URL` and `FRED_API_KEY` in `.env`. `BLS_API_KEY` is optional: without it BLS gives the last 10 years and 25 requests a day.
+
 2. Run `bun run db:migrate`, then once `bun run macro seed-all`. Without `FRED_API_KEY` it skips the FRED and OECD series; set the key and run it again to add them.
 3. Run `bun run local` here and `npm run dev` in `clients/website`, then open <http://127.0.0.1:3001/macro>.
 
+Run `bun run worker` without the API or website for unattended updates. Stopping it keeps stored data; when restarted it claims overdue series. Use one worker per database: rate limits and cooldowns are per process. Each configured provider processes one series at a time, independently of other providers, features and alerts. FRED (including OECD via FRED) needs a key. Requests are spaced by at least 2 seconds for BIS/BLS and 1 second for the others. This does not enforce daily quotas.
+
+Five consecutive HTTP 429, 5xx or transport failures after HTTP retries pause that provider for 15 minutes. The next due series probes recovery. Logs summarize results by provider once a minute and on pause.
+
 The worker fetches each series when it is due. The **Fetch data** button asks for every series that was not fetched in the last hour. A series that a provider refuses is tried again later, and the worker prints the reason.
 
-| Route | Gives |
-| --- | --- |
-| `GET /api/v1/macro/terminal/USA` | Signals, ranges, theses and the state of the fetch |
-| `GET /api/v1/macro/terminal/USA/history?code=&from=` | One indicator over time |
-| `GET /api/v1/macro/terminal/USA/yield-curve` | Treasury yields now, 3 months ago and a year ago |
-| `GET /api/v1/macro/terminal/USA/indicators` | Every indicator in groups, with its previous and year-ago values |
-| `GET /api/v1/macro/policy-stance` | Whether the data points to a hawkish or dovish Fed, and why |
-| `GET /api/v1/macro/stock-weather` | Whether the economy helps or hurts US stocks, and why |
-| `GET /api/v1/macro/sector-playbook` | Sector returns against the market in each growth and inflation regime |
-| `GET /api/v1/macro/release-reactions` | How the S&P 500 moved on CPI, jobs and Fed days |
-| `GET /api/v1/macro/valuation` | Whether US shares are cheap or expensive, and why |
-| `GET /api/v1/macro/market-mood` | Fear or greed, and how many sectors take part |
-| `GET /api/v1/macro/recent-changes?days=7` | Indicators that got a new or revised value |
-| `GET /api/v1/macro/market-weather/gold`, `/dollar`, `/oil` and `/crypto` | Whether conditions help or hurt that market |
-| `GET /api/v1/macro/market-weather/bonds` | Whether the Fed, inflation and fear help or hurt Treasury prices |
-| `GET /api/v1/macro/auctions` | Coming Treasury note and bond auctions and how the latest ones went |
-| `GET /api/v1/macro/price-moves/fx`, `/energy` and `/crypto` | Latest prices with their changes over a day, month, quarter and year |
-| `GET /api/v1/equity/companies/AAPL` | Yearly and quarterly figures, results days and filings of a company |
-| `GET /api/v1/equity/companies/AAPL/insider-trades` | What insiders bought and sold |
-| `GET /api/v1/equity/earnings?tickers=AAPL,MSFT` | Last results day and the expected next one |
-| `GET /api/v1/equity/funds` and `/equity/funds/<id>` | Followed funds and their latest holdings |
-| `GET /api/v1/equity/prices?tickers=AAPL,MSFT` | Last close, returns, averages and the 1-year range |
-| `GET /api/v1/equity/screener` | Growth, margins, debt, valuation and price of the built-in companies |
-| `GET` and `PUT /api/v1/workspace/profile` | The caller's watchlist, dashboard tiles, alerts and news choices |
-| `GET` and `POST /api/v1/workspace/trades`, `POST /workspace/trades/<id>/close`, `DELETE /workspace/trades/<id>` | The caller's trade journal |
-| `POST /api/v1/macro/terminal/USA/refresh` | Fetches again |
-| `GET /api/v1/macro/currencies` | Every currency with its strength score and the reasons |
-| `GET /api/v1/macro/currencies/USA/DEU` | Two countries side by side with a verdict |
-| `GET /api/v1/positioning` | CFTC futures positions per currency |
-| `GET /api/v1/news` | Releases of central banks and US agencies |
+| Route                                                                                                           | Gives                                                                 |
+| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `GET /api/v1/macro/terminal/USA`                                                                                | Signals, ranges, theses and the state of the fetch                    |
+| `GET /api/v1/macro/terminal/USA/history?code=&from=`                                                            | One indicator over time                                               |
+| `GET /api/v1/macro/terminal/USA/yield-curve`                                                                    | Treasury yields now, 3 months ago and a year ago                      |
+| `GET /api/v1/macro/terminal/USA/indicators`                                                                     | Every indicator in groups, with its previous and year-ago values      |
+| `GET /api/v1/macro/policy-stance`                                                                               | Whether the data points to a hawkish or dovish Fed, and why           |
+| `GET /api/v1/macro/stock-weather`                                                                               | Whether the economy helps or hurts US stocks, and why                 |
+| `GET /api/v1/macro/sector-playbook`                                                                             | Sector returns against the market in each growth and inflation regime |
+| `GET /api/v1/macro/release-reactions`                                                                           | How the S&P 500 moved on CPI, jobs and Fed days                       |
+| `GET /api/v1/macro/valuation`                                                                                   | Whether US shares are cheap or expensive, and why                     |
+| `GET /api/v1/macro/market-mood`                                                                                 | Fear or greed, and how many sectors take part                         |
+| `GET /api/v1/macro/recent-changes?days=7`                                                                       | Indicators that got a new or revised value                            |
+| `GET /api/v1/macro/market-weather/gold`, `/dollar`, `/oil` and `/crypto`                                        | Whether conditions help or hurt that market                           |
+| `GET /api/v1/macro/market-weather/bonds`                                                                        | Whether the Fed, inflation and fear help or hurt Treasury prices      |
+| `GET /api/v1/macro/auctions`                                                                                    | Coming Treasury note and bond auctions and how the latest ones went   |
+| `GET /api/v1/macro/price-moves/fx`, `/energy` and `/crypto`                                                     | Latest prices with their changes over a day, month, quarter and year  |
+| `GET /api/v1/equity/companies/AAPL`                                                                             | Yearly and quarterly figures, results days and filings of a company   |
+| `GET /api/v1/equity/companies/AAPL/insider-trades`                                                              | What insiders bought and sold                                         |
+| `GET /api/v1/equity/earnings?tickers=AAPL,MSFT`                                                                 | Last results day and the expected next one                            |
+| `GET /api/v1/equity/funds` and `/equity/funds/<id>`                                                             | Followed funds and their latest holdings                              |
+| `GET /api/v1/equity/prices?tickers=AAPL,MSFT`                                                                   | Last close, returns, averages and the 1-year range                    |
+| `GET /api/v1/equity/screener`                                                                                   | Growth, margins, debt, valuation and price of the built-in companies  |
+| `GET` and `PUT /api/v1/workspace/profile`                                                                       | The caller's watchlist, dashboard tiles, alerts and news choices      |
+| `GET` and `POST /api/v1/workspace/trades`, `POST /workspace/trades/<id>/close`, `DELETE /workspace/trades/<id>` | The caller's trade journal                                            |
+| `POST /api/v1/macro/terminal/USA/refresh`                                                                       | Fetches again                                                         |
+| `GET /api/v1/macro/currencies`                                                                                  | Every currency with its strength score and the reasons                |
+| `GET /api/v1/macro/currencies/USA/DEU`                                                                          | Two countries side by side with a verdict                             |
+| `GET /api/v1/positioning`                                                                                       | CFTC futures positions per currency                                   |
+| `GET /api/v1/news`                                                                                              | Releases of central banks and US agencies                             |
 
 `LOCAL_ACCESS=true`, set by `bun run local`, opens these routes to this machine. Never set it on a server. `BLS_API_URL` changes the BLS address.
 

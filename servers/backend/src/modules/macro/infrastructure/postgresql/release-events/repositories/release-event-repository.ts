@@ -1,5 +1,5 @@
 import { and, eq, gte, lte } from "drizzle-orm";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
 import type { ReleaseEventRepository } from "../../../../domain/release-events/release-event-repository";
 import { INSERT_BATCH_SIZE } from "../../constants/batch-size";

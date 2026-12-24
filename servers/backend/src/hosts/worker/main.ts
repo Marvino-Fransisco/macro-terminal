@@ -1,5 +1,6 @@
+import { setTimeout } from "node:timers/promises";
 import { ENV } from "@/platform/configuration/configurations/env.options";
-import { createSupabaseConnectionAsync } from "@/platform/persistence/supabase/supabase.connection";
+import { createPostgresConnectionAsync } from "@/platform/persistence/postgres/postgres.connection";
 import { createSystemClock } from "@/platform/time/system-clock";
 import { composeMacroModule } from "@/modules/macro/infrastructure/macro.registration";
 import { createFeatureWorker } from "@/modules/macro/api/workers/feature.worker";
@@ -11,59 +12,47 @@ import { ALERT_INTERVAL_MS, TICK_INTERVAL_MS } from "./constants/intervals";
 const STOP_SIGNALS = ["SIGTERM", "SIGINT"] as const;
 
 async function mainAsync() {
-  const db = await createSupabaseConnectionAsync();
+  const db = await createPostgresConnectionAsync();
   const clock = createSystemClock();
-  const jobs = composeMacroModule(db, createProviders(ENV, clock), clock);
-  const tick = createIngestWorker(jobs);
+  const providers = createProviders(ENV, clock);
+  const jobs = composeMacroModule(db, providers, clock);
+  const tick = createIngestWorker(jobs, clock);
   const features = createFeatureWorker(jobs);
   const alerts = createProviderAlertWorker(jobs);
-  let lastAlertCheck = 0;
-  let stopping = false;
-  let wake: (() => void) | undefined;
+  const controller = new AbortController();
+  const { signal } = controller;
+  const stop = () => controller.abort();
 
-  const stop = () => {
-    stopping = true;
-    wake?.();
-  };
+  async function loopAsync(name: string, run: () => Promise<number | void>, interval: number) {
+    while (!signal.aborted) {
+      try {
+        if (await run()) {
+          continue;
+        }
+      } catch (error) {
+        console.error("macro worker tick failed", { name, error });
+      }
+
+      await setTimeout(interval, undefined, { signal }).catch(() => undefined);
+    }
+  }
 
   STOP_SIGNALS.forEach((signal) => process.once(signal, stop));
 
   try {
-    while (!stopping) {
-      let ingested = await tick();
-
-      while (ingested > 0 && !stopping) {
-        ingested = await tick();
-      }
-
-      if (stopping) {
-        break;
-      }
-
-      await features();
-
-      const now = clock.now().getTime();
-
-      if (now - lastAlertCheck >= ALERT_INTERVAL_MS) {
-        await alerts();
-        lastAlertCheck = now;
-      }
-
-      if (stopping) {
-        break;
-      }
-
-      await new Promise<void>((resolveWait) => {
-        const timer = setTimeout(resolveWait, TICK_INTERVAL_MS);
-
-        wake = () => {
-          clearTimeout(timer);
-          resolveWait();
-        };
-      });
-
-      wake = undefined;
-    }
+    await Promise.all([
+      ...providers.ingestionProviders.map((provider) =>
+        loopAsync(provider, () => tick(provider), TICK_INTERVAL_MS),
+      ),
+      loopAsync(
+        "features",
+        async () => {
+          await features();
+        },
+        TICK_INTERVAL_MS,
+      ),
+      loopAsync("alerts", alerts, ALERT_INTERVAL_MS),
+    ]);
   } finally {
     STOP_SIGNALS.forEach((signal) => process.removeListener(signal, stop));
     await db.$client.end();

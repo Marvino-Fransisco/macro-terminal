@@ -1,4 +1,4 @@
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import type { Clock } from "@/shared-kernel/application/contracts/outbound/clock";
 import type { WorkspaceModule } from "../api/public/workspace-module";
 import { createWorkspaceModule } from "../api/public/workspace.module";

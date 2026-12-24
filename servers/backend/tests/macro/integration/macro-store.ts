@@ -14,7 +14,7 @@ import { createDrizzleIngestionLog } from "@/modules/macro/infrastructure/postgr
 import { createSeriesRepository } from "@/modules/macro/infrastructure/postgresql/series/repositories/series-repository";
 import type { MacroDataProviderResolver } from "@/modules/macro/application/common/contracts/outbound/macro-data-provider-resolver";
 import { marketSources } from "./market-sources";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 
 const unusedResolver: MacroDataProviderResolver = () => {
   throw new Error("No provider is expected in this test");

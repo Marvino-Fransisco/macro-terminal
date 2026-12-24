@@ -4,7 +4,7 @@ import {
   type Database,
   type DatabaseContext,
   type Transaction,
-} from "./supabase/supabase.connection";
+} from "./postgres/postgres.connection";
 
 const als = new AsyncLocalStorage<Transaction>();
 

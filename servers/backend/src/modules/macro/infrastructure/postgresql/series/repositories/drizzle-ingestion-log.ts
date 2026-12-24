@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
 import { ErrorException } from "@/shared-kernel/domain/errors/error-exception";
 import type { IngestionLog } from "../../../../application/common/contracts/outbound/ingestion-log";

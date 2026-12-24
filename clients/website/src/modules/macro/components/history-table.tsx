@@ -1,33 +1,35 @@
+"use client";
+
+import { DataGrid } from "bokman-ui/data-grid";
+import { useState } from "react";
 import type { Metric, Point } from "../api/types";
 import { formatValue } from "../lib/format";
-
-const ROWS = 24;
 
 type HistoryTableProps = { metric: Metric; points: Point[] };
 
 export function HistoryTable({ metric, points }: HistoryTableProps) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <details className="text-sm">
-      <summary className="cursor-pointer font-medium">Latest values as a table</summary>
-      <table className="mt-3 w-full max-w-sm">
-        <thead className="text-left text-muted-foreground">
-          <tr>
-            <th className="py-1 font-medium">Date</th>
-            <th className="py-1 text-right font-medium">{metric.name}</th>
-          </tr>
-        </thead>
-        <tbody className="tabular-nums">
-          {points
-            .slice(-ROWS)
-            .toReversed()
-            .map((point) => (
-              <tr key={point.periodDate} className="border-t">
-                <td className="py-1">{point.periodDate}</td>
-                <td className="py-1 text-right">{formatValue(point.value, metric)}</td>
-              </tr>
-            ))}
-        </tbody>
-      </table>
+    <details className="min-w-0 text-sm" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary className="cursor-pointer font-medium">Historical values ({points.length})</summary>
+      {open && (
+        <DataGrid
+          className="mt-3"
+          label={`${metric.name} history`}
+          exportName={`${metric.code}.csv`}
+          rows={points.toReversed().map(({ periodDate, value }) => ({ id: periodDate, periodDate, value }))}
+          columns={[
+            { key: "periodDate", label: "Date", filter: true },
+            {
+              key: "value",
+              label: metric.name,
+              align: "end",
+              render: ({ value }) => formatValue(Number(value), metric),
+            },
+          ]}
+        />
+      )}
     </details>
   );
 }

@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { databaseSchema } from "./src/platform/configuration/configurations/database.options";
 import { defineConfig } from "drizzle-kit";
 
 export default defineConfig({
@@ -13,6 +14,6 @@ export default defineConfig({
     schema: "public",
   },
   dbCredentials: {
-    url: process.env.DATABASE_URL!,
+    url: databaseSchema.parse(process.env).DATABASE_URL,
   },
 });

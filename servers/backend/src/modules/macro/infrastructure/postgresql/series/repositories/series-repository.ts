@@ -1,7 +1,7 @@
 import { INSERT_BATCH_SIZE } from "../../constants/batch-size";
 import { LOCK_FOR_UPDATE } from "../../constants/row-lock";
 import { and, asc, eq, inArray, lte } from "drizzle-orm";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
 import type { SeriesRepository } from "../../../../domain/series/series-repository";
 import { seriesTable } from "../configurations/series.schema";
@@ -17,12 +17,18 @@ export function createSeriesRepository(db: Database): SeriesRepository {
       return series;
     },
 
-    async getDueAsync(now, leaseUntil, limit) {
+    async getDueAsync(now, leaseUntil, limit, provider) {
       return getConnection(db).transaction(async (tx) => {
         const due = await tx
           .select()
           .from(seriesTable)
-          .where(and(eq(seriesTable.isActive, true), lte(seriesTable.nextPollAt, now)))
+          .where(
+            and(
+              eq(seriesTable.isActive, true),
+              lte(seriesTable.nextPollAt, now),
+              provider ? eq(seriesTable.provider, provider) : undefined,
+            ),
+          )
           .orderBy(asc(seriesTable.nextPollAt))
           .limit(limit)
           .for(LOCK_FOR_UPDATE, { skipLocked: true });

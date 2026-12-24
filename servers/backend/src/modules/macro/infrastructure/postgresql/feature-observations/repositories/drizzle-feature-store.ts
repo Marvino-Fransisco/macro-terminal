@@ -1,6 +1,6 @@
 import { createFeatureObservation } from "../../../../domain/feature-observations/feature-observation.entity";
 import { and, eq, inArray, lte, sql } from "drizzle-orm";
-import type { Database } from "@/platform/persistence/supabase/supabase.connection";
+import type { Database } from "@/platform/persistence/postgres/postgres.connection";
 import { getConnection } from "@/platform/persistence/drizzle-unit-of-work";
 import type { FeatureStore } from "../../../../application/common/contracts/outbound/feature-store";
 import { INSERT_BATCH_SIZE } from "../../constants/batch-size";

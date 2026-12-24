@@ -105,11 +105,14 @@ const PAIRS = [
 ];
 
 export const COMMANDS = [
-  ...NAVIGATION.flatMap(({ label: group, items }) => items.map(({ href, label }) => ({ id: href, label, group }))),
+  ...NAVIGATION.flatMap(({ label: group, items }) =>
+    items.map(({ href, label }) => ({ id: href, label, group, keywords: [group, href] })),
+  ),
   ...PAIRS.map(({ base, quote, label }) => ({
     id: `/currencies/compare?base=${base}&quote=${quote}`,
     label,
     group: "Compare",
+    keywords: [base, quote],
   })),
 ];
 
